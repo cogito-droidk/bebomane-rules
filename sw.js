@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bebomane-rules-v6';
+const CACHE_NAME = 'bebomane-rules-v8';
 const ASSETS = [
   './',
   './index.html',

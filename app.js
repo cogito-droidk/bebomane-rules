@@ -1476,6 +1476,8 @@
     });
 
     window.addEventListener('popstate', () => {
+      if (location.hash === '#board') { openBoard(false); return; }
+      if (boardOpen) { closeBoard(true); return; }
       const hashId = location.hash.replace(/^#/, '');
       if (hashId && catalog.topics.some((t) => t.id === hashId)) {
         openTopic(hashId, false);
@@ -1560,6 +1562,111 @@
       ans: 1,
       explain: 'ストライクゾーンはホームベース上の立体五角柱です。ベース上の空間を通過していれば、その後に落ちてもストライクになります。',
       topicId: 'umpire_strike_zone_3d',
+    },
+    {
+      q: '2死満塁で打者が四球（フォアボール）を選びました。三塁走者の扱いは？',
+      options: ['押し出しで1点入る', '2アウトなので得点にならない', '打者だけ一塁へ進む'],
+      ans: 0,
+      explain: '満塁での四球・死球は全走者に1つずつの安全進塁権が与えられるため、アウトカウントに関係なく押し出しで1点が入ります。',
+      topicId: 'bases_loaded_walk',
+    },
+    {
+      q: '2死2塁の場面で、三塁走者がホームを踏んだ直後に、打者走者が一塁でフォースアウト（3アウト目）になりました。得点は？',
+      options: ['先にホームを踏んだので得点', '第3アウトがフォースアウトなので無得点', '審判の判断による'],
+      ans: 1,
+      explain: '第3アウトが打者走者の一塁アウト（またはフォースアウト）のときは、それより前に走者がホームを踏んでいても得点は認められません。',
+      topicId: 'third_out_scoring',
+    },
+    {
+      q: '打者が一塁へ駆け抜けたあと、二塁へ行く意思を見せて少し左へ曲がったところでタッチされました。判定は？',
+      options: ['駆け抜けの権利があるのでセーフ', '二塁へ向かう意思を見せたのでアウト', 'ファウルラインの外ならセーフ'],
+      ans: 1,
+      explain: '一塁の駆け抜け（オーバーラン）が許されるのは二塁へ向かう意思がない場合のみです。二塁へ曲がったりフェイントするとタッチアウトになります。',
+      topicId: 'first_base_overrun',
+    },
+    {
+      q: '打者走者が一塁へ走る際、一塁への送球を捕ろうとする一塁手の守備を妨げないために走るべき場所は？',
+      options: ['ラインの内側（フェア地域）', 'スリーフットレーン（ファウル側3フィート帯）', 'どこを走ってもよい'],
+      ans: 1,
+      explain: '本塁〜一塁の後半45フィートでは、ファウルラインの外側3フィート（約91cm）のレーン内を走るのがルールです。外れて送球に当たると守備妨害でアウトになります。',
+      topicId: 'three_foot_lane_first',
+    },
+    {
+      q: '2死3塁で外野に大飛球が上がりました。三塁走者はどう動くのが基本？',
+      options: ['リタッチの準備をして待つ', '打った瞬間に全力で本塁へ走る', '三塁ベース上で立ち止まる'],
+      ans: 1,
+      explain: '2アウトでは飛球が捕球されればその時点で3アウトチェンジになるため、リタッチを待つ必要はなく、打った瞬間にスタートを切ります。',
+      topicId: 'two_outs_run_and_halfway',
+    },
+    {
+      q: '外野からの返球が乱れてベンチやスタンド（ボールデッドライン）に入ってしまいました。走者に与えられる進塁権は？',
+      options: ['1個進塁（テイク1）', '投球当時の占有塁から2個（テイク2）', '進塁できない'],
+      ans: 1,
+      explain: '野手の悪送球がボールデッドゾーンに入った場合、原則として「送球時」ではなく「投球当時」または「野手が送球を離れたとき」の基準から2個の安全進塁権が与えられます。',
+      topicId: 'wild_throw_dead_ball',
+    },
+    {
+      q: '投手がセットポジションから静止せず、そのままホームへ投球しました。走者がいる場合の判定は？',
+      options: ['そのままインプレー', 'ボーク（全走者に1個の進塁）', 'ボール1つ追加'],
+      ans: 1,
+      explain: 'セットポジションでは投球前に完全に静止する必要があります。止まらずに投げるとボークとなり、走者は1つずつ進塁します。',
+      topicId: 'balk',
+    },
+    {
+      q: '左中間への長打（二塁打・三塁打コース）でダブルカットを使うとき、外野からの返球を受ける最初の中継役（1stカット）は？',
+      options: ['遊撃手（SS）', '二塁手（2B）', '三塁手（3B）'],
+      ans: 0,
+      explain: 'レフト・左中間の深い打球では、遊撃手（SS）が1stカット（前）、二塁手（2B）が2ndカット（後ろ・内野側）に入って縦に並びます。',
+      topicId: 'double_cutoff_relay',
+    },
+    {
+      q: 'ランダウン（挟殺プレー）で、守備側が走者を追い込んで味方に送球した直後、投げた野手はどう動く？',
+      options: ['その場で止まる', '受け手の後ろへ回ってバックアップに入る', '元の守備位置へ戻る'],
+      ans: 1,
+      explain: 'ランダウンでは、投げた野手が受け手（次の野手）の後ろへ回ってローテーションを組むことで、何度送球しても途切れない挟殺ができます。',
+      topicId: 'rundown_rotation',
+    },
+    {
+      q: '無死1・3塁で一塁走者が二塁へ盗塁（重盗）しました。このとき三塁走者の動きを警戒して二塁ベース手前で送球をカットしやすいのは？',
+      options: ['投手（P）またはショート／セカンドの中継役', '一塁手（1B）', '三塁手（3B）'],
+      ans: 0,
+      explain: '1・3塁の重盗対策では、三塁走者の本塁突入を防ぐため、二塁へ送球する際もカット役（PやSS/2B）が本塁を見据えて素早く返球できる体制をとります。',
+      topicId: 'first_third_double_steal',
+    },
+    {
+      q: '走者なしで打者が左翼線へ長打を打ち、二塁を回って三塁へ向かいました。4人制審判で三塁の判定をするのは誰？',
+      options: ['三塁審（U3）', '球審（PU）', '二塁審（U2）'],
+      ans: 0,
+      explain: '走者なしの右回り（クロックワイズ）では、一塁審が打者走者を二塁まで追い、三塁審が三塁、球審が本塁を担当するケースや、U3がレフト線判定に出た場合はU2/PUがローテーションします。基本の右回りではU1→2塁・U2→3塁・U3→レフト線/3塁・PU→本塁の動きを連携します。',
+      topicId: 'umpire_clockwise_rotation',
+    },
+    {
+      q: '走者1塁の場面で、二塁審（U2）が内野の中（BまたはCポジション）に入っているとき、センターへの浅いフライの判定責任は誰？',
+      options: ['球審（PU）', '二塁審（U2）', '一塁審（U1）'],
+      ans: 1,
+      explain: 'U2が内野内にいるときは、外野へ「ゴーアウト」してセンターや右中間・左中間のフライ・フェア/ファウル・キャッチの判定を担います。',
+      topicId: 'umpire_go_out_infield_u2',
+    },
+    {
+      q: '走者1塁で左打者のとき、二塁審（U2）の基本立ち位置（内野内）はどこ？',
+      options: ['二塁ベースの二塁手側（Bポジション）', '二塁ベースの遊撃手側（Cポジション）', '外野芝生内（深い位置）'],
+      ans: 0,
+      explain: '走者1塁のときは、右打者ならC（遊撃手側）、左打者ならB（二塁手側）に立つことで、打球が飛んでくる方向から体を逃がしつつ二塁のプレーを見やすくします。',
+      topicId: 'umpire_second_base_position',
+    },
+    {
+      q: '本塁クロスプレーで、三塁走者が本塁へ突入し、一塁・ライト方向から返球が来るとき、球審（PU）が基本とする立ち位置は？',
+      options: ['3BX（三塁側エクステンデッド）', '1BX（一塁側エクステンデッド）', '捕手の真後ろ'],
+      ans: 0,
+      explain: '返球ラインと走者の走路が重ならない角度を確保するため、まず3BX（三塁線延長上）を起点に、返球方向に応じて1BX側へウェッジ（移動）して見極めます。',
+      topicId: 'umpire_home_cross_play',
+    },
+    {
+      q: '投手がセットポジションから外野方向へ牽制や偽投をする際、正しいプレートの外し方は？',
+      options: ['軸足を先にプレートの後ろへ外す', '自由足を先に一塁方向へ踏み出す', 'ジャンプして両足を同時に外す'],
+      ans: 0,
+      explain: '軸足をプレートの後方（二塁側ではなく本塁の反対側）へ明確に外せば、投手の制限が解けて野手と同じ扱いになります。',
+      topicId: 'pitcher_plate_dead_ball',
     },
   ];
 
@@ -1647,8 +1754,369 @@
     $('btn-quiz-retry').addEventListener('click', openQuiz);
   }
 
+
+  // --- 簡易作戦盤（ホワイトボード） ---
+  let boardOpen = false;
+  let boardMode = 'move'; // 'move' | 'pen-yellow' | 'pen-red'
+  let boardShowUmpires = false;
+  let boardTokens = [];
+  let boardStrokes = [];
+  let boardActiveStroke = null;
+  let boardDraggingId = null;
+  let boardDragOffset = { x: 0, y: 0 };
+
+  function makeBoardPreset(presetKey) {
+    const tokens = [
+      { id: 'p', label: '投', role: 'PITCHER', x: 0.50, y: 0.60 },
+      { id: 'c', label: '捕', role: 'FIELDER', x: 0.50, y: 0.91 },
+      { id: '1b', label: '一', role: 'FIELDER', x: 0.71, y: 0.51 },
+      { id: '2b', label: '二', role: 'FIELDER', x: 0.62, y: 0.40 },
+      { id: '3b', label: '三', role: 'FIELDER', x: 0.29, y: 0.51 },
+      { id: 'ss', label: '遊', role: 'FIELDER', x: 0.38, y: 0.40 },
+      { id: 'lf', label: '左', role: 'FIELDER', x: 0.22, y: 0.25 },
+      { id: 'cf', label: '中', role: 'FIELDER', x: 0.50, y: 0.18 },
+      { id: 'rf', label: '右', role: 'FIELDER', x: 0.78, y: 0.25 },
+      { id: 'bat', label: '打', role: 'BATTER', x: 0.44, y: 0.84 },
+      { id: 'ball', label: '球', role: 'BALL', x: 0.50, y: 0.66 },
+    ];
+
+    const setPos = (id, x, y) => {
+      const t = tokens.find((item) => item.id === id);
+      if (t) { t.x = x; t.y = y; }
+    };
+
+    if (presetKey === 'r1') {
+      tokens.push({ id: 'r1', label: '走1', role: 'RUNNER', x: 0.76, y: 0.58 });
+      setPos('1b', 0.76, 0.54);
+    } else if (presetKey === 'r12') {
+      tokens.push({ id: 'r1', label: '走1', role: 'RUNNER', x: 0.76, y: 0.58 });
+      tokens.push({ id: 'r2', label: '走2', role: 'RUNNER', x: 0.47, y: 0.35 });
+    } else if (presetKey === 'r13') {
+      tokens.push({ id: 'r1', label: '走1', role: 'RUNNER', x: 0.76, y: 0.58 });
+      tokens.push({ id: 'r3', label: '走3', role: 'RUNNER', x: 0.24, y: 0.58 });
+      setPos('1b', 0.76, 0.54);
+    } else if (presetKey === 'loaded') {
+      tokens.push({ id: 'r1', label: '走1', role: 'RUNNER', x: 0.76, y: 0.58 });
+      tokens.push({ id: 'r2', label: '走2', role: 'RUNNER', x: 0.47, y: 0.35 });
+      tokens.push({ id: 'r3', label: '走3', role: 'RUNNER', x: 0.24, y: 0.58 });
+    } else if (presetKey === 'bunt') {
+      tokens.push({ id: 'r1', label: '走1', role: 'RUNNER', x: 0.76, y: 0.58 });
+      setPos('1b', 0.68, 0.63);
+      setPos('3b', 0.32, 0.63);
+      setPos('2b', 0.72, 0.49);
+      setPos('ss', 0.47, 0.36);
+    }
+
+    if (boardShowUmpires) {
+      tokens.push(
+        { id: 'pu', label: '球審', role: 'UMPIRE', x: 0.50, y: 0.96 },
+        { id: 'u1', label: '1審', role: 'UMPIRE', x: 0.82, y: 0.52 },
+        { id: 'u2', label: '2審', role: 'UMPIRE', x: 0.58, y: 0.45 },
+        { id: 'u3', label: '3審', role: 'UMPIRE', x: 0.18, y: 0.52 }
+      );
+    }
+    return tokens;
+  }
+
+  function syncBoardUmpires() {
+    const hasUmp = boardTokens.some((t) => t.role === 'UMPIRE');
+    if (boardShowUmpires && !hasUmp) {
+      boardTokens.push(
+        { id: 'pu', label: '球審', role: 'UMPIRE', x: 0.50, y: 0.96 },
+        { id: 'u1', label: '1審', role: 'UMPIRE', x: 0.82, y: 0.52 },
+        { id: 'u2', label: '2審', role: 'UMPIRE', x: 0.58, y: 0.45 },
+        { id: 'u3', label: '3審', role: 'UMPIRE', x: 0.18, y: 0.52 }
+      );
+    } else if (!boardShowUmpires && hasUmp) {
+      boardTokens = boardTokens.filter((t) => t.role !== 'UMPIRE');
+    }
+  }
+
+  function setBoardMode(mode) {
+    boardMode = mode;
+    document.querySelectorAll('.board-tool-btn[data-mode]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.mode === mode);
+    });
+    const canvas = $('board-canvas');
+    canvas.classList.toggle('drawing', mode !== 'move');
+    const hint = $('board-mode-hint');
+    if (mode === 'move') {
+      hint.textContent = '駒を指でドラッグして動かせます';
+    } else if (mode === 'pen-yellow') {
+      hint.textContent = '黄矢印モード：送球や動きを指で描けます';
+    } else {
+      hint.textContent = '赤矢印モード：走塁や注意点を指で描けます';
+    }
+  }
+
+  function openBoard(pushHash = true) {
+    stopAnimation();
+    boardOpen = true;
+    $('list-view').classList.add('hidden');
+    $('detail-view').classList.add('hidden');
+    $('board-view').classList.remove('hidden');
+    if (boardTokens.length === 0) {
+      boardTokens = makeBoardPreset('default');
+    }
+    if (pushHash && location.hash !== '#board') {
+      history.pushState({ board: true }, '', '#board');
+    }
+    window.scrollTo(0, 0);
+    requestAnimationFrame(drawBoardCanvas);
+  }
+
+  function closeBoard(fromPopState = false) {
+    boardOpen = false;
+    $('board-view').classList.add('hidden');
+    $('list-view').classList.remove('hidden');
+    if (!fromPopState && location.hash === '#board') {
+      history.pushState({}, '', location.pathname + location.search);
+    }
+  }
+
+  function drawBoardStroke(ctx, w, h, scale, stroke) {
+    if (!stroke || stroke.points.length < 2) return;
+    const pts = stroke.points.map((p) => ({ x: p.x * w, y: p.y * h }));
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) {
+      ctx.lineTo(pts[i].x, pts[i].y);
+    }
+    ctx.strokeStyle = stroke.color;
+    ctx.lineWidth = 3.2 * scale;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Draw arrowhead at end if stroke has meaningful length
+    const end = pts[pts.length - 1];
+    let ref = pts[0];
+    for (let i = pts.length - 2; i >= 0; i--) {
+      const dx = end.x - pts[i].x;
+      const dy = end.y - pts[i].y;
+      if (Math.hypot(dx, dy) >= 8 * scale) {
+        ref = pts[i];
+        break;
+      }
+    }
+    const angle = Math.atan2(end.y - ref.y, end.x - ref.x);
+    const headLen = 11 * scale;
+    if (Math.hypot(end.x - ref.x, end.y - ref.y) >= 8 * scale) {
+      ctx.beginPath();
+      ctx.moveTo(end.x, end.y);
+      ctx.lineTo(end.x - headLen * Math.cos(angle - Math.PI / 6), end.y - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.moveTo(end.x, end.y);
+      ctx.lineTo(end.x - headLen * Math.cos(angle + Math.PI / 6), end.y - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawBoardBall(ctx, scale, toPx, token, isDragging) {
+    const c = toPx(token);
+    const r = 9.5 * scale;
+    ctx.save();
+    if (isDragging) {
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, r + 5 * scale, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255, 213, 79, 0.95)';
+      ctx.lineWidth = 2.5 * scale;
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, r + 1.2 * scale, 0, Math.PI * 2);
+    ctx.fillStyle = '#1E293B';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+    // Red seams
+    ctx.strokeStyle = '#EF4444';
+    ctx.lineWidth = 1.4 * scale;
+    ctx.beginPath();
+    ctx.arc(c.x - r * 0.55, c.y, r * 0.65, -0.7, 0.7);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(c.x + r * 0.55, c.y, r * 0.65, Math.PI - 0.7, Math.PI + 0.7);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBoardCanvas() {
+    if (!boardOpen) return;
+    const canvas = $('board-canvas');
+    if (!canvas) return;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const cssWidth = Math.max(280, Math.floor(rect.width));
+    const cssHeight = Math.round(cssWidth / 1.12);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    if (canvas.width !== Math.round(cssWidth * dpr) || canvas.height !== Math.round(cssHeight * dpr)) {
+      canvas.width = Math.round(cssWidth * dpr);
+      canvas.height = Math.round(cssHeight * dpr);
+      canvas.style.width = `${cssWidth}px`;
+      canvas.style.height = `${cssHeight}px`;
+    }
+
+    const ctx = canvas.getContext('2d');
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    const w = cssWidth;
+    const h = cssHeight;
+    const scale = w / 360;
+    const toPx = (p) => ({ x: p.x * w, y: p.y * h });
+
+    drawBaseballField(ctx, w, h, scale, toPx, false, 'NONE');
+
+    boardStrokes.forEach((s) => drawBoardStroke(ctx, w, h, scale, s));
+    if (boardActiveStroke) {
+      drawBoardStroke(ctx, w, h, scale, boardActiveStroke);
+    }
+
+    boardTokens.forEach((t) => {
+      const isDragging = t.id === boardDraggingId;
+      if (t.role === 'BALL') {
+        drawBoardBall(ctx, scale, toPx, t, isDragging);
+      } else {
+        drawActor(ctx, scale, toPx, { ...t, highlighted: isDragging, isOut: false }, t, 0.25);
+      }
+    });
+
+    ctx.restore();
+  }
+
+  function getBoardNormalizedPoint(e) {
+    const canvas = $('board-canvas');
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.max(0.03, Math.min(0.97, (e.clientX - rect.left) / rect.width));
+    const y = Math.max(0.03, Math.min(0.97, (e.clientY - rect.top) / rect.height));
+    return { x, y, w: rect.width, h: rect.height };
+  }
+
+  function bindBoardEvents() {
+    const canvas = $('board-canvas');
+    $('btn-board').addEventListener('click', () => openBoard(true));
+    $('btn-board-back').addEventListener('click', () => closeBoard(false));
+
+    document.querySelectorAll('.board-tool-btn[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => setBoardMode(btn.dataset.mode));
+    });
+
+    $('btn-board-undo').addEventListener('click', () => {
+      if (boardStrokes.length > 0) {
+        boardStrokes.pop();
+        drawBoardCanvas();
+      }
+    });
+
+    $('btn-board-clear-lines').addEventListener('click', () => {
+      boardStrokes = [];
+      boardActiveStroke = null;
+      drawBoardCanvas();
+      showToast('描いた線を消去しました');
+    });
+
+    $('btn-board-umpires').addEventListener('click', () => {
+      boardShowUmpires = !boardShowUmpires;
+      const btn = $('btn-board-umpires');
+      btn.textContent = boardShowUmpires ? '審判 ON' : '審判 OFF';
+      btn.classList.toggle('active', boardShowUmpires);
+      btn.setAttribute('aria-pressed', String(boardShowUmpires));
+      syncBoardUmpires();
+      drawBoardCanvas();
+    });
+
+    document.querySelectorAll('.board-preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        boardTokens = makeBoardPreset(btn.dataset.preset);
+        drawBoardCanvas();
+        showToast(`配置：${btn.textContent}`);
+      });
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      const pt = getBoardNormalizedPoint(e);
+
+      if (boardMode === 'move') {
+        const hitPx = Math.max(24, (pt.w / 360) * 24);
+        let best = null;
+        let bestDist = Infinity;
+        for (let i = boardTokens.length - 1; i >= 0; i--) {
+          const t = boardTokens[i];
+          const dx = (t.x - pt.x) * pt.w;
+          const dy = (t.y - pt.y) * pt.h;
+          const d = Math.hypot(dx, dy);
+          if (d <= hitPx && d < bestDist) {
+            best = t;
+            bestDist = d;
+          }
+        }
+        if (best) {
+          boardDraggingId = best.id;
+          boardDragOffset = { x: best.x - pt.x, y: best.y - pt.y };
+          // Bring dragged token to front
+          boardTokens = boardTokens.filter((t) => t.id !== best.id);
+          boardTokens.push(best);
+          canvas.classList.add('dragging');
+          drawBoardCanvas();
+        }
+      } else {
+        const color = boardMode === 'pen-red' ? '#EF4444' : '#FFD54F';
+        boardActiveStroke = { color, points: [{ x: pt.x, y: pt.y }] };
+        drawBoardCanvas();
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!boardDraggingId && !boardActiveStroke) return;
+      e.preventDefault();
+      const pt = getBoardNormalizedPoint(e);
+      if (boardDraggingId) {
+        const t = boardTokens.find((item) => item.id === boardDraggingId);
+        if (t) {
+          t.x = Math.max(0.03, Math.min(0.97, pt.x + boardDragOffset.x));
+          t.y = Math.max(0.03, Math.min(0.97, pt.y + boardDragOffset.y));
+          drawBoardCanvas();
+        }
+      } else if (boardActiveStroke) {
+        const last = boardActiveStroke.points[boardActiveStroke.points.length - 1];
+        if (Math.hypot(pt.x - last.x, pt.y - last.y) > 0.008) {
+          boardActiveStroke.points.push({ x: pt.x, y: pt.y });
+          drawBoardCanvas();
+        }
+      }
+    });
+
+    const endPointer = () => {
+      if (boardDraggingId) {
+        boardDraggingId = null;
+        canvas.classList.remove('dragging');
+        drawBoardCanvas();
+      }
+      if (boardActiveStroke) {
+        if (boardActiveStroke.points.length >= 2) {
+          boardStrokes.push(boardActiveStroke);
+        }
+        boardActiveStroke = null;
+        drawBoardCanvas();
+      }
+    };
+
+    canvas.addEventListener('pointerup', endPointer);
+    canvas.addEventListener('pointercancel', endPointer);
+    window.addEventListener('resize', () => {
+      if (boardOpen) drawBoardCanvas();
+    });
+  }
+
   async function init() {
     bindExtraEvents();
+    bindBoardEvents();
     initTheme();
     bindEvents();
     try {
@@ -1658,7 +2126,9 @@
       renderTopicList();
 
       const initialHash = location.hash.replace(/^#/, '');
-      if (initialHash && catalog.topics.some((t) => t.id === initialHash)) {
+      if (initialHash === 'board') {
+        openBoard(false);
+      } else if (initialHash && catalog.topics.some((t) => t.id === initialHash)) {
         openTopic(initialHash, false);
       }
     } catch (err) {

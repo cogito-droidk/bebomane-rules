@@ -37,6 +37,10 @@
             </div>
           </div>
           <div class="top-actions">
+            <button id="btn-board" class="board-launch-btn" type="button" title="簡易作戦盤を開く" aria-label="簡易作戦盤">
+              <span>📋</span>
+              <span>作戦盤</span>
+            </button>
             <button id="btn-quiz" class="quiz-launch-btn" type="button" title="ルールクイズに挑戦" aria-label="ルールクイズ">
               <span>🎯</span>
               <span>クイズ</span>
@@ -156,6 +160,51 @@
             <span id="next-topic-title" class="topic-nav-name"></span>
           </button>
         </div>
+      </main>
+    </section>
+
+    <!-- 簡易作戦盤（ホワイトボード）画面 -->
+    <section id="board-view" class="view hidden">
+      <header class="top-bar">
+        <div class="top-bar-inner">
+          <button id="btn-board-back" class="icon-btn" type="button" aria-label="一覧へ戻る">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <h2 class="detail-title">簡易作戦盤</h2>
+          <button id="btn-board-umpires" class="board-toggle-btn" type="button" aria-pressed="false" title="審判4人の表示切替">審判 OFF</button>
+        </div>
+      </header>
+
+      <main class="board-body">
+        <!-- モード・描画ツールバー -->
+        <div class="board-toolbar" role="toolbar" aria-label="作戦盤ツール">
+          <button id="btn-mode-move" class="board-tool-btn active" type="button" data-mode="move">👆 駒移動</button>
+          <button id="btn-mode-pen-yellow" class="board-tool-btn" type="button" data-mode="pen-yellow">✏️ 黄矢印</button>
+          <button id="btn-mode-pen-red" class="board-tool-btn" type="button" data-mode="pen-red">✏️ 赤矢印</button>
+          <button id="btn-board-undo" class="board-tool-btn" type="button" title="線を1つ戻す">↩ 戻す</button>
+          <button id="btn-board-clear-lines" class="board-tool-btn" type="button" title="描いた線をすべて消す">🧹 線消去</button>
+        </div>
+
+        <!-- 作戦盤Canvas -->
+        <div class="canvas-card board-canvas-card">
+          <canvas id="board-canvas"></canvas>
+          <div id="board-mode-hint" class="canvas-badge tone-info">駒を指でドラッグして動かせます</div>
+        </div>
+
+        <!-- 配置プリセット -->
+        <div class="board-presets-block">
+          <p class="board-section-label">ワンタップ配置プリセット</p>
+          <div class="board-presets">
+            <button class="board-preset-btn" type="button" data-preset="default">定位置（走者なし）</button>
+            <button class="board-preset-btn" type="button" data-preset="r1">走者1塁</button>
+            <button class="board-preset-btn" type="button" data-preset="r12">走者1・2塁</button>
+            <button class="board-preset-btn" type="button" data-preset="r13">走者1・3塁</button>
+            <button class="board-preset-btn" type="button" data-preset="loaded">満塁</button>
+            <button class="board-preset-btn" type="button" data-preset="bunt">バント警戒（1塁）</button>
+          </div>
+        </div>
+
+        <p class="board-tip">※ 「黄矢印・赤矢印」モードで送球ルートや走塁コースを指で描けます。プリセットを押すと駒を初期位置へ戻せます。</p>
       </main>
     </section>
   </div>
