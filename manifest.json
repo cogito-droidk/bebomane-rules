@@ -1,0 +1,17 @@
+{
+  "name": "野球ルール図解｜ベボマネ",
+  "short_name": "野球ルール図解",
+  "description": "少年野球・初心者向けの野球ルールをアニメーション付き2Dグラウンド図解でわかりやすく解説",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f8f6",
+  "theme_color": "#1b5e20",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
