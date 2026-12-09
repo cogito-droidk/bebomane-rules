@@ -22679,7 +22679,8 @@
               "highlight": "NONE",
               "bso": null
             }
-          ]
+          ],
+          "showBatterCircle": true
         }
       ]
     },
@@ -22837,7 +22838,8 @@
               "highlight": "NONE",
               "bso": null
             }
-          ]
+          ],
+          "showBatterCircle": true
         }
       ]
     },
@@ -23003,7 +23005,8 @@
               "highlight": "NONE",
               "bso": null
             }
-          ]
+          ],
+          "showBatterCircle": true
         }
       ]
     },
@@ -23144,6 +23147,196 @@
               "highlight": "NONE",
               "bso": null
             }
+          ],
+          "showBatterCircle": true
+        }
+      ]
+    },
+    {
+      "id": "tball_return_time",
+      "category": "TEEBALL_TOSS",
+      "subcategory": "Tボール",
+      "title": "Tボールの外野返球とプレーの止め方（タイム）",
+      "shortSummary": "進塁が一段落し、ボールがダイヤモンド内または内野手・本塁手に戻ったら（捕球有無を問わず）タイム",
+      "keyPoints": [
+        "【競技規則】打者走者の進塁が一段落し、ボールが「ダイヤモンド内」または「内野手か本塁手」に戻ったら（捕球の有無を問わず）審判が「タイム」を宣告してプレー終了。",
+        "外野に飛んだら、まずは走者の進塁を止めつつ、素早く内野手・ダイヤモンド内（または本塁手）へ返球するのがコツ。",
+        "※最終打者（10番）の終わり方（本塁手へ返球して終了／2アウト扱いなど）は大会ごとのローカル規定がある場合もあるため当日確認しておくと安心です。"
+      ],
+      "scoreTip": "Tボールは1プレーごとにタイムがかかり、ボールをティー台にセットし直してから次の打者が打ちます。",
+      "cases": [
+        {
+          "id": "tball_return_infield",
+          "label": "外野から内野・本塁手へ返球でタイム",
+          "verdict": "進塁が一段落＋内野・ダイヤモンド内・本塁手へ戻ればタイム",
+          "verdictTone": "GOOD",
+          "summary": "外野へ打球が飛んだら素早く内野へ返球します。進塁が一段落し、ボールがダイヤモンド内または内野手・本塁手に戻った時点（捕球の有無は問わない）でタイムになります。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "showBatterCircle": true,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 外野へヒット！外野手が捕球して内野へ返球",
+              "description": "外野手が打球を処理したら、走者の進塁を止めながら素早くダイヤモンド内（内野手・本塁手）へ返します。",
+              "statusBadge": "外野から内野へ返球",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "lf",
+                  "label": "左",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.22,
+                    "y": 0.24
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "ss2",
+                  "label": "遊2",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.38,
+                    "y": 0.42
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                },
+                {
+                  "x": 0.22,
+                  "y": 0.24
+                }
+              ],
+              "ballStyle": "GROUND",
+              "ballArcHeight": 0.0,
+              "calloutPoint": null,
+              "calloutText": null,
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② 内野（ダイヤモンド内・内野手・本塁手）に戻りタイム！",
+              "description": "走者の進塁が一段落し、ボールが内野エリアに戻った時点でタイム宣告（捕球できたかどうかは問わない）。次の打者へ移ります。",
+              "statusBadge": "内野へ戻ればタイム！",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "lf",
+                  "label": "左",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.22,
+                    "y": 0.24
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "ss2",
+                  "label": "遊2",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.38,
+                    "y": 0.42
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.22,
+                  "y": 0.24
+                },
+                {
+                  "x": 0.38,
+                  "y": 0.42
+                }
+              ],
+              "ballStyle": "THROW",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.38,
+                "y": 0.42
+              },
+              "calloutText": "捕球の有無を問わずタイム",
+              "highlight": "NONE",
+              "bso": null
+            }
           ]
         }
       ]
@@ -23153,12 +23346,12 @@
       "category": "TEEBALL_TOSS",
       "subcategory": "トスベースボール",
       "title": "トスベースのコート寸法＆10人制",
-      "shortSummary": "塁間18m・本塁正面3〜5mにトスマシーン・各塁2mリードライン・10人制",
+      "shortSummary": "塁間18m・本塁正面にトスマシーン・各塁2mリードライン。守備は投手を含む10人制",
       "keyPoints": [
         "子ども用コートの塁間は18m（野球A 23m／B 21m、Tボール 16mの中間）。",
-        "投手はおらず、本塁正面3〜5mに置いたトスマシーンから上がるボールを打つ（リモコン操作は球審）。",
-        "1・2・3塁ベースからそれぞれ2mの位置に「リードライン」を引く。",
-        "攻撃・守備とも10人制。守備交代・イニングごとの打順変更・再出場が柔軟に認められるのが一般的。"
+        "投球は本塁正面3〜5mに置いたトスマシーンから上がるボールを打つ（リモコン操作は球審）。",
+        "守備は10人制：投手（マシーン付近で守備）・捕手・一・二・三・遊の内野6人＋外野4人（左・左中・右中・右）。",
+        "1・2・3塁ベースからそれぞれ2mの位置に「リードライン」を引く。"
       ],
       "scoreTip": "Tボールと違って「投手のかわりにトスマシーンが正面3〜5mに置かれる」「塁間が18m」「2mリードラインがある」点が設営の違いです。",
       "cases": [
@@ -23173,18 +23366,18 @@
           "canvasType": "FIELD",
           "steps": [
             {
-              "title": "① マシーンを本塁正面3〜5mに設置し10人で守る",
-              "description": "塁間18m。球審のリモコン操作でトスマシーンから緩やかなボールが上がり、打者が打ちます。",
-              "statusBadge": "塁間18m・10人制",
+              "title": "① マシーンを本塁正面に置き、投手を含む10人で守る",
+              "description": "塁間18m。球審のリモコン操作でトスマシーンからボールが上がります。守備は投手（投）を含む内野6人＋外野4人の10人制です。",
+              "statusBadge": "塁間18m・投手含む10人制",
               "statusTone": "INFO",
               "actors": [
                 {
-                  "id": "m",
-                  "label": "機械",
+                  "id": "p",
+                  "label": "投",
                   "role": "PITCHER",
                   "position": {
                     "x": 0.5,
-                    "y": 0.72
+                    "y": 0.6
                   },
                   "highlighted": true,
                   "isOut": false
@@ -23314,9 +23507,9 @@
               "ballArcHeight": 0.08,
               "calloutPoint": {
                 "x": 0.5,
-                "y": 0.72
+                "y": 0.6
               },
-              "calloutText": "本塁正面3〜5mにマシン",
+              "calloutText": "投手＋野手9人＝計10人",
               "highlight": "NONE",
               "bso": null
             },
@@ -23393,7 +23586,8 @@
               "highlight": "NONE",
               "bso": null
             }
-          ]
+          ],
+          "showBatterCircle": true
         }
       ]
     },
@@ -23529,7 +23723,8 @@
               "highlight": "NONE",
               "bso": null
             }
-          ]
+          ],
+          "showBatterCircle": true
         },
         {
           "id": "toss_throw_machine",
@@ -23680,453 +23875,8 @@
               "highlight": "NONE",
               "bso": null
             }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "toss_outfield_return_end",
-      "category": "TEEBALL_TOSS",
-      "subcategory": "トスベースボール",
-      "title": "外野打球の返球先と「プレーの終わり方」",
-      "shortSummary": "捕手やマシンへ戻すだけでは終わらない！走者の先の塁へ返して進塁を止めてから終了",
-      "keyPoints": [
-        "【重要】走者が走っているのに「捕手へ返す」「トスマシーンへ入れる」だけではプレーは終わりません。",
-        "外野へ飛んだら、通常の野球と同じく「走者が次に進もうとしている塁（進塁を防ぐ先の塁）」へ素早く返球して走者を止めます。",
-        "先の塁へ返球され、すべての走者が進塁をあきらめて止まった（塁に戻った）時点で「ボールデッド（プレー終了）」。そのあとにボールをマシンへ戻します。",
-        "※最終打者（10番）は野球の2アウトと同じ扱いで、フォースアウトまたは全走者の進塁終了で攻守交代になります（大会によりホーム返球終了の簡易規定がある場合もあります）。"
-      ],
-      "scoreTip": "外野手や内野手に「まず前の塁へ返してランナーを止める！止まってタイムがかかってからマシンへ戻す」と合言葉で伝えると混乱しません。",
-      "cases": [
-        {
-          "id": "toss_return_correct",
-          "label": "正しい終わり方（先の塁へ返して止める）",
-          "verdict": "先の塁へ返球して全走者の進塁が止まった時点でボールデッド",
-          "verdictTone": "GOOD",
-          "summary": "外野に打球が飛んだら、まず走者の先の塁へ返球して進塁を止めます。全走者が止まってボールデッドになってから、近くの野手がマシンへボールを戻します。",
-          "showDeadBallLines": false,
-          "showPositionNumbers": false,
-          "canvasType": "FIELD",
-          "steps": [
-            {
-              "title": "① 外野へヒット！打者走者が一塁を回って二塁を狙う",
-              "description": "外野手が打球を捕球。このとき捕手やマシンではなく、走者の進塁を防ぐ「二塁」へ返球します。",
-              "statusBadge": "外野から先の塁へ！",
-              "statusTone": "INFO",
-              "actors": [
-                {
-                  "id": "lf",
-                  "label": "左",
-                  "role": "FIELDER",
-                  "position": {
-                    "x": 0.22,
-                    "y": 0.24
-                  },
-                  "highlighted": true,
-                  "isOut": false
-                },
-                {
-                  "id": "ss",
-                  "label": "遊",
-                  "role": "FIELDER",
-                  "position": {
-                    "x": 0.36,
-                    "y": 0.34
-                  },
-                  "highlighted": false,
-                  "isOut": false
-                },
-                {
-                  "id": "2b",
-                  "label": "二",
-                  "role": "FIELDER",
-                  "position": {
-                    "x": 0.5,
-                    "y": 0.34
-                  },
-                  "highlighted": true,
-                  "isOut": false
-                },
-                {
-                  "id": "m",
-                  "label": "機械",
-                  "role": "PITCHER",
-                  "position": {
-                    "x": 0.5,
-                    "y": 0.72
-                  },
-                  "highlighted": false,
-                  "isOut": false
-                },
-                {
-                  "id": "c",
-                  "label": "捕",
-                  "role": "FIELDER",
-                  "position": {
-                    "x": 0.5,
-                    "y": 0.91
-                  },
-                  "highlighted": false,
-                  "isOut": false
-                },
-                {
-                  "id": "b",
-                  "label": "打",
-                  "role": "RUNNER",
-                  "position": {
-                    "x": 0.72,
-                    "y": 0.5
-                  },
-                  "highlighted": true,
-                  "isOut": false
-                }
-              ],
-              "ballPath": [
-                {
-                  "x": 0.5,
-                  "y": 0.84
-                },
-                {
-                  "x": 0.22,
-                  "y": 0.24
-                }
-              ],
-              "ballStyle": "GROUND",
-              "ballArcHeight": 0.0,
-              "calloutPoint": null,
-              "calloutText": null,
-              "highlight": "NONE",
-              "bso": null
-            },
-            {
-              "title": "② 二塁へ返球→走者が進塁をあきらめて一塁へ戻る",
-              "description": "二塁ベース（またはその付近）へボールが返り、走者が進塁をあきらめて止まった時点で「ボールデッド（プレー終了）」になります。",
-              "statusBadge": "走者が止まりプレー終了",
-              "statusTone": "GOOD",
-              "actors": [
-                {
-                  "id": "lf",
-                  "label": "左",
-                  "role": "FIELDER",
-                  "position": {
-                    "x": 0.22,
-                    "y": 0.24
-                  },
-                  "highlighted": false,
-                  "isOut": false
-                },
-                {
-                  "id": "ss",
-                  "label": "遊",
-                  "role": "FIELDER",
-                  "position": {
-                    "x": 0.36,
-                    "y": 0.34
-                  },
-                  "highlighted": false,
-                  "isOut": false
-                },
-                {
-                  "id": "2b",
-                  "label": "二",
-                  "role": "FIELDER",
-                  "position": {
-                    "x": 0.5,
-                    "y": 0.34
-                  },
-                  "highlighted": true,
-                  "isOut": false
-                },
-                {
-                  "id": "m",
-                  "label": "機械",
-                  "role": "PITCHER",
-                  "position": {
-                    "x": 0.5,
-                    "y": 0.72
-                  },
-                  "highlighted": false,
-                  "isOut": false
-                },
-                {
-                  "id": "c",
-                  "label": "捕",
-                  "role": "FIELDER",
-                  "position": {
-                    "x": 0.5,
-                    "y": 0.91
-                  },
-                  "highlighted": false,
-                  "isOut": false
-                },
-                {
-                  "id": "b",
-                  "label": "打",
-                  "role": "RUNNER",
-                  "position": {
-                    "x": 0.76,
-                    "y": 0.58
-                  },
-                  "highlighted": false,
-                  "isOut": false
-                }
-              ],
-              "ballPath": [
-                {
-                  "x": 0.22,
-                  "y": 0.24
-                },
-                {
-                  "x": 0.5,
-                  "y": 0.34
-                }
-              ],
-              "ballStyle": "THROW",
-              "ballArcHeight": 0.0,
-              "calloutPoint": {
-                "x": 0.5,
-                "y": 0.34
-              },
-              "calloutText": "先の塁へ返して進塁を止める",
-              "highlight": "NONE",
-              "bso": null
-            },
-            {
-              "title": "③ ボールデッド後にトスマシーンへボールを戻す",
-              "description": "プレー終了が確定してから、近くの野手がトスマシーンへボールを補給します（終了後の悪送球では進塁できません）。",
-              "statusBadge": "終了後にマシンへ補給",
-              "statusTone": "INFO",
-              "actors": [
-                {
-                  "id": "2b",
-                  "label": "二",
-                  "role": "FIELDER",
-                  "position": {
-                    "x": 0.5,
-                    "y": 0.56
-                  },
-                  "highlighted": true,
-                  "isOut": false
-                },
-                {
-                  "id": "m",
-                  "label": "機械",
-                  "role": "PITCHER",
-                  "position": {
-                    "x": 0.5,
-                    "y": 0.72
-                  },
-                  "highlighted": true,
-                  "isOut": false
-                },
-                {
-                  "id": "c",
-                  "label": "捕",
-                  "role": "FIELDER",
-                  "position": {
-                    "x": 0.5,
-                    "y": 0.91
-                  },
-                  "highlighted": false,
-                  "isOut": false
-                },
-                {
-                  "id": "b",
-                  "label": "打",
-                  "role": "RUNNER",
-                  "position": {
-                    "x": 0.76,
-                    "y": 0.58
-                  },
-                  "highlighted": false,
-                  "isOut": false
-                }
-              ],
-              "ballPath": [
-                {
-                  "x": 0.5,
-                  "y": 0.34
-                },
-                {
-                  "x": 0.5,
-                  "y": 0.72
-                }
-              ],
-              "ballStyle": "THROW",
-              "ballArcHeight": 0.0,
-              "calloutPoint": {
-                "x": 0.5,
-                "y": 0.72
-              },
-              "calloutText": "タイム後にマシンへ戻す",
-              "highlight": "NONE",
-              "bso": null
-            }
-          ]
-        },
-        {
-          "id": "toss_return_mistake",
-          "label": "NG例（走っているのに捕手・マシンへ返す）",
-          "verdict": "走者が走塁中なら捕手やマシンへ返してもプレー続行！",
-          "verdictTone": "DANGER",
-          "summary": "走者が次の塁を狙っているのに捕手やトスマシーンへ返してしまうと、ボールデッドにならずそのまま余分な進塁を許してしまいます。",
-          "showDeadBallLines": false,
-          "showPositionNumbers": false,
-          "canvasType": "FIELD",
-          "steps": [
-            {
-              "title": "① 外野手が走者を見ずに捕手（マシン）へ返球",
-              "description": "打者走者が一塁を回って二塁へ全力疾走しているのに、捕手側へ返してしまいました。",
-              "statusBadge": "捕手側へ返球（NG）",
-              "statusTone": "WARNING",
-              "actors": [
-                {
-                  "id": "rf",
-                  "label": "右",
-                  "role": "FIELDER",
-                  "position": {
-                    "x": 0.78,
-                    "y": 0.24
-                  },
-                  "highlighted": true,
-                  "isOut": false
-                },
-                {
-                  "id": "2b",
-                  "label": "二",
-                  "role": "FIELDER",
-                  "position": {
-                    "x": 0.5,
-                    "y": 0.34
-                  },
-                  "highlighted": false,
-                  "isOut": false
-                },
-                {
-                  "id": "m",
-                  "label": "機械",
-                  "role": "PITCHER",
-                  "position": {
-                    "x": 0.5,
-                    "y": 0.72
-                  },
-                  "highlighted": false,
-                  "isOut": false
-                },
-                {
-                  "id": "c",
-                  "label": "捕",
-                  "role": "FIELDER",
-                  "position": {
-                    "x": 0.5,
-                    "y": 0.91
-                  },
-                  "highlighted": false,
-                  "isOut": false
-                },
-                {
-                  "id": "b",
-                  "label": "打",
-                  "role": "RUNNER",
-                  "position": {
-                    "x": 0.68,
-                    "y": 0.48
-                  },
-                  "highlighted": true,
-                  "isOut": false
-                }
-              ],
-              "ballPath": [
-                {
-                  "x": 0.78,
-                  "y": 0.24
-                },
-                {
-                  "x": 0.5,
-                  "y": 0.84
-                }
-              ],
-              "ballStyle": "THROW",
-              "ballArcHeight": 0.0,
-              "calloutPoint": null,
-              "calloutText": null,
-              "highlight": "NONE",
-              "bso": null
-            },
-            {
-              "title": "② ボールデッドにならず二塁へ進塁される！",
-              "description": "走者が走塁を続けている間はインプレーのまま。まず二塁（先の塁）へ返して走者を止めることが先決です。",
-              "statusBadge": "プレー続行で進塁！",
-              "statusTone": "DANGER",
-              "actors": [
-                {
-                  "id": "rf",
-                  "label": "右",
-                  "role": "FIELDER",
-                  "position": {
-                    "x": 0.78,
-                    "y": 0.24
-                  },
-                  "highlighted": false,
-                  "isOut": false
-                },
-                {
-                  "id": "2b",
-                  "label": "二",
-                  "role": "FIELDER",
-                  "position": {
-                    "x": 0.5,
-                    "y": 0.34
-                  },
-                  "highlighted": false,
-                  "isOut": false
-                },
-                {
-                  "id": "m",
-                  "label": "機械",
-                  "role": "PITCHER",
-                  "position": {
-                    "x": 0.5,
-                    "y": 0.72
-                  },
-                  "highlighted": false,
-                  "isOut": false
-                },
-                {
-                  "id": "c",
-                  "label": "捕",
-                  "role": "FIELDER",
-                  "position": {
-                    "x": 0.5,
-                    "y": 0.91
-                  },
-                  "highlighted": false,
-                  "isOut": false
-                },
-                {
-                  "id": "b",
-                  "label": "打",
-                  "role": "RUNNER",
-                  "position": {
-                    "x": 0.5,
-                    "y": 0.34
-                  },
-                  "highlighted": true,
-                  "isOut": false
-                }
-              ],
-              "ballPath": [],
-              "ballStyle": "NONE",
-              "ballArcHeight": 0.0,
-              "calloutPoint": {
-                "x": 0.5,
-                "y": 0.34
-              },
-              "calloutText": "捕手へ返しただけでは終わらない",
-              "highlight": "NONE",
-              "bso": null
-            }
-          ]
+          ],
+          "showBatterCircle": true
         }
       ]
     },
@@ -24278,7 +24028,8 @@
               "highlight": "NONE",
               "bso": null
             }
-          ]
+          ],
+          "showBatterCircle": true
         }
       ]
     }

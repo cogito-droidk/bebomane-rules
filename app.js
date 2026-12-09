@@ -561,7 +561,8 @@
     drawBaseballField(
       ctx, w, h, scale, toPx,
       ruleCase.showDeadBallLines || step.highlight === 'DEAD_BALL_ZONES',
-      step.highlight
+      step.highlight,
+      Boolean(ruleCase.showBatterCircle)
     );
 
     if (step.ballPath && step.ballPath.length >= 2) {
@@ -587,7 +588,7 @@
     }
   }
 
-  function drawBaseballField(ctx, w, h, scale, toPx, showDeadBallLines, highlight) {
+  function drawBaseballField(ctx, w, h, scale, toPx, showDeadBallLines, highlight, showBatterCircle = false) {
     const home = toPx(COORDS.HOME);
     const first = toPx(COORDS.FIRST);
     const second = toPx(COORDS.SECOND);
@@ -726,6 +727,36 @@
       ctx.strokeStyle = COLORS.throwLine;
       ctx.lineWidth = 1.5 * scale;
       roundRect(ctx, home.x - bw / 2, home.y - bh / 2, bw, bh, 4 * scale, true, true);
+    }
+
+    // Batter's 3m circular foul line (for T-ball & Toss Baseball)
+    if (showBatterCircle) {
+      const circleR = 0.125 * Math.min(w, h);
+      ctx.save();
+      // Subtle translucent highlight inside the fair-side arc
+      ctx.beginPath();
+      ctx.moveTo(home.x, home.y);
+      ctx.arc(home.x, home.y, circleR, -Math.PI * 0.75, -Math.PI * 0.25);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255, 213, 79, 0.18)';
+      ctx.fill();
+
+      // Rear circle dashed behind home
+      ctx.beginPath();
+      ctx.setLineDash([4 * scale, 4 * scale]);
+      ctx.arc(home.x, home.y, circleR, -Math.PI * 0.25, Math.PI * 1.25);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 1.4 * scale;
+      ctx.stroke();
+
+      // Solid white circular foul arc in front of home plate (fair zone)
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(home.x, home.y, circleR, -Math.PI * 0.75, -Math.PI * 0.25);
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.2 * scale;
+      ctx.stroke();
+      ctx.restore();
     }
 
     const baseSize = w * 0.028;
