@@ -1250,6 +1250,80 @@
   }
 
   // --- Shared Drawing Helpers ---
+  function drawBaseballIcon(ctx, cx, cy, r) {
+    ctx.save();
+    // Subtle dark rim for contrast on grass and dirt
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + Math.max(0.9, r * 0.12), 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+    ctx.fill();
+
+    // White baseball body with subtle 3D shading
+    const grad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
+    grad.addColorStop(0, '#FFFFFF');
+    grad.addColorStop(0.75, '#F8FAFC');
+    grad.addColorStop(1, '#CBD5E1');
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Clip inside ball and draw two curved red seams with stitches
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.96, 0, Math.PI * 2);
+    ctx.clip();
+
+    const seamColor = '#DC2626';
+    const seamLineW = Math.max(1.1, r * 0.14);
+    const stitchLineW = Math.max(0.85, r * 0.10);
+    const arcR = r * 0.95;
+    const offset = r * 1.12;
+
+    // Left seam curve (curves inward from left edge)
+    ctx.strokeStyle = seamColor;
+    ctx.lineWidth = seamLineW;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(cx - offset, cy, arcR, -0.95, 0.95);
+    ctx.stroke();
+
+    // Right seam curve (curves inward from right edge)
+    ctx.beginPath();
+    ctx.arc(cx + offset, cy, arcR, Math.PI - 0.95, Math.PI + 0.95);
+    ctx.stroke();
+
+    // Fine red stitches along both seams
+    const stitchCount = r >= 8 ? 5 : 4;
+    const stitchHalf = r * 0.16;
+    ctx.lineWidth = stitchLineW;
+    for (let i = 0; i < stitchCount; i++) {
+      const ratio = (i + 0.5) / stitchCount;
+      const aL = -0.78 + ratio * 1.56;
+      const lx = (cx - offset) + Math.cos(aL) * arcR;
+      const ly = cy + Math.sin(aL) * arcR;
+      const nxL = Math.cos(aL);
+      const nyL = Math.sin(aL);
+      ctx.beginPath();
+      ctx.moveTo(lx - nxL * stitchHalf, ly - nyL * stitchHalf);
+      ctx.lineTo(lx + nxL * stitchHalf, ly + nyL * stitchHalf);
+      ctx.stroke();
+
+      const aR = Math.PI - 0.78 + ratio * 1.56;
+      const rx = (cx + offset) + Math.cos(aR) * arcR;
+      const ry = cy + Math.sin(aR) * arcR;
+      const nxR = Math.cos(aR);
+      const nyR = Math.sin(aR);
+      ctx.beginPath();
+      ctx.moveTo(rx - nxR * stitchHalf, ry - nyR * stitchHalf);
+      ctx.lineTo(rx + nxR * stitchHalf, ry + nyR * stitchHalf);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+    ctx.restore();
+  }
+
   function drawBallMotion(ctx, h, scale, toPx, pathPoints, style, arcHeight, progress) {
     const start = toPx(pathPoints[0]);
     const end = toPx(pathPoints[pathPoints.length - 1]);
@@ -1289,21 +1363,8 @@
       ctx.fill();
     }
 
-    const ballRadius = 5.5 * scale * (1 + Math.sin(t * Math.PI) * (arcHeight * 2.2));
-    ctx.beginPath();
-    ctx.arc(curX, curY, ballRadius + 1 * scale, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.arc(curX, curY, ballRadius, 0, Math.PI * 2);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.arc(curX, curY, ballRadius * 0.32, 0, Math.PI * 2);
-    ctx.fillStyle = COLORS.outRed;
-    ctx.fill();
+    const ballRadius = 6.8 * scale * (1 + Math.sin(t * Math.PI) * (arcHeight * 2.0));
+    drawBaseballIcon(ctx, curX, curY, ballRadius);
   }
 
   function drawActor(ctx, scale, toPx, actor, pos, pulse) {
@@ -1920,7 +1981,7 @@
 
   function drawBoardBall(ctx, scale, toPx, token, isDragging) {
     const c = toPx(token);
-    const r = 9.5 * scale;
+    const r = 10.5 * scale;
     ctx.save();
     if (isDragging) {
       ctx.beginPath();
@@ -1929,23 +1990,7 @@
       ctx.lineWidth = 2.5 * scale;
       ctx.stroke();
     }
-    ctx.beginPath();
-    ctx.arc(c.x, c.y, r + 1.2 * scale, 0, Math.PI * 2);
-    ctx.fillStyle = '#1E293B';
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fill();
-    // Red seams
-    ctx.strokeStyle = '#EF4444';
-    ctx.lineWidth = 1.4 * scale;
-    ctx.beginPath();
-    ctx.arc(c.x - r * 0.55, c.y, r * 0.65, -0.7, 0.7);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(c.x + r * 0.55, c.y, r * 0.65, Math.PI - 0.7, Math.PI + 0.7);
-    ctx.stroke();
+    drawBaseballIcon(ctx, c.x, c.y, r);
     ctx.restore();
   }
 
