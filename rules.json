@@ -60,6 +60,15 @@
         "4人制：連携・ゴーアウト",
         "球審専用（ゾーン・本塁）"
       ]
+    },
+    {
+      "id": "TEEBALL_TOSS",
+      "label": "Tボール・トス",
+      "subtitle": "低学年・特別競技",
+      "subcategories": [
+        "Tボール",
+        "トスベースボール"
+      ]
     }
   ],
   "topics": [
@@ -22354,6 +22363,1920 @@
               "dimensionView": {
                 "mode": "HOME_CATCHER"
               }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tball_court_and_10",
+      "category": "TEEBALL_TOSS",
+      "subcategory": "Tボール",
+      "title": "Tボールのコート寸法＆10人守備配置",
+      "shortSummary": "塁間16m・3mサークル・投手なしの10人制。打つまで全員ダイヤモンド内へ入れない",
+      "keyPoints": [
+        "塁間は16m。本塁プレートの角を中心に半径3mのバッターズサークルを描く。",
+        "バッティングティーは本塁プレートの後方50cm〜1mの間に設置。11インチ球・表面ウレタンバットを使用。",
+        "守備は10人制（投手なし）：本塁手1＋内野5（一・二・三・第1遊撃・第2遊撃）＋外野4（左・左中・右中・右）。",
+        "打者が打撃を完了するまで、全守備者はダイヤモンド内に入ってはいけない（本塁手は3mサークルの外で待機）。"
+      ],
+      "scoreTip": "通常の野球（9人制・塁間23m/21m）よりコートが小さく、投手のかわりに遊撃手・中堅手がそれぞれ2人になります。",
+      "cases": [
+        {
+          "id": "tball_setup",
+          "label": "10人守備配置と進入禁止",
+          "verdict": "打撃完了まで全守備者はダイヤモンド外で待機",
+          "verdictTone": "INFO",
+          "summary": "投手はおらず内野5＋本塁手1＋外野4の10人で守ります。打者が打つまでダイヤモンド内（本塁手は3m円内）に入れません。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 打撃前：10人全員がダイヤモンド外で待機",
+              "description": "塁間16m・投手なし。本塁手は3mサークルの後ろ、内野5人・外野4人はすべてダイヤモンドの外で構えます。",
+              "statusBadge": "塁間16m・10人制",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.93
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.79,
+                    "y": 0.54
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "ss1",
+                  "label": "遊1",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.67,
+                    "y": 0.41
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.55,
+                    "y": 0.3
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "ss2",
+                  "label": "遊2",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.36,
+                    "y": 0.38
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "3b",
+                  "label": "三",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.21,
+                    "y": 0.54
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "lf",
+                  "label": "左",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.18,
+                    "y": 0.28
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "lcf",
+                  "label": "左中",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.38,
+                    "y": 0.18
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "rcf",
+                  "label": "右中",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.18
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "rf",
+                  "label": "右",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.82,
+                    "y": 0.28
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.45,
+                    "y": 0.85
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.5,
+                "y": 0.56
+              },
+              "calloutText": "打つまでダイヤモンド進入禁止",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② 打撃完了後に初めて中へ動ける",
+              "description": "打者がティーのボールを打った瞬間から、内野手・本塁手はダイヤモンド内に入って打球処理やカバーができます。",
+              "statusBadge": "打撃後に守備開始",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "ss1",
+                  "label": "遊1",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.48
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "ss2",
+                  "label": "遊2",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.4,
+                    "y": 0.44
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "3b",
+                  "label": "三",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.24,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "lf",
+                  "label": "左",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.2,
+                    "y": 0.28
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "lcf",
+                  "label": "左中",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.38,
+                    "y": 0.19
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "rcf",
+                  "label": "右中",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.19
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "rf",
+                  "label": "右",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.8,
+                    "y": 0.28
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.64,
+                    "y": 0.7
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                },
+                {
+                  "x": 0.62,
+                  "y": 0.48
+                }
+              ],
+              "ballStyle": "GROUND",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.62,
+                "y": 0.48
+              },
+              "calloutText": "打ったあとに前進OK",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tball_batting_rules",
+      "category": "TEEBALL_TOSS",
+      "subcategory": "Tボール",
+      "title": "Tボール特有の打撃ルール",
+      "shortSummary": "3m円内ファウル・2ストライク後ファウルアウト・軸足1歩・ティー空振り・バント禁止",
+      "keyPoints": [
+        "打球が本塁から半径3mのサークル内にあるときはファウル（3mライン上で触れたり止まったりした場合はフェア）。",
+        "2ストライク後のファウルは通常の野球と違い「打者アウト（三振扱い）」。",
+        "打撃時の軸足の移動は1歩まで（2歩以上動かすとワンストライク）。ボールを打たずティーだけ打っても空振りストライク。",
+        "バント・プッシュバントは禁止（行うと即打者アウト）。"
+      ],
+      "scoreTip": "通常の野球では2ストライク後のファウルは何度でもやり直せますが、Tボールでは即アウトになる点が一番の注意点です。",
+      "cases": [
+        {
+          "id": "tball_3m_foul",
+          "label": "3m円内ファウル vs ライン上フェア",
+          "verdict": "3m円内に止まる・触れるとファウル（ライン上はフェア）",
+          "verdictTone": "WARNING",
+          "summary": "ボテボテの打球が本塁から3mのバッターズサークル内で止まったり野手が触れたりするとファウルになります。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① ティーの球を打つ（軸足1歩まで・バント禁止）",
+              "description": "審判の「プレイ」宣告後に打撃。軸足を2歩以上動かしたり、ティーだけを打ったりするとストライクになります。",
+              "statusBadge": "ティーを打撃",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.45,
+                    "y": 0.85
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.93
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.78,
+                    "y": 0.55
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "3b",
+                  "label": "三",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.22,
+                    "y": 0.55
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                },
+                {
+                  "x": 0.54,
+                  "y": 0.77
+                }
+              ],
+              "ballStyle": "GROUND",
+              "ballArcHeight": 0.0,
+              "calloutPoint": null,
+              "calloutText": null,
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② 3m円内に止まればファウル（2スト後ならアウト）",
+              "description": "打球が3mサークル内にあるとファウル。2ストライク後ならその場で打者アウトになります（3mライン上ならフェア）。",
+              "statusBadge": "3m円内＝ファウル",
+              "statusTone": "DANGER",
+              "actors": [
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.45,
+                    "y": 0.85
+                  },
+                  "highlighted": false,
+                  "isOut": true
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.54,
+                    "y": 0.78
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "3b",
+                  "label": "三",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.24,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.54,
+                "y": 0.77
+              },
+              "calloutText": "2スト後のファウルはアウト",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tball_baserunning_rules",
+      "category": "TEEBALL_TOSS",
+      "subcategory": "Tボール",
+      "title": "Tボール特有の走塁ルール",
+      "shortSummary": "打つ前の離塁・盗塁・スライディングは禁止。1・2・3塁すべての駆け抜けOK",
+      "keyPoints": [
+        "離塁は「打者がボールを打った後」のみ。打つ前にベースを離れると走者アウト（リード禁止・盗塁禁止）。",
+        "安全のためスライディングは全面禁止（行うと走者アウト）。",
+        "通常の野球は一塁のみですが、Tボールは1塁・2塁・3塁すべてで駆け抜けが認められます（進塁意思がなければタッチされてもセーフ）。"
+      ],
+      "scoreTip": "低学年の選手が思わずスライディングしたり、野球の癖で打つ前にリードしたりしてアウトになりやすいので事前確認が大切です。",
+      "cases": [
+        {
+          "id": "tball_overrun_all",
+          "label": "2・3塁も駆け抜けOK（スライディング禁止）",
+          "verdict": "1・2・3塁すべて駆け抜けOK／スライディングはアウト",
+          "verdictTone": "GOOD",
+          "summary": "打ったあとに離塁し、二塁・三塁でもスピードを落とさず駆け抜けて構いません。進塁意思がなければタッチされてもアウトになりません。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 打者が打ったのを確認してから離塁スタート",
+              "description": "打つ前にベースを離れると離塁アウト。必ずバットに当たってからスタートします。",
+              "statusBadge": "打撃後に離塁",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.45,
+                    "y": 0.85
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.55,
+                    "y": 0.3
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "lf",
+                  "label": "左",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.2,
+                    "y": 0.28
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                },
+                {
+                  "x": 0.25,
+                  "y": 0.3
+                }
+              ],
+              "ballStyle": "GROUND",
+              "ballArcHeight": 0.0,
+              "calloutPoint": null,
+              "calloutText": null,
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② 二塁もスライディングせず駆け抜けてセーフ！",
+              "description": "スライディングはアウトになるため、立ったままベースを駆け抜けます。次の塁へ行く意思がなければタッチされてもセーフです。",
+              "statusBadge": "1〜3塁すべて駆け抜けOK",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.45,
+                    "y": 0.28
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "lf",
+                  "label": "左",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.25,
+                    "y": 0.3
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.25,
+                  "y": 0.3
+                },
+                {
+                  "x": 0.5,
+                  "y": 0.34
+                }
+              ],
+              "ballStyle": "THROW",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.45,
+                "y": 0.28
+              },
+              "calloutText": "スライディング禁止・駆け抜けOK",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tball_game_flow",
+      "category": "TEEBALL_TOSS",
+      "subcategory": "Tボール",
+      "title": "Tボールの試合進行（10人交代＆残塁引き継ぎ）",
+      "shortSummary": "3アウト交代ではなく10人全員打撃で攻守交代。残塁の走者は次の回へ引き継ぐ",
+      "keyPoints": [
+        "3アウトで交代ではなく、攻撃側の10人全員が打撃を完了した時点で攻守交代（2イニング制が基本）。",
+        "回の終了時に塁に残った走者（残塁）は、そのまま次の攻撃イニングの同じ塁からスタート（最終回を除く）。",
+        "インフィールドフライは適用しない。",
+        "試合時間は予選・決勝30分、その他は概ね20分を目安に進行（攻守交代は駆け足）。"
+      ],
+      "scoreTip": "「残塁を次の回へ引き継ぐ」ルールはトスベースボールや通常野球と大きく異なるTボール特有のルールです。",
+      "cases": [
+        {
+          "id": "tball_carryover",
+          "label": "10人打ち切り＆残塁を次回へ引き継ぎ",
+          "verdict": "10人目のプレー終了で交代→残塁走者は次の回もそのまま配置",
+          "verdictTone": "INFO",
+          "summary": "アウトの数に関係なく10人全員が打ち終わると攻守交代。残った走者は次の自チーム攻撃開始時に同じ塁へ戻って再開します。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 10番打者が打ち終わり攻守交代（1・2塁残塁）",
+              "description": "アウト数に関わらず10人全員の打撃完了でイニング終了。このとき1塁・2塁に残った走者を覚えておきます。",
+              "statusBadge": "10人完了で攻守交代",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "r2",
+                  "label": "走2",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.5,
+                "y": 0.34
+              },
+              "calloutText": "残塁走者を記録",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② 次の攻撃イニングは1・2塁の走者を引き継いで再開",
+              "description": "最終回を除き、次の自チーム攻撃の1番打者は「1・2塁に走者がいる状態」からスタートします。",
+              "statusBadge": "残塁を次回へ引き継ぎ",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "r2",
+                  "label": "走2",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "1番",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.45,
+                    "y": 0.85
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.93
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.76,
+                "y": 0.58
+              },
+              "calloutText": "同じ塁から再開！",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "toss_court_and_10",
+      "category": "TEEBALL_TOSS",
+      "subcategory": "トスベースボール",
+      "title": "トスベースのコート寸法＆10人制",
+      "shortSummary": "塁間18m・本塁正面3〜5mにトスマシーン・各塁2mリードライン・10人制",
+      "keyPoints": [
+        "子ども用コートの塁間は18m（野球A 23m／B 21m、Tボール 16mの中間）。",
+        "投手はおらず、本塁正面3〜5mに置いたトスマシーンから上がるボールを打つ（リモコン操作は球審）。",
+        "1・2・3塁ベースからそれぞれ2mの位置に「リードライン」を引く。",
+        "攻撃・守備とも10人制。守備交代・イニングごとの打順変更・再出場が柔軟に認められるのが一般的。"
+      ],
+      "scoreTip": "Tボールと違って「投手のかわりにトスマシーンが正面3〜5mに置かれる」「塁間が18m」「2mリードラインがある」点が設営の違いです。",
+      "cases": [
+        {
+          "id": "toss_setup",
+          "label": "塁間18m・トスマシーン＆2mライン",
+          "verdict": "塁間18m／本塁正面3〜5mにマシン／各塁2mリードライン",
+          "verdictTone": "INFO",
+          "summary": "トスマシーンが投手の役割を担い、守備は10人で守ります。走者は各塁の2mリードラインまで離塁できます。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① マシーンを本塁正面3〜5mに設置し10人で守る",
+              "description": "塁間18m。球審のリモコン操作でトスマシーンから緩やかなボールが上がり、打者が打ちます。",
+              "statusBadge": "塁間18m・10人制",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "m",
+                  "label": "機械",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.72
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.91
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.73,
+                    "y": 0.52
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.4
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "ss",
+                  "label": "遊",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.38,
+                    "y": 0.4
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "3b",
+                  "label": "三",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.27,
+                    "y": 0.52
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "lf",
+                  "label": "左",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.18,
+                    "y": 0.28
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "lcf",
+                  "label": "左中",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.38,
+                    "y": 0.19
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "rcf",
+                  "label": "右中",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.19
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "rf",
+                  "label": "右",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.82,
+                    "y": 0.28
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.72
+                },
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                }
+              ],
+              "ballStyle": "PITCH",
+              "ballArcHeight": 0.08,
+              "calloutPoint": {
+                "x": 0.5,
+                "y": 0.72
+              },
+              "calloutText": "本塁正面3〜5mにマシン",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② 走者はベースから2m以内ならリードOK",
+              "description": "打者が打つ前は各塁から2mのリードライン内にとどまり、打撃と同時にスタートします。",
+              "statusBadge": "2mリードライン",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "m",
+                  "label": "機械",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.91
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.73,
+                    "y": 0.52
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.7,
+                    "y": 0.52
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.7,
+                "y": 0.52
+              },
+              "calloutText": "ベースから2m以内まで",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "toss_batting_machine",
+      "category": "TEEBALL_TOSS",
+      "subcategory": "トスベースボール",
+      "title": "トスベース特有の打撃＆マシン衝突ルール",
+      "shortSummary": "3球以内にフェアを打たないとアウト。打球がマシンに当たるとファウル、送球ならインプレー",
+      "keyPoints": [
+        "打者はトスマシーンからの球を「3球以内」にフェアボールにしないと打者アウト（空振り・見送り・ファウルすべてカウント）。",
+        "打球がトスマシーンに当たった場合は「ファウルボール」。",
+        "守備側の送球がトスマシーンに当たった場合は「インプレー続行」（ボールデッドにならない）。",
+        "バントは禁止（行うとアウト）。"
+      ],
+      "scoreTip": "「打球がマシンに当たる＝ファウル」「送球がマシンに当たる＝そのままインプレー」の区別を覚えておくと迷いません。",
+      "cases": [
+        {
+          "id": "toss_hit_machine",
+          "label": "打球がマシンに当たる（ファウル）",
+          "verdict": "打球がトスマシーンに触れたらファウル（3球目ならアウト）",
+          "verdictTone": "WARNING",
+          "summary": "打者が打った打球が正面のトスマシーンに当たったときはファウル扱いになります。3球以内でフェアにできなければアウトです。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 打球が正面のトスマシーンへ直撃！",
+              "description": "マシーンからのボールを打ち返した打球が、そのままトスマシーンに当たりました。",
+              "statusBadge": "打球がマシンに衝突",
+              "statusTone": "WARNING",
+              "actors": [
+                {
+                  "id": "m",
+                  "label": "機械",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.72
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.91
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                },
+                {
+                  "x": 0.5,
+                  "y": 0.72
+                }
+              ],
+              "ballStyle": "GROUND",
+              "ballArcHeight": 0.0,
+              "calloutPoint": null,
+              "calloutText": null,
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② ファウルボール扱い（3球以内勝負）",
+              "description": "打球のマシン接触はファウル。1・2球目ならやり直し、3球目ならその時点で打者アウトです。",
+              "statusBadge": "打球衝突＝ファウル",
+              "statusTone": "DANGER",
+              "actors": [
+                {
+                  "id": "m",
+                  "label": "機械",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.72
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.91
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.5,
+                "y": 0.72
+              },
+              "calloutText": "打球はファウル扱い",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        },
+        {
+          "id": "toss_throw_machine",
+          "label": "送球がマシンに当たる（インプレー）",
+          "verdict": "守備の送球がマシンに当たってもそのままインプレー続行",
+          "verdictTone": "GOOD",
+          "summary": "野手の送球がトスマシーンに当たって跳ねても試合は止まらず、そのままインプレーでプレーが続きます。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 野手の送球がトスマシーンに接触",
+              "description": "三塁手や外野手からの送球がトスマシーンに当たってしまいました。",
+              "statusBadge": "送球がマシンに接触",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "m",
+                  "label": "機械",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.72
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "3b",
+                  "label": "三",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.28,
+                    "y": 0.56
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.66,
+                    "y": 0.68
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.28,
+                  "y": 0.56
+                },
+                {
+                  "x": 0.5,
+                  "y": 0.72
+                }
+              ],
+              "ballStyle": "THROW",
+              "ballArcHeight": 0.0,
+              "calloutPoint": null,
+              "calloutText": null,
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② 止まらずインプレー続行！",
+              "description": "送球の接触はボールデッドになりません。野手はすぐにボールを拾ってプレーを続けます。",
+              "statusBadge": "送球衝突＝インプレー",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "m",
+                  "label": "機械",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "3b",
+                  "label": "三",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.68
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.72
+                },
+                {
+                  "x": 0.54,
+                  "y": 0.68
+                }
+              ],
+              "ballStyle": "GROUND",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.5,
+                "y": 0.72
+              },
+              "calloutText": "送球はそのまま続行",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "toss_outfield_return_end",
+      "category": "TEEBALL_TOSS",
+      "subcategory": "トスベースボール",
+      "title": "外野打球の返球先と「プレーの終わり方」",
+      "shortSummary": "捕手やマシンへ戻すだけでは終わらない！走者の先の塁へ返して進塁を止めてから終了",
+      "keyPoints": [
+        "【重要】走者が走っているのに「捕手へ返す」「トスマシーンへ入れる」だけではプレーは終わりません。",
+        "外野へ飛んだら、通常の野球と同じく「走者が次に進もうとしている塁（進塁を防ぐ先の塁）」へ素早く返球して走者を止めます。",
+        "先の塁へ返球され、すべての走者が進塁をあきらめて止まった（塁に戻った）時点で「ボールデッド（プレー終了）」。そのあとにボールをマシンへ戻します。",
+        "※最終打者（10番）は野球の2アウトと同じ扱いで、フォースアウトまたは全走者の進塁終了で攻守交代になります（大会によりホーム返球終了の簡易規定がある場合もあります）。"
+      ],
+      "scoreTip": "外野手や内野手に「まず前の塁へ返してランナーを止める！止まってタイムがかかってからマシンへ戻す」と合言葉で伝えると混乱しません。",
+      "cases": [
+        {
+          "id": "toss_return_correct",
+          "label": "正しい終わり方（先の塁へ返して止める）",
+          "verdict": "先の塁へ返球して全走者の進塁が止まった時点でボールデッド",
+          "verdictTone": "GOOD",
+          "summary": "外野に打球が飛んだら、まず走者の先の塁へ返球して進塁を止めます。全走者が止まってボールデッドになってから、近くの野手がマシンへボールを戻します。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 外野へヒット！打者走者が一塁を回って二塁を狙う",
+              "description": "外野手が打球を捕球。このとき捕手やマシンではなく、走者の進塁を防ぐ「二塁」へ返球します。",
+              "statusBadge": "外野から先の塁へ！",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "lf",
+                  "label": "左",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.22,
+                    "y": 0.24
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "ss",
+                  "label": "遊",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.36,
+                    "y": 0.34
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "m",
+                  "label": "機械",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.91
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.72,
+                    "y": 0.5
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                },
+                {
+                  "x": 0.22,
+                  "y": 0.24
+                }
+              ],
+              "ballStyle": "GROUND",
+              "ballArcHeight": 0.0,
+              "calloutPoint": null,
+              "calloutText": null,
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② 二塁へ返球→走者が進塁をあきらめて一塁へ戻る",
+              "description": "二塁ベース（またはその付近）へボールが返り、走者が進塁をあきらめて止まった時点で「ボールデッド（プレー終了）」になります。",
+              "statusBadge": "走者が止まりプレー終了",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "lf",
+                  "label": "左",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.22,
+                    "y": 0.24
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "ss",
+                  "label": "遊",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.36,
+                    "y": 0.34
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "m",
+                  "label": "機械",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.91
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.22,
+                  "y": 0.24
+                },
+                {
+                  "x": 0.5,
+                  "y": 0.34
+                }
+              ],
+              "ballStyle": "THROW",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.5,
+                "y": 0.34
+              },
+              "calloutText": "先の塁へ返して進塁を止める",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "③ ボールデッド後にトスマシーンへボールを戻す",
+              "description": "プレー終了が確定してから、近くの野手がトスマシーンへボールを補給します（終了後の悪送球では進塁できません）。",
+              "statusBadge": "終了後にマシンへ補給",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.56
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "m",
+                  "label": "機械",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.72
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.91
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.34
+                },
+                {
+                  "x": 0.5,
+                  "y": 0.72
+                }
+              ],
+              "ballStyle": "THROW",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.5,
+                "y": 0.72
+              },
+              "calloutText": "タイム後にマシンへ戻す",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        },
+        {
+          "id": "toss_return_mistake",
+          "label": "NG例（走っているのに捕手・マシンへ返す）",
+          "verdict": "走者が走塁中なら捕手やマシンへ返してもプレー続行！",
+          "verdictTone": "DANGER",
+          "summary": "走者が次の塁を狙っているのに捕手やトスマシーンへ返してしまうと、ボールデッドにならずそのまま余分な進塁を許してしまいます。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 外野手が走者を見ずに捕手（マシン）へ返球",
+              "description": "打者走者が一塁を回って二塁へ全力疾走しているのに、捕手側へ返してしまいました。",
+              "statusBadge": "捕手側へ返球（NG）",
+              "statusTone": "WARNING",
+              "actors": [
+                {
+                  "id": "rf",
+                  "label": "右",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.78,
+                    "y": 0.24
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "m",
+                  "label": "機械",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.91
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.68,
+                    "y": 0.48
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.78,
+                  "y": 0.24
+                },
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                }
+              ],
+              "ballStyle": "THROW",
+              "ballArcHeight": 0.0,
+              "calloutPoint": null,
+              "calloutText": null,
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② ボールデッドにならず二塁へ進塁される！",
+              "description": "走者が走塁を続けている間はインプレーのまま。まず二塁（先の塁）へ返して走者を止めることが先決です。",
+              "statusBadge": "プレー続行で進塁！",
+              "statusTone": "DANGER",
+              "actors": [
+                {
+                  "id": "rf",
+                  "label": "右",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.78,
+                    "y": 0.24
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "m",
+                  "label": "機械",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.91
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.5,
+                "y": 0.34
+              },
+              "calloutText": "捕手へ返しただけでは終わらない",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "toss_baserunning_and_flow",
+      "category": "TEEBALL_TOSS",
+      "subcategory": "トスベースボール",
+      "title": "トスベースの走塁（2mリード）＆試合進行",
+      "shortSummary": "2m以内のリードOK・盗塁禁止。10人全員打撃で交代し、残塁は次回へ引き継がない",
+      "keyPoints": [
+        "離塁（リード）は各塁から2mのリードライン以内ならOK。打者が打つ前に2mラインを越えると走者アウト。",
+        "盗塁は禁止（行うとアウト）。インフィールドフライも適用しない。",
+        "アウト数に関係なく、1番〜10番の全員が打撃してすべてのプレーが終わった時点で攻守交代（3イニング制が標準）。",
+        "Tボールと異なり、前の回の残塁走者は次のイニングへ引き継がない（毎イニング走者なしから開始）。"
+      ],
+      "scoreTip": "Tボールとの最大の混同ポイント：①リードはTボール禁止／トスベースは2m以内OK、②残塁はTボール引き継ぎあり／トスベース引き継ぎなし。",
+      "cases": [
+        {
+          "id": "toss_2m_lead",
+          "label": "2mリードラインのルール",
+          "verdict": "2m以内はセーフ／打つ前に2mラインを越えるとアウト",
+          "verdictTone": "INFO",
+          "summary": "打者が打つまではベースから2mのライン内で待機し、バットに当たった瞬間から走塁スタートします。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 打つ前：2mリードライン内で構える（OK）",
+              "description": "トスベースでは2m以内までリードを取れます。ただし盗塁は禁止です。",
+              "statusBadge": "2m以内リード＝OK",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "m",
+                  "label": "機械",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.74,
+                    "y": 0.54
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.7,
+                    "y": 0.52
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.7,
+                "y": 0.52
+              },
+              "calloutText": "2mライン内で待機",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② 打つ前に2mラインを越えると走者アウト！",
+              "description": "フライングで2mラインを越えて飛び出してしまうと、打球に関係なく走者アウトになります。",
+              "statusBadge": "2m超過＝離塁アウト",
+              "statusTone": "DANGER",
+              "actors": [
+                {
+                  "id": "m",
+                  "label": "機械",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.74,
+                    "y": 0.54
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.44
+                  },
+                  "highlighted": false,
+                  "isOut": true
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.62,
+                "y": 0.44
+              },
+              "calloutText": "打つ前の2m超過はアウト",
+              "highlight": "NONE",
+              "bso": null
             }
           ]
         }
