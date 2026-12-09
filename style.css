@@ -2,16 +2,63 @@
   --bg: #f6f8f6;
   --surface: #ffffff;
   --surface-muted: #f1f5f9;
+  --topbar-bg: rgba(255, 255, 255, 0.94);
   --border: #e2e8f0;
   --text: #0f172a;
   --text-muted: #475569;
   --primary: #1b5e20;
   --primary-soft: #e8f5e9;
   --primary-border: rgba(27, 94, 32, 0.35);
+  --step-bg: rgba(232, 245, 233, 0.65);
   --tag-bg: #eef2f6;
   --tag-fg: #334155;
+  --dot-inactive: #cbd5e1;
+  --clear-bg: #cbd5e1;
+  --clear-fg: #1e293b;
   --shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
   --radius: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1117;
+    --surface: #141c24;
+    --surface-muted: #1e293b;
+    --topbar-bg: rgba(15, 23, 32, 0.94);
+    --border: #263445;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --primary: #4ade80;
+    --primary-soft: rgba(74, 222, 128, 0.14);
+    --primary-border: rgba(74, 222, 128, 0.4);
+    --step-bg: rgba(22, 101, 52, 0.24);
+    --tag-bg: #1e293b;
+    --tag-fg: #cbd5e1;
+    --dot-inactive: #475569;
+    --clear-bg: #334155;
+    --clear-fg: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0b1117;
+  --surface: #141c24;
+  --surface-muted: #1e293b;
+  --topbar-bg: rgba(15, 23, 32, 0.94);
+  --border: #263445;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --primary: #4ade80;
+  --primary-soft: rgba(74, 222, 128, 0.14);
+  --primary-border: rgba(74, 222, 128, 0.4);
+  --step-bg: rgba(22, 101, 52, 0.24);
+  --tag-bg: #1e293b;
+  --tag-fg: #cbd5e1;
+  --dot-inactive: #475569;
+  --clear-bg: #334155;
+  --clear-fg: #f1f5f9;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 * {
@@ -44,7 +91,7 @@ html, body {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--topbar-bg);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
 }
@@ -84,6 +131,32 @@ html, body {
   margin: 2px 0 0;
   font-size: 0.78rem;
   color: var(--text-muted);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.theme-btn:active {
+  background: var(--surface-muted);
 }
 
 .detail-title {
@@ -175,8 +248,8 @@ html, body {
   height: 26px;
   border: none;
   border-radius: 50%;
-  background: #cbd5e1;
-  color: #1e293b;
+  background: var(--clear-bg);
+  color: var(--clear-fg);
   font-size: 0.75rem;
   cursor: pointer;
 }
@@ -207,8 +280,8 @@ html, body {
 }
 
 .chip.active {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: #1b5e20;
+  border-color: #1b5e20;
   color: #ffffff;
 }
 
@@ -395,7 +468,7 @@ html, body {
   display: flex;
   border-radius: 10px;
   border: 1px solid var(--primary-border);
-  background: rgba(232, 245, 233, 0.65);
+  background: var(--step-bg);
   overflow: hidden;
 }
 
@@ -420,7 +493,7 @@ html, body {
 .step-pill {
   padding: 2px 8px;
   border-radius: 999px;
-  background: var(--primary);
+  background: #1b5e20;
   color: #ffffff;
   font-size: 0.74rem;
   font-weight: 600;
@@ -438,7 +511,7 @@ html, body {
   border-radius: 50%;
   border: none;
   padding: 0;
-  background: #cbd5e1;
+  background: var(--dot-inactive);
   cursor: pointer;
 }
 
@@ -583,7 +656,7 @@ html, body {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(15, 23, 42, 0.48);
+  background: rgba(15, 23, 42, 0.58);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -594,9 +667,10 @@ html, body {
   width: 100%;
   max-width: 420px;
   background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 16px;
   padding: 18px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
 }
 
 .modal-header {
@@ -647,5 +721,5 @@ html, body {
   color: #ffffff;
   font-size: 0.85rem;
   font-weight: 600;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
 }

@@ -39,6 +39,53 @@
 
   const $ = (id) => document.getElementById(id);
 
+  // --- Theme Management (system default, cycles system -> light -> dark) ---
+  const THEME_KEY = 'bebomane-theme';
+  const THEME_MODES = ['system', 'light', 'dark'];
+
+  function getSavedTheme() {
+    const v = localStorage.getItem(THEME_KEY);
+    return THEME_MODES.includes(v) ? v : 'system';
+  }
+
+  function applyTheme(mode) {
+    if (mode === 'system') {
+      document.documentElement.removeAttribute('data-theme');
+      localStorage.removeItem(THEME_KEY);
+    } else {
+      document.documentElement.setAttribute('data-theme', mode);
+      localStorage.setItem(THEME_KEY, mode);
+    }
+    const isDark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', isDark ? '#0b1117' : '#1B5E20');
+
+    const icon = $('theme-icon');
+    const label = $('theme-label');
+    if (icon && label) {
+      if (mode === 'system') { icon.textContent = '🌗'; label.textContent = '自動'; }
+      else if (mode === 'light') { icon.textContent = '☀️'; label.textContent = 'ライト'; }
+      else { icon.textContent = '🌙'; label.textContent = 'ダーク'; }
+    }
+  }
+
+  function initTheme() {
+    applyTheme(getSavedTheme());
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (getSavedTheme() === 'system') applyTheme('system');
+    });
+    const btn = $('btn-theme');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        const cur = getSavedTheme();
+        const next = THEME_MODES[(THEME_MODES.indexOf(cur) + 1) % THEME_MODES.length];
+        applyTheme(next);
+        const msg = next === 'system' ? 'テーマ：システム設定に連動' : next === 'light' ? 'テーマ：ライトモード' : 'テーマ：ダークモード';
+        showToast(msg);
+      });
+    }
+  }
+
   function easeInOutCubic(t) {
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
@@ -367,7 +414,7 @@
     }).join('');
   }
 
-  // --- Canvas Rendering (1:1 port of BaseballRuleCanvas.kt) ---
+  // --- Canvas Router ---
   function drawRuleCanvas() {
     if (!currentTopic) return;
     const canvas = $('rule-canvas');
@@ -388,15 +435,28 @@
 
     const w = rect.width;
     const h = rect.height;
-    const scale = w / 360; // dp reference scale
+    const scale = w / 360;
 
     const ruleCase = currentTopic.cases[currentCaseIdx];
     const step = ruleCase.steps[currentStepIdx];
     const prevStep = currentStepIdx > 0 ? ruleCase.steps[currentStepIdx - 1] : null;
     const eased = easeInOutCubic(Math.max(0, Math.min(1, animProgress)));
-
     const toPx = (p) => ({ x: p.x * w, y: p.y * h });
 
+    const canvasType = ruleCase.canvasType || 'FIELD';
+    if (canvasType === 'STRIKE_ZONE_FRONT') {
+      drawStrikeZoneFrontCanvas(ctx, w, h, scale, toPx, step, prevStep, eased);
+    } else if (canvasType === 'PLATE_TOP_DOWN') {
+      drawPlateTopDownCanvas(ctx, w, h, scale, toPx, step, prevStep, eased);
+    } else {
+      drawFieldCanvas(ctx, w, h, scale, toPx, ruleCase, step, prevStep, eased);
+    }
+
+    ctx.restore();
+  }
+
+  // --- 1. FIELD Canvas ---
+  function drawFieldCanvas(ctx, w, h, scale, toPx, ruleCase, step, prevStep, eased) {
     drawBaseballField(
       ctx, w, h, scale, toPx,
       ruleCase.showDeadBallLines || step.highlight === 'DEAD_BALL_ZONES',
@@ -424,8 +484,6 @@
       const alpha = Math.min(1, (animProgress - 0.45) / 0.25);
       drawCallout(ctx, w, h, scale, toPx, step.calloutPoint, step.calloutText, alpha);
     }
-
-    ctx.restore();
   }
 
   function drawBaseballField(ctx, w, h, scale, toPx, showDeadBallLines, highlight) {
@@ -435,11 +493,9 @@
     const third = toPx(COORDS.THIRD);
     const pitcher = toPx(COORDS.PITCHER_PLATE);
 
-    // 背景芝生
     ctx.fillStyle = COLORS.fieldGrassDark;
     ctx.fillRect(0, 0, w, h);
 
-    // フェアグラウンド扇形
     ctx.beginPath();
     ctx.moveTo(home.x, home.y);
     ctx.lineTo(w * 0.04, h * 0.36);
@@ -448,13 +504,11 @@
     ctx.fillStyle = COLORS.fieldGrass;
     ctx.fill();
 
-    // 内野の土
     ctx.beginPath();
     ctx.arc(w * 0.50, h * 0.58, w * 0.31, 0, Math.PI * 2);
     ctx.fillStyle = COLORS.fieldDirt;
     ctx.fill();
 
-    // 内野中央の芝生
     ctx.beginPath();
     ctx.moveTo(home.x, home.y - h * 0.06);
     ctx.lineTo(first.x - w * 0.05, first.y);
@@ -464,7 +518,6 @@
     ctx.fillStyle = COLORS.fieldGrass;
     ctx.fill();
 
-    // 内野強調ハイライト
     if (highlight === 'INFIELD_ZONE') {
       ctx.beginPath();
       ctx.moveTo(home.x, home.y);
@@ -476,7 +529,6 @@
       ctx.fill();
     }
 
-    // マウンドの土＆プレート
     ctx.beginPath();
     ctx.arc(pitcher.x, pitcher.y, w * 0.055, 0, Math.PI * 2);
     ctx.fillStyle = COLORS.fieldDirtDark;
@@ -498,13 +550,11 @@
       ctx.restore();
     }
 
-    // 本塁周りの土
     ctx.beginPath();
     ctx.arc(home.x, home.y, w * 0.075, 0, Math.PI * 2);
     ctx.fillStyle = COLORS.fieldDirt;
     ctx.fill();
 
-    // 外野フェンス弧
     ctx.beginPath();
     ctx.moveTo(w * 0.04, h * 0.36);
     ctx.quadraticCurveTo(w * 0.50, h * 0.01, w * 0.96, h * 0.36);
@@ -512,7 +562,6 @@
     ctx.lineWidth = 2 * scale;
     ctx.stroke();
 
-    // ファウルライン
     ctx.beginPath();
     ctx.moveTo(home.x, home.y);
     ctx.lineTo(w * 0.04, h * 0.36);
@@ -522,7 +571,6 @@
     ctx.lineWidth = 2 * scale;
     ctx.stroke();
 
-    // 塁間ベースライン
     ctx.beginPath();
     ctx.moveTo(first.x, first.y);
     ctx.lineTo(second.x, second.y);
@@ -531,7 +579,6 @@
     ctx.lineWidth = 1.5 * scale;
     ctx.stroke();
 
-    // ボールデッド区域
     if (showDeadBallLines) {
       ctx.fillStyle = 'rgba(244, 67, 54, 0.16)';
       ctx.fillRect(w * 0.90, h * 0.46, w * 0.10, h * 0.44);
@@ -558,7 +605,6 @@
       ctx.restore();
     }
 
-    // 一塁駆け抜けガイド
     if (highlight === 'FIRST_BASE_OVERRUN') {
       const overrun = toPx(COORDS.FIRST_OVERRUN);
       ctx.save();
@@ -572,7 +618,6 @@
       ctx.restore();
     }
 
-    // ストライクゾーン補助枠
     if (highlight === 'STRIKE_COUNT_FOCUS') {
       const bw = w * 0.08;
       const bh = h * 0.06;
@@ -582,7 +627,6 @@
       roundRect(ctx, home.x - bw / 2, home.y - bh / 2, bw, bh, 4 * scale, true, true);
     }
 
-    // ベース描画（1・2・3塁）
     const baseSize = w * 0.028;
     ctx.fillStyle = '#FFFFFF';
     [first, second, third].forEach((b) => {
@@ -595,7 +639,6 @@
       ctx.fill();
     });
 
-    // 本塁（五角形）
     ctx.beginPath();
     ctx.moveTo(home.x - baseSize * 0.8, home.y - baseSize * 0.6);
     ctx.lineTo(home.x + baseSize * 0.8, home.y - baseSize * 0.6);
@@ -606,6 +649,508 @@
     ctx.fill();
   }
 
+  // --- 2. STRIKE_ZONE_FRONT Canvas (正面9分割＋右上3D立体五角柱) ---
+  function drawStrikeZoneFrontCanvas(ctx, w, h, scale, toPx, step, prevStep, eased) {
+    const zd = step.zoneData || {};
+
+    // 背景（球場ナイト〜スタンド風の深いスレート＋地面）
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#0f172a');
+    grad.addColorStop(0.76, '#1e293b');
+    grad.addColorStop(0.76, '#8d5b34');
+    grad.addColorStop(1, '#6d4425');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // 打者シルエット（左側に右打者）
+    if (zd.batterSide !== 'NONE') {
+      const bx = zd.batterSide === 'LEFT' ? w * 0.78 : w * 0.22;
+      ctx.save();
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.24)';
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.45)';
+      ctx.lineWidth = 1.5 * scale;
+      // 頭
+      ctx.beginPath();
+      ctx.arc(bx, h * 0.24, 15 * scale, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      // 胴体
+      roundRect(ctx, bx - 18 * scale, h * 0.30, 36 * scale, h * 0.25, 10 * scale, true, true);
+      // 脚（膝まで）
+      roundRect(ctx, bx - 16 * scale, h * 0.54, 13 * scale, h * 0.27, 5 * scale, true, true);
+      roundRect(ctx, bx + 3 * scale, h * 0.54, 13 * scale, h * 0.27, 5 * scale, true, true);
+      // バット
+      ctx.strokeStyle = 'rgba(255, 213, 79, 0.55)';
+      ctx.lineWidth = 4 * scale;
+      ctx.beginPath();
+      ctx.moveTo(bx + (zd.batterSide === 'LEFT' ? -12 : 12) * scale, h * 0.36);
+      ctx.lineTo(bx + (zd.batterSide === 'LEFT' ? 20 : -20) * scale, h * 0.14);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // ストライクゾーン矩形（正面）
+    const zx = w * 0.36;
+    const zy = h * 0.35;
+    const zw = w * 0.28;
+    const zh = h * 0.33;
+
+    // ボール1個分のかすり帯
+    const pad = 10 * scale;
+    ctx.save();
+    ctx.fillStyle = 'rgba(74, 222, 128, 0.10)';
+    ctx.strokeStyle = 'rgba(74, 222, 128, 0.42)';
+    ctx.lineWidth = 1.2 * scale;
+    ctx.setLineDash([4 * scale, 4 * scale]);
+    roundRect(ctx, zx - pad, zy - pad, zw + pad * 2, zh + pad * 2, 6 * scale, true, true);
+    ctx.restore();
+
+    // 9分割ストライクゾーン枠
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.fillRect(zx, zy, zw, zh);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.lineWidth = 1 * scale;
+    for (let i = 1; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.moveTo(zx + (zw * i) / 3, zy);
+      ctx.lineTo(zx + (zw * i) / 3, zy + zh);
+      ctx.moveTo(zx, zy + (zh * i) / 3);
+      ctx.lineTo(zx + zw, zy + (zh * i) / 3);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2.2 * scale;
+    ctx.strokeRect(zx, zy, zw, zh);
+
+    // 上限・下限ガイド点線（肩〜ベルト中間・膝頭下部）
+    ctx.save();
+    ctx.strokeStyle = 'rgba(203, 213, 225, 0.45)';
+    ctx.lineWidth = 1 * scale;
+    ctx.setLineDash([3 * scale, 4 * scale]);
+    ctx.beginPath();
+    ctx.moveTo(w * 0.14, zy);
+    ctx.lineTo(zx, zy);
+    ctx.moveTo(w * 0.14, zy + zh);
+    ctx.lineTo(zx, zy + zh);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.8)';
+    ctx.font = `${8.5 * scale}px sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.fillText('肩〜ベルト中間', w * 0.04, zy - 4 * scale);
+    ctx.fillText('膝頭の下部', w * 0.04, zy + zh - 4 * scale);
+    ctx.restore();
+
+    // 球審の目線ライン（ゾーン上限）
+    if (zd.showEyeLine) {
+      ctx.save();
+      ctx.strokeStyle = '#38BDF8';
+      ctx.lineWidth = 1.6 * scale;
+      ctx.setLineDash([6 * scale, 4 * scale]);
+      ctx.beginPath();
+      ctx.moveTo(zx - 16 * scale, zy);
+      ctx.lineTo(zx + zw + 16 * scale, zy);
+      ctx.stroke();
+      ctx.fillStyle = '#38BDF8';
+      ctx.font = `bold ${8.5 * scale}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('球審の目線', zx + zw / 2, zy - 6 * scale);
+      ctx.restore();
+    }
+
+    // ホームベース（下）
+    const plateY = h * 0.83;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.moveTo(zx, plateY);
+    ctx.lineTo(zx + zw, plateY);
+    ctx.lineTo(zx + zw - 6 * scale, plateY + 12 * scale);
+    ctx.lineTo(zx + zw / 2, plateY + 20 * scale);
+    ctx.lineTo(zx + 6 * scale, plateY + 12 * scale);
+    ctx.closePath();
+    ctx.fill();
+
+    // 捕手ミット
+    if (zd.mittPos) {
+      const mp = toPx(zd.mittPos);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(mp.x, mp.y, 13 * scale, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(180, 100, 45, 0.65)';
+      ctx.strokeStyle = '#FDBA74';
+      ctx.lineWidth = 2 * scale;
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 通過点ゴーストリング
+    if (zd.ghostPoint) {
+      const gp = toPx(zd.ghostPoint);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(gp.x, gp.y, 8 * scale, 0, Math.PI * 2);
+      ctx.strokeStyle = '#4ADE80';
+      ctx.lineWidth = 2.2 * scale;
+      ctx.setLineDash([3 * scale, 2 * scale]);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 正面ボール軌道
+    if (zd.ballStart && zd.ballEnd) {
+      const bs = toPx(zd.ballStart);
+      const be = toPx(zd.ballEnd);
+      const bx = lerp(bs.x, be.x, eased);
+      const by = lerp(bs.y, be.y, eased);
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 213, 79, 0.55)';
+      ctx.lineWidth = 2 * scale;
+      ctx.setLineDash([4 * scale, 4 * scale]);
+      ctx.beginPath();
+      ctx.moveTo(bs.x, bs.y);
+      ctx.lineTo(be.x, be.y);
+      ctx.stroke();
+      ctx.restore();
+
+      const br = 7 * scale;
+      ctx.beginPath();
+      ctx.arc(bx, by, br + 1 * scale, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(bx, by, br * 0.34, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.outRed;
+      ctx.fill();
+    }
+
+    // 右上インセット：3D立体五角柱（上部バッジと重ならないよう y=36*scale から開始）
+    draw3DPentagonalPrismInset(ctx, w, h, scale, zd.prismPath, eased);
+
+    // ジェスチャー・手順テキスト（下部）
+    if (zd.gestureText) {
+      ctx.save();
+      ctx.font = `bold ${10 * scale}px sans-serif`;
+      const tw = ctx.measureText(zd.gestureText).width;
+      const bw = Math.min(w - 24, tw + 20 * scale);
+      const bh = 24 * scale;
+      const bx = (w - bw) / 2;
+      const by = h - bh - 10 * scale;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+      ctx.lineWidth = 1.2 * scale;
+      roundRect(ctx, bx, by, bw, bh, bh / 2, true, true);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(zd.gestureText, w / 2, by + bh / 2 + 0.5 * scale);
+      ctx.restore();
+    }
+
+    if (zd.calloutPoint && zd.calloutText && animProgress >= 0.45) {
+      const alpha = Math.min(1, (animProgress - 0.45) / 0.25);
+      drawCallout(ctx, w, h, scale, toPx, zd.calloutPoint, zd.calloutText, alpha);
+    }
+  }
+
+  function draw3DPentagonalPrismInset(ctx, w, h, scale, prismPath, eased) {
+    const boxW = 104 * scale;
+    const boxH = 112 * scale;
+    const bx = w - boxW - 10 * scale;
+    const by = 36 * scale;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+    ctx.lineWidth = 1 * scale;
+    roundRect(ctx, bx, by, boxW, boxH, 10 * scale, true, true);
+
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = `bold ${8.5 * scale}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText('3D立体五角柱', bx + boxW / 2, by + 13 * scale);
+
+    // アイソメトリック投影関数: x(-1..1: 幅), y(0..1.2: 高さ), z(0..1: 奥行き)
+    const originX = bx + boxW * 0.52;
+    const originY = by + boxH * 0.84;
+    const proj = (x, y, z) => ({
+      x: originX + x * 22 * scale - z * 16 * scale,
+      y: originY - y * 48 * scale + z * 9 * scale,
+    });
+
+    // ホームベース五角形（x, z）
+    const pent = [
+      [-1, 0], [1, 0], [1, 0.5], [0, 1.0], [-1, 0.5]
+    ];
+
+    const drawPoly = (yVal, fill, stroke, lw = 1) => {
+      ctx.beginPath();
+      pent.forEach(([px, pz], idx) => {
+        const pt = proj(px, yVal, pz);
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw * scale; ctx.stroke(); }
+    };
+
+    // 地面五角形（ホームベース）
+    drawPoly(0.0, 'rgba(255, 255, 255, 0.85)', '#FFFFFF', 1);
+    // 半透明側面
+    const bPts = pent.map(([px, pz]) => proj(px, 0.30, pz));
+    const tPts = pent.map(([px, pz]) => proj(px, 1.00, pz));
+    ctx.fillStyle = 'rgba(74, 222, 128, 0.18)';
+    for (let i = 0; i < 5; i++) {
+      const nxt = (i + 1) % 5;
+      ctx.beginPath();
+      ctx.moveTo(bPts[i].x, bPts[i].y);
+      ctx.lineTo(bPts[nxt].x, bPts[nxt].y);
+      ctx.lineTo(tPts[nxt].x, tPts[nxt].y);
+      ctx.lineTo(tPts[i].x, tPts[i].y);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // 膝高さ底面＆上限五角形
+    drawPoly(0.30, 'rgba(74, 222, 128, 0.16)', 'rgba(74, 222, 128, 0.85)', 1.2);
+    drawPoly(1.00, 'rgba(74, 222, 128, 0.16)', 'rgba(74, 222, 128, 0.95)', 1.4);
+
+    // 5本の縦エッジ
+    ctx.strokeStyle = 'rgba(134, 239, 172, 0.75)';
+    ctx.lineWidth = 1 * scale;
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath();
+      ctx.moveTo(bPts[i].x, bPts[i].y);
+      ctx.lineTo(tPts[i].x, tPts[i].y);
+      ctx.stroke();
+    }
+
+    // 3Dボール軌道
+    if (prismPath && prismPath.length >= 2) {
+      const pts2d = prismPath.map((p) => proj(p.x, p.y, p.z));
+      ctx.strokeStyle = '#FFD54F';
+      ctx.lineWidth = 1.8 * scale;
+      ctx.beginPath();
+      pts2d.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.stroke();
+
+      // 補間位置
+      const segF = eased * (pts2d.length - 1);
+      const segIdx = Math.min(pts2d.length - 2, Math.floor(segF));
+      const localT = segF - segIdx;
+      const curX = lerp(pts2d[segIdx].x, pts2d[segIdx + 1].x, localT);
+      const curY = lerp(pts2d[segIdx].y, pts2d[segIdx + 1].y, localT);
+
+      ctx.beginPath();
+      ctx.arc(curX, curY, 4 * scale, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(curX, curY, 1.5 * scale, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.outRed;
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  // --- 3. PLATE_TOP_DOWN Canvas (本塁周辺 拡大上面図) ---
+  function drawPlateTopDownCanvas(ctx, w, h, scale, toPx, step, prevStep, eased) {
+    const pd = step.plateData || {};
+    const prevPd = (prevStep && prevStep.plateData) ? prevStep.plateData : pd;
+
+    // 背景（土＋少し芝生）
+    ctx.fillStyle = COLORS.fieldDirt;
+    ctx.fillRect(0, 0, w, h);
+
+    // 上部芝生ライン
+    ctx.fillStyle = COLORS.fieldGrass;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(w, 0);
+    ctx.lineTo(w, h * 0.16);
+    ctx.quadraticCurveTo(w * 0.50, h * 0.24, 0, h * 0.16);
+    ctx.closePath();
+    ctx.fill();
+
+    const plateCx = w * 0.50;
+    const plateTopY = h * 0.40;
+    const plateHalfW = 24 * scale;
+    const plateSideH = 18 * scale;
+    const plateTipY = plateTopY + 34 * scale;
+
+    // ファウルライン（本塁後端から左上3塁線・右上1塁線）
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2.4 * scale;
+    ctx.beginPath();
+    ctx.moveTo(plateCx, plateTipY);
+    ctx.lineTo(0, plateTipY - plateCx);
+    ctx.moveTo(plateCx, plateTipY);
+    ctx.lineTo(w, plateTipY - (w - plateCx));
+    ctx.stroke();
+
+    // 3BX / 1BX 延長線（本塁クロスプレー用）
+    if (pd.showExtensions && pd.showExtensions !== 'NONE') {
+      ctx.save();
+      ctx.setLineDash([6 * scale, 5 * scale]);
+      ctx.lineWidth = 2.4 * scale;
+      if (pd.showExtensions === '3BX' || pd.showExtensions === 'BOTH') {
+        ctx.strokeStyle = '#38BDF8';
+        ctx.beginPath();
+        ctx.moveTo(plateCx, plateTipY);
+        ctx.lineTo(plateCx + w * 0.36, plateTipY + w * 0.36);
+        ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `bold ${10 * scale}px sans-serif`;
+        ctx.fillText('3BX（三塁線延長）', plateCx + 42 * scale, plateTipY + 92 * scale);
+      }
+      if (pd.showExtensions === '1BX' || pd.showExtensions === 'BOTH') {
+        ctx.strokeStyle = '#FFD54F';
+        ctx.beginPath();
+        ctx.moveTo(plateCx, plateTipY);
+        ctx.lineTo(plateCx - w * 0.36, plateTipY + w * 0.36);
+        ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `bold ${10 * scale}px sans-serif`;
+        ctx.textAlign = 'right';
+        ctx.fillText('1BX（一塁線延長）', plateCx - 42 * scale, plateTipY + 92 * scale);
+      }
+      ctx.restore();
+    }
+
+    // 左右バッターボックス
+    const boxW = 54 * scale;
+    const boxH = 104 * scale;
+    const boxY = plateTopY - 28 * scale;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.82)';
+    ctx.lineWidth = 2 * scale;
+    ctx.strokeRect(plateCx - plateHalfW - 14 * scale - boxW, boxY, boxW, boxH);
+    ctx.strokeRect(plateCx + plateHalfW + 14 * scale, boxY, boxW, boxH);
+
+    // 内角エッジ延長線（スロット用）
+    if (pd.showSlotLines) {
+      const edgeX = pd.batterSide === 'LEFT' ? plateCx + plateHalfW : plateCx - plateHalfW;
+      ctx.save();
+      ctx.strokeStyle = '#FFD54F';
+      ctx.lineWidth = 2 * scale;
+      ctx.setLineDash([5 * scale, 5 * scale]);
+      ctx.beginPath();
+      ctx.moveTo(edgeX, h * 0.16);
+      ctx.lineTo(edgeX, h * 0.90);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // ホームベース五角形
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.5 * scale;
+    ctx.beginPath();
+    ctx.moveTo(plateCx - plateHalfW, plateTopY);
+    ctx.lineTo(plateCx + plateHalfW, plateTopY);
+    ctx.lineTo(plateCx + plateHalfW, plateTopY + plateSideH);
+    ctx.lineTo(plateCx, plateTipY);
+    ctx.lineTo(plateCx - plateHalfW, plateTopY + plateSideH);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 補間位置計算
+    const interpPt = (cur, prev) => {
+      if (!cur) return null;
+      const p0 = prev || cur;
+      return { x: lerp(p0.x, cur.x, eased), y: lerp(p0.y, cur.y, eased) };
+    };
+
+    const umpPos = interpPt(pd.umpirePos, prevPd.umpirePos);
+    const catPos = interpPt(pd.catcherPos, prevPd.catcherPos);
+    const runPos = interpPt(pd.runnerPos, prevPd.runnerPos);
+
+    // 視界コーン（球審から）
+    if (umpPos && pd.visionMode && pd.visionMode !== 'NONE') {
+      const uPx = toPx(umpPos);
+      const tPx = toPx(pd.visionTarget || { x: 0.50, y: 0.44 });
+      const ang = Math.atan2(tPx.y - uPx.y, tPx.x - uPx.x);
+      const coneLen = 140 * scale;
+      const spread = 0.34;
+      let fill = 'rgba(74, 222, 128, 0.28)';
+      let stroke = 'rgba(74, 222, 128, 0.85)';
+      if (pd.visionMode === 'BAD') {
+        fill = 'rgba(244, 67, 54, 0.28)';
+        stroke = 'rgba(244, 67, 54, 0.85)';
+      } else if (pd.visionMode === 'CROSS_PLAY') {
+        fill = 'rgba(56, 189, 248, 0.26)';
+        stroke = 'rgba(56, 189, 248, 0.85)';
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(uPx.x, uPx.y);
+      ctx.arc(uPx.x, uPx.y, coneLen, ang - spread, ang + spread);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 1.5 * scale;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 送球軌道
+    if (pd.ballPath && pd.ballPath.length >= 2) {
+      drawBallMotion(ctx, h, scale, toPx, pd.ballPath, 'THROW', 0, eased);
+    }
+
+    // 打者
+    if (pd.batterSide === 'RIGHT') {
+      drawActor(ctx, scale, toPx, { label: '右打', role: 'BATTER', highlighted: false, isOut: false }, { x: 0.29, y: 0.46 }, animProgress);
+    } else if (pd.batterSide === 'LEFT') {
+      drawActor(ctx, scale, toPx, { label: '左打', role: 'BATTER', highlighted: false, isOut: false }, { x: 0.71, y: 0.46 }, animProgress);
+    }
+
+    // 捕手・走者・球審
+    if (catPos) {
+      drawActor(ctx, scale, toPx, { label: '捕', role: 'FIELDER', highlighted: false, isOut: false }, catPos, animProgress);
+    }
+    if (runPos) {
+      drawActor(ctx, scale, toPx, { label: '走', role: 'RUNNER', highlighted: true, isOut: !!pd.runnerOut }, runPos, animProgress);
+    }
+    if (umpPos) {
+      drawActor(ctx, scale, toPx, { label: '球審', role: 'UMPIRE', highlighted: true, isOut: false }, umpPos, animProgress);
+    }
+
+    // Heel-Toeガイド表示
+    if (pd.heelToeText) {
+      ctx.save();
+      ctx.font = `bold ${9.5 * scale}px sans-serif`;
+      const tw = ctx.measureText(pd.heelToeText).width;
+      const bw = tw + 18 * scale;
+      const bh = 22 * scale;
+      const bx = (w - bw) / 2;
+      const by = h - bh - 10 * scale;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+      ctx.strokeStyle = '#4ADE80';
+      ctx.lineWidth = 1 * scale;
+      roundRect(ctx, bx, by, bw, bh, bh / 2, true, true);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(pd.heelToeText, w / 2, by + bh / 2 + 0.5 * scale);
+      ctx.restore();
+    }
+
+    if (pd.calloutPoint && pd.calloutText && animProgress >= 0.45) {
+      const alpha = Math.min(1, (animProgress - 0.45) / 0.25);
+      drawCallout(ctx, w, h, scale, toPx, pd.calloutPoint, pd.calloutText, alpha);
+    }
+  }
+
+  // --- Shared Drawing Helpers ---
   function drawBallMotion(ctx, h, scale, toPx, pathPoints, style, arcHeight, progress) {
     const start = toPx(pathPoints[0]);
     const end = toPx(pathPoints[pathPoints.length - 1]);
@@ -849,6 +1394,7 @@
   }
 
   async function init() {
+    initTheme();
     bindEvents();
     try {
       const res = await fetch('rules.json');
