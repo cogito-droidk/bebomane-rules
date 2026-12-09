@@ -1767,6 +1767,7 @@
   let boardActiveStroke = null;
   let boardDraggingId = null;
   let boardDragOffset = { x: 0, y: 0 };
+  let boardViewBox = { offsetX: 0, fieldW: 360, fieldH: 320, cssW: 360, cssH: 320 };
 
   function makeBoardPreset(presetKey) {
     const tokens = [
@@ -1956,22 +1957,19 @@
     const colRect = canvas.closest('.board-canvas-col')
       ? canvas.closest('.board-canvas-col').getBoundingClientRect()
       : canvas.parentElement.getBoundingClientRect();
-    let cssWidth = Math.max(220, Math.floor(colRect.width));
+
+    let cssWidth = Math.max(240, Math.floor(colRect.width));
     let cssHeight = Math.round(cssWidth / 1.12);
     if (isCompactLandscape) {
-      const availH = Math.max(180, Math.floor((colRect.height > 120 ? colRect.height : window.innerHeight - 64) - 4));
-      const maxW = Math.max(200, Math.floor(window.innerWidth * 0.58));
-      if (cssHeight > availH) {
-        cssHeight = availH;
-        cssWidth = Math.round(cssHeight * 1.12);
-      }
-      if (cssWidth > maxW) {
-        cssWidth = maxW;
-        cssHeight = Math.round(cssWidth / 1.12);
-      }
+      cssHeight = Math.max(180, Math.floor((colRect.height > 120 ? colRect.height : window.innerHeight - 52) - 2));
     }
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
+    const fieldH = cssHeight;
+    const fieldW = Math.min(cssWidth, Math.round(fieldH * 1.24));
+    const offsetX = Math.round((cssWidth - fieldW) / 2);
+    boardViewBox = { offsetX, fieldW, fieldH, cssW: cssWidth, cssH: cssHeight };
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (canvas.width !== Math.round(cssWidth * dpr) || canvas.height !== Math.round(cssHeight * dpr)) {
       canvas.width = Math.round(cssWidth * dpr);
       canvas.height = Math.round(cssHeight * dpr);
@@ -1983,9 +1981,14 @@
     ctx.save();
     ctx.scale(dpr, dpr);
 
-    const w = cssWidth;
-    const h = cssHeight;
-    const scale = w / 360;
+    // Fill full wide background with outfield grass so wide screens feel spacious
+    ctx.fillStyle = '#2E7D32';
+    ctx.fillRect(0, 0, cssWidth, cssHeight);
+
+    ctx.translate(offsetX, 0);
+    const w = fieldW;
+    const h = fieldH;
+    const scale = Math.min(w / 360, h / 320);
     const toPx = (p) => ({ x: p.x * w, y: p.y * h });
 
     drawBaseballField(ctx, w, h, scale, toPx, false, 'NONE');
@@ -2010,9 +2013,14 @@
   function getBoardNormalizedPoint(e) {
     const canvas = $('board-canvas');
     const rect = canvas.getBoundingClientRect();
-    const x = Math.max(0.03, Math.min(0.97, (e.clientX - rect.left) / rect.width));
-    const y = Math.max(0.03, Math.min(0.97, (e.clientY - rect.top) / rect.height));
-    return { x, y, w: rect.width, h: rect.height };
+    const { offsetX, fieldW, fieldH } = boardViewBox;
+    const localX = (e.clientX - rect.left) - offsetX;
+    const localY = e.clientY - rect.top;
+    const minX = -offsetX / fieldW + 0.03;
+    const maxX = 1 + offsetX / fieldW - 0.03;
+    const x = Math.max(minX, Math.min(maxX, localX / fieldW));
+    const y = Math.max(0.03, Math.min(0.97, localY / fieldH));
+    return { x, y, w: fieldW, h: fieldH };
   }
 
   function bindBoardEvents() {
@@ -2098,7 +2106,10 @@
       if (boardDraggingId) {
         const t = boardTokens.find((item) => item.id === boardDraggingId);
         if (t) {
-          t.x = Math.max(0.03, Math.min(0.97, pt.x + boardDragOffset.x));
+          const { offsetX, fieldW } = boardViewBox;
+          const minX = -offsetX / fieldW + 0.03;
+          const maxX = 1 + offsetX / fieldW - 0.03;
+          t.x = Math.max(minX, Math.min(maxX, pt.x + boardDragOffset.x));
           t.y = Math.max(0.03, Math.min(0.97, pt.y + boardDragOffset.y));
           drawBoardCanvas();
         }
