@@ -26,7 +26,6 @@
 
   let catalog = { categories: [], topics: [] };
   let selectedCategory = null;
-  const expandedCategories = new Set();
   let searchQuery = '';
   let currentTopic = null;
   let currentCaseIdx = 0;
@@ -170,43 +169,14 @@
       return;
     }
 
-    const isSearching = searchQuery.trim().length > 0;
-    const isSingleCat = selectedCategory !== null;
-
     catalog.categories.forEach((cat) => {
       const items = filtered.filter((t) => t.category === cat.id);
       if (items.length === 0) return;
 
-      const isOpen = isSearching || isSingleCat || expandedCategories.has(cat.id);
-
-      const hdr = document.createElement('button');
-      hdr.type = 'button';
-      hdr.className = 'accordion-header' + (isOpen ? ' open' : '');
-      hdr.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-      hdr.innerHTML = `
-        <div class="accordion-left">
-          <div class="accordion-title-row">
-            <span class="accordion-title">${escapeHtml(cat.label)}</span>
-            <span class="accordion-count">${items.length}件</span>
-          </div>
-          <span class="accordion-subtitle">${escapeHtml(cat.subtitle)}</span>
-        </div>
-        <svg class="accordion-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-      `;
-
-      if (!isSearching && !isSingleCat) {
-        hdr.onclick = () => {
-          if (expandedCategories.has(cat.id)) expandedCategories.delete(cat.id);
-          else expandedCategories.add(cat.id);
-          renderTopicList();
-        };
-      }
+      const hdr = document.createElement('div');
+      hdr.className = 'category-header';
+      hdr.innerHTML = `<span class="category-label">${escapeHtml(cat.label)}</span><span class="category-subtitle">${escapeHtml(cat.subtitle)}（${items.length}件）</span>`;
       container.appendChild(hdr);
-
-      if (!isOpen) return;
-
-      const body = document.createElement('div');
-      body.className = 'accordion-body';
 
       const subOrder = cat.subcategories && cat.subcategories.length > 0
         ? cat.subcategories
@@ -220,7 +190,7 @@
           const subHdr = document.createElement('div');
           subHdr.className = 'subcategory-header';
           subHdr.innerHTML = `<span>${escapeHtml(subName)}</span><span>${subItems.length}件</span>`;
-          body.appendChild(subHdr);
+          container.appendChild(subHdr);
         }
 
         subItems.forEach((topic) => {
@@ -241,11 +211,9 @@
             <svg class="chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
           `;
           card.onclick = () => openTopic(topic.id, true);
-          body.appendChild(card);
+          container.appendChild(card);
         });
       });
-
-      container.appendChild(body);
     });
   }
 
