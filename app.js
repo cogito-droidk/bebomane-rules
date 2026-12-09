@@ -36,6 +36,38 @@
   let stepDelayTimer = null;
   let animStartTime = 0;
   let animDuration = 1500;
+  const SPEEDS = [1.0, 0.6, 1.5];
+  let speedIdx = 0;
+  const FAV_KEY = 'bebomane-favorites';
+  const favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]'));
+
+  function saveFavorites() {
+    localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(favorites)));
+  }
+
+  function toggleFavorite(topicId) {
+    if (favorites.has(topicId)) {
+      favorites.delete(topicId);
+      showToast('お気に入りから外しました');
+    } else {
+      favorites.add(topicId);
+      showToast('お気に入りに追加しました');
+    }
+    saveFavorites();
+    renderCategoryChips();
+    renderTopicList();
+    if (currentTopic && currentTopic.id === topicId) {
+      updateDetailFavButton();
+    }
+  }
+
+  function updateDetailFavButton() {
+    const btn = $('btn-fav-detail');
+    if (!btn || !currentTopic) return;
+    const isFav = favorites.has(currentTopic.id);
+    btn.textContent = isFav ? '★' : '☆';
+    btn.classList.toggle('active', isFav);
+  }
 
   const $ = (id) => document.getElementById(id);
 
@@ -116,7 +148,9 @@
   function getFilteredTopics() {
     const q = searchQuery.trim().toLowerCase();
     return catalog.topics.filter((t) => {
-      const matchCat = !selectedCategory || t.category === selectedCategory;
+      const matchCat = selectedCategory === '__FAV__'
+        ? favorites.has(t.id)
+        : (!selectedCategory || t.category === selectedCategory);
       const matchQ = !q ||
         t.title.toLowerCase().includes(q) ||
         t.shortSummary.toLowerCase().includes(q) ||
@@ -138,6 +172,17 @@
       renderTopicList();
     };
     bar.appendChild(allBtn);
+
+    const favBtn = document.createElement('button');
+    favBtn.type = 'button';
+    favBtn.className = 'chip' + (selectedCategory === '__FAV__' ? ' active' : '');
+    favBtn.textContent = `★ お気に入り (${favorites.size})`;
+    favBtn.onclick = () => {
+      selectedCategory = selectedCategory === '__FAV__' ? null : '__FAV__';
+      renderCategoryChips();
+      renderTopicList();
+    };
+    bar.appendChild(favBtn);
 
     catalog.categories.forEach((cat) => {
       const cnt = catalog.topics.filter((t) => t.category === cat.id).length;
@@ -200,6 +245,7 @@
           const tagHtml = topic.cases.length > 1
             ? `<span class="pattern-tag">${topic.cases.length}パターン比較</span>`
             : '';
+          const isFav = favorites.has(topic.id);
           card.innerHTML = `
             <div class="topic-card-main">
               <div class="topic-card-top">
@@ -208,8 +254,15 @@
               </div>
               <p class="topic-card-summary">${escapeHtml(topic.shortSummary)}</p>
             </div>
-            <svg class="chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            <div class="card-right-actions">
+              <button type="button" class="card-fav-btn${isFav ? ' active' : ''}" aria-label="お気に入り">${isFav ? '★' : '☆'}</button>
+              <svg class="chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </div>
           `;
+          card.querySelector('.card-fav-btn').onclick = (ev) => {
+            ev.stopPropagation();
+            toggleFavorite(topic.id);
+          };
           card.onclick = () => openTopic(topic.id, true);
           container.appendChild(card);
         });
@@ -242,8 +295,10 @@
     window.scrollTo(0, 0);
 
     $('detail-title').textContent = topic.title;
+    updateDetailFavButton();
     renderCaseTabs();
     renderSummarySection();
+    renderTopicNav();
     startCasePlayback();
   }
 
@@ -316,6 +371,30 @@
     runStepAnimation(1500);
   }
 
+  function renderTopicNav() {
+    const list = getFilteredTopics();
+    const pool = list.some((t) => t.id === currentTopic.id) ? list : catalog.topics;
+    const idx = pool.findIndex((t) => t.id === currentTopic.id);
+    const prevBtn = $('btn-prev-topic');
+    const nextBtn = $('btn-next-topic');
+    if (idx > 0) {
+      const prevT = pool[idx - 1];
+      prevBtn.classList.remove('hidden');
+      $('prev-topic-title').textContent = prevT.title;
+      prevBtn.onclick = () => openTopic(prevT.id, true);
+    } else {
+      prevBtn.classList.add('hidden');
+    }
+    if (idx >= 0 && idx < pool.length - 1) {
+      const nextT = pool[idx + 1];
+      nextBtn.classList.remove('hidden');
+      $('next-topic-title').textContent = nextT.title;
+      nextBtn.onclick = () => openTopic(nextT.id, true);
+    } else {
+      nextBtn.classList.add('hidden');
+    }
+  }
+
   function stopAnimation() {
     if (animFrameId) cancelAnimationFrame(animFrameId);
     animFrameId = null;
@@ -325,8 +404,9 @@
 
   function runStepAnimation(duration) {
     stopAnimation();
+    const spd = SPEEDS[speedIdx] || 1.0;
     animProgress = 0;
-    animDuration = duration;
+    animDuration = duration / spd;
     animStartTime = performance.now();
     updateStepUI();
 
@@ -350,7 +430,7 @@
               isPlaying = false;
               updateStepUI();
             }
-          }, 1300);
+          }, Math.round(1300 / (SPEEDS[speedIdx] || 1.0)));
         }
       }
     };
@@ -1409,7 +1489,166 @@
     });
   }
 
+  // --- Mini Quiz ---
+  const QUIZ_BANK = [
+    {
+      q: '打球が一塁ベースに直撃したあと、大きく跳ねてファウルゾーンに出ました。判定は？',
+      options: ['フェア', 'ファウル', 'ボールデッドでやり直し'],
+      ans: 0,
+      explain: '1・2・3塁ベースはフェア地域にあります。ベースに当たった瞬間にフェアが確定し、そのままインプレー続行です。',
+      topicId: 'batted_ball_hits_base_umpire',
+    },
+    {
+      q: '1死1・2塁で内野フライが上がり「インフィールドフライ」が宣告されました。落球した場合、打者はどうなる？',
+      options: ['捕球されなければセーフ', '落球しても打者はアウト', '走者が全員進塁できる'],
+      ans: 1,
+      explain: 'インフィールドフライが宣告された時点で打者はアウトです。落球しても打者はアウトのまま、走者は危険を承知で進塁できます。',
+      topicId: 'infield_fly',
+    },
+    {
+      q: '2ストライクからバットにかすった球が、高く上がらず直接捕手のミットに収まりました（ファウルチップ）。一塁走者の盗塁は？',
+      options: ['ファウルなので一塁へ戻る', 'インプレーなのでそのまま盗塁有効', '打者アウトだが走者は戻す'],
+      ans: 1,
+      explain: 'ファウルチップは通常のストライクと同じインプレー扱いです。2ストライク後なら三振アウト、走者の盗塁もそのまま有効です。',
+      topicId: 'foul_tip_vs_foul_fly',
+    },
+    {
+      q: '無死1塁のバント処理で、一塁手と三塁手が前へダッシュしました。一塁ベースカバーに入るのは誰？',
+      options: ['投手（P）', '二塁手（2B）', '遊撃手（SS）'],
+      ans: 1,
+      explain: '無死1塁のバント処理では1B・3Bが前へ出るため、二塁手が一塁カバー、遊撃手が二塁カバーに入るのが基本フォーメーションです。',
+      topicId: 'bunt_defense_1st',
+    },
+    {
+      q: '一塁走者ありで、2ストライクから振った球を捕手が後逸（振り逃げ）。一塁に走者がいる場合、振り逃げできる？（0死・1死）',
+      options: ['振り逃げできる', '一塁に走者がいるので自動的に三振アウト', '二塁が空いていればできる'],
+      ans: 1,
+      explain: '0死または1死で一塁に走者がいるときは振り逃げができません（2アウトのときだけ一塁に走者がいても振り逃げ可能）。',
+      topicId: 'dropped_third_strike',
+    },
+    {
+      q: '一塁審がフォースプレーを判定するとき、送球方向に対してどの角度に立って止まるのが基本？',
+      options: ['送球の延長線上（0度）', '送球に対して直角（90度）', '打者走者の真後ろ'],
+      ans: 1,
+      explain: '送球方向に対して90度（直角）の位置でピタッと止まることで、捕球と打者走者の足を同時に見極めやすくなります。',
+      topicId: 'umpire_first_force_angle',
+    },
+    {
+      q: '無死・1死で1塁のみに走者がいて、三塁審が左翼方向へゴーアウトしました。三塁ベースカバーに上がるのは誰？',
+      options: ['球審が三塁へ上がる', '一塁審が三塁へ走る', '二塁審が三塁も見る'],
+      ans: 0,
+      explain: '得点圏（2・3塁）に走者がいないときは、三塁審が外野へ出たら球審が三塁ベースカバーへ上がります。',
+      topicId: 'umpire_home_stay_vs_third',
+    },
+    {
+      q: '右打者のハーフスイング（チェック・スイング）を球審が「ボール」と判定したあと、捕手から確認を求められました。どちらの塁審に確認する？',
+      options: ['左手で一塁審を指して確認', '右手で三塁審を指して確認', '二塁審に確認'],
+      ans: 0,
+      explain: '打者の正面が見える側の塁審（右打者＝1塁審、左打者＝3塁審）へ、球審が「左手」で指差して確認を求めます。',
+      topicId: 'umpire_check_swing_appeal',
+    },
+    {
+      q: '球審がストライクゾーンを見やすくするための基本立ち位置「スロットポジション」とはどこ？',
+      options: ['捕手の真後ろ', '打者と捕手の間の空間', '捕手の外側（打者と反対側）'],
+      ans: 1,
+      explain: '捕手の真後ろは頭が死角になるため、打者と捕手の間の「スロット」に入り、内角エッジ延長線上を見通します。',
+      topicId: 'umpire_slot_position',
+    },
+    {
+      q: '投球がホームベース前端ではストライクゾーン内を通り、その後急激に落ちて捕手前でワンバウンド近くになりました。判定は？',
+      options: ['低いのでボール', '立体五角柱を通過していればストライク', 'ワンバウンドは必ずボール'],
+      ans: 1,
+      explain: 'ストライクゾーンはホームベース上の立体五角柱です。ベース上の空間を通過していれば、その後に落ちてもストライクになります。',
+      topicId: 'umpire_strike_zone_3d',
+    },
+  ];
+
+  let quizList = [];
+  let quizIdx = 0;
+  let quizScore = 0;
+
+  function openQuiz() {
+    quizList = [...QUIZ_BANK].sort(() => Math.random() - 0.5).slice(0, 5);
+    quizIdx = 0;
+    quizScore = 0;
+    $('quiz-summary').classList.add('hidden');
+    $('quiz-question').classList.remove('hidden');
+    $('quiz-options').classList.remove('hidden');
+    $('quiz-modal').classList.remove('hidden');
+    renderQuizQuestion();
+  }
+
+  function renderQuizQuestion() {
+    const item = quizList[quizIdx];
+    $('quiz-progress').textContent = `第 ${quizIdx + 1} 問 / ${quizList.length} 問（正解 ${quizScore}）`;
+    $('quiz-question').textContent = item.q;
+    $('quiz-feedback').classList.add('hidden');
+
+    const opts = $('quiz-options');
+    opts.innerHTML = '';
+    item.options.forEach((label, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'quiz-opt-btn';
+      b.textContent = label;
+      b.onclick = () => answerQuiz(i);
+      opts.appendChild(b);
+    });
+  }
+
+  function answerQuiz(choiceIdx) {
+    const item = quizList[quizIdx];
+    const buttons = $('quiz-options').querySelectorAll('button');
+    buttons.forEach((b, i) => {
+      b.disabled = true;
+      if (i === item.ans) b.classList.add('correct');
+      else if (i === choiceIdx) b.classList.add('wrong');
+    });
+    const isOk = choiceIdx === item.ans;
+    if (isOk) quizScore += 1;
+    $('quiz-progress').textContent = `第 ${quizIdx + 1} 問 / ${quizList.length} 問（正解 ${quizScore}）`;
+    $('quiz-result-badge').textContent = isOk ? '⭕ 正解！' : '❌ ざんねん！';
+    $('quiz-explain').textContent = item.explain;
+    $('btn-quiz-next').textContent = quizIdx < quizList.length - 1 ? '次の問題' : '結果を見る';
+    $('btn-quiz-open-topic').onclick = () => {
+      $('quiz-modal').classList.add('hidden');
+      openTopic(item.topicId, true);
+    };
+    $('quiz-feedback').classList.remove('hidden');
+  }
+
+  function bindExtraEvents() {
+    $('btn-fav-detail').addEventListener('click', () => {
+      if (currentTopic) toggleFavorite(currentTopic.id);
+    });
+    $('btn-speed').addEventListener('click', () => {
+      speedIdx = (speedIdx + 1) % SPEEDS.length;
+      const spd = SPEEDS[speedIdx];
+      $('btn-speed').textContent = `${spd.toFixed(1)}x`;
+      showToast(`再生速度：${spd.toFixed(1)}x`);
+    });
+    $('btn-quiz').addEventListener('click', openQuiz);
+    $('btn-close-quiz').addEventListener('click', () => $('quiz-modal').classList.add('hidden'));
+    $('quiz-modal').addEventListener('click', (e) => {
+      if (e.target === $('quiz-modal')) $('quiz-modal').classList.add('hidden');
+    });
+    $('btn-quiz-next').addEventListener('click', () => {
+      if (quizIdx < quizList.length - 1) {
+        quizIdx += 1;
+        renderQuizQuestion();
+      } else {
+        $('quiz-question').classList.add('hidden');
+        $('quiz-options').classList.add('hidden');
+        $('quiz-feedback').classList.add('hidden');
+        $('quiz-score-text').textContent = `${quizList.length}問中 ${quizScore}問正解でした！`;
+        $('quiz-summary').classList.remove('hidden');
+      }
+    });
+    $('btn-quiz-retry').addEventListener('click', openQuiz);
+  }
+
   async function init() {
+    bindExtraEvents();
     initTheme();
     bindEvents();
     try {

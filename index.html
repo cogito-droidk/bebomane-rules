@@ -37,6 +37,10 @@
             </div>
           </div>
           <div class="top-actions">
+            <button id="btn-quiz" class="quiz-launch-btn" type="button" title="ルールクイズに挑戦" aria-label="ルールクイズ">
+              <span>🎯</span>
+              <span>クイズ</span>
+            </button>
             <button id="btn-theme" class="theme-btn" type="button" title="表示テーマ切替（システム／ライト／ダーク）" aria-label="表示テーマ切替">
               <span id="theme-icon">🌗</span>
               <span id="theme-label">自動</span>
@@ -67,6 +71,7 @@
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
           </button>
           <h2 id="detail-title" class="detail-title"></h2>
+          <button id="btn-fav-detail" class="icon-btn fav-btn" type="button" title="お気に入り登録" aria-label="お気に入り登録">☆</button>
           <button id="btn-share" class="share-btn" type="button" aria-label="このルールを共有">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
             <span>共有</span>
@@ -113,6 +118,7 @@
           <button id="btn-restart" class="ctrl-btn" type="button" aria-label="最初から再生" title="最初から再生">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
           </button>
+          <button id="btn-speed" class="ctrl-btn speed-btn" type="button" title="再生速度を切り替え" aria-label="再生速度を切り替え">1.0x</button>
         </div>
 
         <hr class="section-divider">
@@ -138,8 +144,45 @@
             <p id="scoretip-text" class="tip-text"></p>
           </div>
         </div>
+
+        <!-- 前後のルール移動 -->
+        <div class="topic-nav-row">
+          <button id="btn-prev-topic" class="topic-nav-btn hidden" type="button">
+            <span class="topic-nav-dir">← 前のルール</span>
+            <span id="prev-topic-title" class="topic-nav-name"></span>
+          </button>
+          <button id="btn-next-topic" class="topic-nav-btn topic-nav-next hidden" type="button">
+            <span class="topic-nav-dir">次のルール →</span>
+            <span id="next-topic-title" class="topic-nav-name"></span>
+          </button>
+        </div>
       </main>
     </section>
+  </div>
+
+  <!-- ミニクイズモーダル -->
+  <div id="quiz-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="quiz-modal-title">
+    <div class="modal-card quiz-card">
+      <div class="modal-header">
+        <h3 id="quiz-modal-title">🎯 ルールクイズ</h3>
+        <button id="btn-close-quiz" class="icon-btn" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div id="quiz-progress" class="quiz-progress"></div>
+      <p id="quiz-question" class="quiz-question"></p>
+      <div id="quiz-options" class="quiz-options"></div>
+      <div id="quiz-feedback" class="quiz-feedback hidden">
+        <p id="quiz-result-badge" class="quiz-result-badge"></p>
+        <p id="quiz-explain" class="quiz-explain"></p>
+        <div class="quiz-actions">
+          <button id="btn-quiz-open-topic" class="ctrl-btn ctrl-primary" type="button">この図解を見る →</button>
+          <button id="btn-quiz-next" class="ctrl-btn" type="button">次の問題</button>
+        </div>
+      </div>
+      <div id="quiz-summary" class="quiz-summary hidden">
+        <p id="quiz-score-text" class="quiz-score-text"></p>
+        <button id="btn-quiz-retry" class="ctrl-btn ctrl-primary" type="button">もう一度挑戦する</button>
+      </div>
+    </div>
   </div>
 
   <!-- ホーム画面追加ガイドモーダル -->
