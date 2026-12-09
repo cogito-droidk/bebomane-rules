@@ -547,6 +547,8 @@
       drawStrikeZoneFrontCanvas(ctx, w, h, scale, toPx, step, prevStep, eased);
     } else if (canvasType === 'PLATE_TOP_DOWN') {
       drawPlateTopDownCanvas(ctx, w, h, scale, toPx, step, prevStep, eased);
+    } else if (canvasType === 'GROUND_DIMENSIONS') {
+      drawGroundDimensionsCanvas(ctx, w, h, scale, step, eased);
     } else {
       drawFieldCanvas(ctx, w, h, scale, toPx, ruleCase, step, prevStep, eased);
     }
@@ -1247,6 +1249,425 @@
       const alpha = Math.min(1, (animProgress - 0.45) / 0.25);
       drawCallout(ctx, w, h, scale, toPx, pd.calloutPoint, pd.calloutText, alpha);
     }
+  }
+
+
+  // --- 4. GROUND_DIMENSIONS Canvas (A/B Team Field Setup Blueprint) ---
+  function drawDimArrow(ctx, x1, y1, x2, y2, color, scale, label, labelOffset = { x: 0, y: 0 }, pillBg = 'rgba(15, 23, 42, 0.90)') {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 1.6 * scale;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    const hl = 6.5 * scale;
+    const drawHead = (x, y, ang) => {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - hl * Math.cos(ang - 0.42), y - hl * Math.sin(ang - 0.42));
+      ctx.lineTo(x - hl * Math.cos(ang + 0.42), y - hl * Math.sin(ang + 0.42));
+      ctx.closePath();
+      ctx.fill();
+    };
+    drawHead(x2, y2, angle);
+    drawHead(x1, y1, angle + Math.PI);
+
+    if (label) {
+      const mx = (x1 + x2) / 2 + labelOffset.x * scale;
+      const my = (y1 + y2) / 2 + labelOffset.y * scale;
+      ctx.font = `bold ${9.5 * scale}px sans-serif`;
+      const tw = ctx.measureText(label).width;
+      const pw = tw + 10 * scale;
+      const ph = 17 * scale;
+      ctx.fillStyle = pillBg;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.1 * scale;
+      roundRect(ctx, mx - pw / 2, my - ph / 2, pw, ph, 5 * scale, true, true);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, mx, my + 0.5 * scale);
+    }
+    ctx.restore();
+  }
+
+  function drawGroundDimensionsCanvas(ctx, w, h, scale, step, eased) {
+    const mode = (step.dimensionView && step.dimensionView.mode) || 'DIAMOND_A';
+
+    // Blueprint dark green background with subtle grid
+    ctx.save();
+    ctx.fillStyle = '#163A24';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.lineWidth = 1;
+    const gridStep = 20 * scale;
+    for (let x = 0; x < w; x += gridStep) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 0; y < h; y += gridStep) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    const isB = mode === 'DIAMOND_B' || mode === 'LINES_B';
+    const accent = isB ? '#38BDF8' : '#FACC15';
+    const subAccent = '#4ADE80';
+
+    if (mode === 'DIAMOND_A' || mode === 'DIAMOND_B') {
+      const baseDist = isB ? '21.00m' : '23.00m';
+      const diagDist = isB ? '29.69m' : '32.50m';
+      const pitchDist = isB ? '14.00m' : '16.00m';
+
+      const cx = w * 0.50;
+      const homeY = h * 0.85;
+      const secondY = h * 0.16;
+      const midY = (homeY + secondY) / 2;
+      const halfSpan = (homeY - secondY) / 2;
+      const firstX = cx + halfSpan;
+      const thirdX = cx - halfSpan;
+      const pitchY = homeY - (homeY - secondY) * (isB ? 0.472 : 0.492);
+
+      // Dirt infield diamond fill
+      ctx.beginPath();
+      ctx.moveTo(cx, secondY - 12 * scale);
+      ctx.lineTo(firstX + 14 * scale, midY);
+      ctx.lineTo(cx, homeY + 14 * scale);
+      ctx.lineTo(thirdX - 14 * scale, midY);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(199, 141, 83, 0.28)';
+      ctx.fill();
+
+      // Foul lines extending out
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = 1.6 * scale;
+      ctx.beginPath();
+      ctx.moveTo(cx, homeY);
+      ctx.lineTo(firstX + 26 * scale, midY - 26 * scale);
+      ctx.moveTo(cx, homeY);
+      ctx.lineTo(thirdX - 26 * scale, midY - 26 * scale);
+      ctx.stroke();
+
+      // Diamond baselines
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2 * scale;
+      ctx.beginPath();
+      ctx.moveTo(cx, homeY);
+      ctx.lineTo(firstX, midY);
+      ctx.lineTo(cx, secondY);
+      ctx.lineTo(thirdX, midY);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Bases
+      const drawBaseSq = (bx, by) => {
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(-5 * scale, -5 * scale, 10 * scale, 10 * scale);
+        ctx.restore();
+      };
+      drawBaseSq(firstX, midY);
+      drawBaseSq(cx, secondY);
+      drawBaseSq(thirdX, midY);
+
+      // Home plate pentagon
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.moveTo(cx, homeY + 5 * scale);
+      ctx.lineTo(cx - 5 * scale, homeY);
+      ctx.lineTo(cx - 5 * scale, homeY - 5 * scale);
+      ctx.lineTo(cx + 5 * scale, homeY - 5 * scale);
+      ctx.lineTo(cx + 5 * scale, homeY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Pitcher's plate
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(cx - 11 * scale, pitchY - 3 * scale, 22 * scale, 6 * scale);
+
+      // Dimension: Home to 2nd (diagonal) - slightly left of center
+      drawDimArrow(ctx, cx - 26 * scale, homeY - 4 * scale, cx - 26 * scale, secondY + 4 * scale, subAccent, scale, `本〜二 ${diagDist}`, { x: -34, y: -38 });
+
+      // Dimension: Pitcher to Home - slightly right of center
+      drawDimArrow(ctx, cx + 18 * scale, homeY - 4 * scale, cx + 18 * scale, pitchY + 3 * scale, '#FB923C', scale, `投〜本 ${pitchDist}`, { x: 40, y: 4 });
+
+      // Dimension: Home to 1st (base path)
+      const dx1 = firstX - cx;
+      const dy1 = midY - homeY;
+      const len1 = Math.hypot(dx1, dy1);
+      const nx1 = -dy1 / len1;
+      const ny1 = dx1 / len1;
+      const off1 = 18 * scale;
+      drawDimArrow(ctx, cx + nx1 * off1, homeY + ny1 * off1, firstX + nx1 * off1, midY + ny1 * off1, accent, scale, `塁間 ${baseDist}`, { x: 18, y: 14 });
+
+      // Pitcher plate size callout
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = 1 * scale;
+      const pbx = cx + 62 * scale;
+      const pby = pitchY - 22 * scale;
+      roundRect(ctx, pbx - 48 * scale, pby - 10 * scale, 96 * scale, 20 * scale, 5 * scale, true, true);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `bold ${8.5 * scale}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('投手板 0.51×0.13m', pbx, pby);
+
+      // Base labels
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.font = `bold ${9 * scale}px sans-serif`;
+      ctx.fillText('二塁', cx, secondY - 13 * scale);
+      ctx.fillText('一塁', firstX + 16 * scale, midY);
+      ctx.fillText('三塁', thirdX - 16 * scale, midY);
+      ctx.fillText('本塁', cx, homeY + 15 * scale);
+    } else if (mode === 'LINES_A' || mode === 'LINES_B') {
+      const baseDist = isB ? '21.00m' : '23.00m';
+      const hx = w * 0.20;
+      const hy = h * 0.78;
+      const fx = w * 0.74;
+      const fy = h * 0.24;
+
+      // Foul line (Home to 1st and beyond)
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.2 * scale;
+      ctx.beginPath();
+      ctx.moveTo(hx, hy);
+      ctx.lineTo(fx + 30 * scale, fy - 30 * scale);
+      ctx.stroke();
+
+      // 3rd base line hint
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 1.6 * scale;
+      ctx.beginPath();
+      ctx.moveTo(hx, hy);
+      ctx.lineTo(hx - 40 * scale, hy - 40 * scale);
+      ctx.stroke();
+
+      // 1st to 2nd line hint
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(fx - 75 * scale, fy - 75 * scale);
+      ctx.stroke();
+
+      // Home & 1st base
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(hx, hy, 5 * scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.save();
+      ctx.translate(fx, fy);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-6 * scale, -6 * scale, 12 * scale, 12 * scale);
+      ctx.restore();
+
+      // Unit vectors along 1st-base line (ux, uy) and perpendicular to foul side (px, py)
+      const dx = fx - hx;
+      const dy = fy - hy;
+      const L = Math.hypot(dx, dy);
+      const ux = dx / L;
+      const uy = dy / L;
+      const px = -uy; // points down-right (foul side)
+      const py = ux;
+
+      // Three-foot lane (second half: 0.5 -> 1.0 of basepath)
+      const laneStartX = hx + dx * 0.50;
+      const laneStartY = hy + dy * 0.50;
+      const laneW = 14 * scale;
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.22)';
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = 1.6 * scale;
+      ctx.beginPath();
+      ctx.moveTo(laneStartX, laneStartY);
+      ctx.lineTo(fx, fy);
+      ctx.lineTo(fx + px * laneW, fy + py * laneW);
+      ctx.lineTo(laneStartX + px * laneW, laneStartY + py * laneW);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Coach's box outside foul line
+      const cbDist = 34 * scale;
+      const cbLen = 46 * scale;
+      const cbW = 16 * scale;
+      const cbStartX = fx - ux * 10 * scale + px * cbDist;
+      const cbStartY = fy - uy * 10 * scale + py * cbDist;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.24)';
+      ctx.strokeStyle = '#38BDF8';
+      ctx.lineWidth = 1.8 * scale;
+      ctx.beginPath();
+      ctx.moveTo(cbStartX, cbStartY);
+      ctx.lineTo(cbStartX + ux * cbLen, cbStartY + uy * cbLen);
+      ctx.lineTo(cbStartX + ux * cbLen + px * cbW, cbStartY + uy * cbLen + py * cbW);
+      ctx.lineTo(cbStartX + px * cbW, cbStartY + py * cbW);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Dimensions
+      drawDimArrow(ctx, hx - px * 16 * scale, hy - py * 16 * scale, fx - px * 16 * scale, fy - py * 16 * scale, accent, scale, `塁間 ${baseDist}`, { x: -24, y: -12 });
+      drawDimArrow(ctx, laneStartX + px * 22 * scale, laneStartY + py * 22 * scale, fx + px * 22 * scale, fy + py * 22 * scale, '#FACC15', scale, '後半 11.5m (幅0.914m)', { x: 26, y: 18 });
+
+      // Coach box labels
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+      ctx.strokeStyle = '#38BDF8';
+      ctx.lineWidth = 1.1 * scale;
+      roundRect(ctx, w * 0.52, h * 0.62, 152 * scale, 48 * scale, 6 * scale, true, true);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `bold ${8.8 * scale}px sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('コーチボックス', w * 0.52 + 8 * scale, h * 0.62 + 12 * scale);
+      ctx.fillStyle = '#BAE6FD';
+      ctx.fillText('幅0.92m × 長さ3.00m', w * 0.52 + 8 * scale, h * 0.62 + 26 * scale);
+      ctx.fillText('ラインから2.54m (基準5.14m)', w * 0.52 + 8 * scale, h * 0.62 + 40 * scale);
+
+      // Next batter's circle
+      const ncx = w * 0.25;
+      const ncy = h * 0.86;
+      ctx.strokeStyle = '#4ADE80';
+      ctx.fillStyle = 'rgba(74, 222, 128, 0.18)';
+      ctx.lineWidth = 1.8 * scale;
+      ctx.beginPath();
+      ctx.arc(ncx, ncy, 15 * scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `bold ${8.2 * scale}px sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.fillText('ネクスト円（直径1.3m）', ncx + 20 * scale, ncy);
+    } else {
+      // HOME_BATTER or HOME_CATCHER (Detailed close-up of home plate area)
+      const isBatterFocus = mode === 'HOME_BATTER';
+      const cx = w * 0.48;
+      const cy = h * 0.44;
+      const ppm = 42 * scale; // pixels per meter
+
+      // Home circle (radius 3.3m -> scaled visually to fit nicely around boxes)
+      const circleR = 130 * scale;
+      ctx.strokeStyle = isBatterFocus ? 'rgba(255,255,255,0.35)' : '#4ADE80';
+      ctx.fillStyle = 'rgba(199, 141, 83, 0.22)';
+      ctx.lineWidth = (isBatterFocus ? 1.4 : 2.2) * scale;
+      ctx.beginPath();
+      ctx.arc(cx, cy + 8 * scale, circleR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Foul lines from apex of home plate
+      const apexY = cy + 0.21 * ppm;
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = 1.5 * scale;
+      ctx.beginPath();
+      ctx.moveTo(cx, apexY);
+      ctx.lineTo(cx - 140 * scale, apexY - 140 * scale);
+      ctx.moveTo(cx, apexY);
+      ctx.lineTo(cx + 140 * scale, apexY - 140 * scale);
+      ctx.stroke();
+
+      // Home plate (0.432m wide)
+      const hpHalfW = 0.216 * ppm;
+      const hpTopY = cy - 0.216 * ppm;
+      const hpMidY = cy;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.moveTo(cx - hpHalfW, hpTopY);
+      ctx.lineTo(cx + hpHalfW, hpTopY);
+      ctx.lineTo(cx + hpHalfW, hpMidY);
+      ctx.lineTo(cx, apexY);
+      ctx.lineTo(cx - hpHalfW, hpMidY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Batter's boxes (0.90m wide x 1.50m tall, 0.13m away from plate edges)
+      const gap = 0.13 * ppm;
+      const bbW = 0.90 * ppm;
+      const bbHalfH = 0.75 * ppm;
+      const leftBoxX = cx - hpHalfW - gap - bbW;
+      const rightBoxX = cx + hpHalfW + gap;
+      const boxTopY = cy - bbHalfH;
+
+      ctx.fillStyle = isBatterFocus ? 'rgba(250, 204, 21, 0.22)' : 'rgba(255, 255, 255, 0.08)';
+      ctx.strokeStyle = isBatterFocus ? '#FACC15' : 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = (isBatterFocus ? 2.2 : 1.5) * scale;
+      ctx.fillRect(leftBoxX, boxTopY, bbW, bbHalfH * 2);
+      ctx.strokeRect(leftBoxX, boxTopY, bbW, bbHalfH * 2);
+      ctx.fillRect(rightBoxX, boxTopY, bbW, bbHalfH * 2);
+      ctx.strokeRect(rightBoxX, boxTopY, bbW, bbHalfH * 2);
+
+      // Center horizontal reference line through home center
+      ctx.save();
+      ctx.setLineDash([4 * scale, 4 * scale]);
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 1 * scale;
+      ctx.beginPath();
+      ctx.moveTo(leftBoxX - 18 * scale, cy);
+      ctx.lineTo(rightBoxX + bbW + 18 * scale, cy);
+      ctx.stroke();
+      ctx.restore();
+
+      // Catcher's box (0.901m wide, extends to 2.032m behind apex)
+      const cbW = 0.901 * ppm;
+      const cbBottomY = apexY + 2.032 * ppm;
+      const cbTopY = boxTopY + bbHalfH * 2;
+      ctx.fillStyle = !isBatterFocus ? 'rgba(56, 189, 248, 0.24)' : 'rgba(255, 255, 255, 0.08)';
+      ctx.strokeStyle = !isBatterFocus ? '#38BDF8' : 'rgba(255, 255, 255, 0.6)';
+      ctx.lineWidth = (!isBatterFocus ? 2.2 : 1.5) * scale;
+      ctx.fillRect(cx - cbW / 2, cbTopY, cbW, cbBottomY - cbTopY);
+      ctx.strokeRect(cx - cbW / 2, cbTopY, cbW, cbBottomY - cbTopY);
+
+      if (isBatterFocus) {
+        // Left box: front 0.75m & back 0.75m
+        drawDimArrow(ctx, leftBoxX - 14 * scale, boxTopY, leftBoxX - 14 * scale, cy, '#FACC15', scale, '0.75m', { x: -24, y: 0 });
+        drawDimArrow(ctx, leftBoxX - 14 * scale, cy, leftBoxX - 14 * scale, boxTopY + bbHalfH * 2, '#FACC15', scale, '0.75m', { x: -24, y: 0 });
+        // Right box: total height 1.50m
+        drawDimArrow(ctx, rightBoxX + bbW + 14 * scale, boxTopY, rightBoxX + bbW + 14 * scale, boxTopY + bbHalfH * 2, '#4ADE80', scale, '縦 1.50m', { x: 28, y: 0 });
+        // Left box width 0.90m
+        drawDimArrow(ctx, leftBoxX, boxTopY - 12 * scale, leftBoxX + bbW, boxTopY - 12 * scale, '#38BDF8', scale, '幅 0.90m', { x: 0, y: -14 });
+        // Gap 0.13m callout
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+        ctx.strokeStyle = '#FB923C';
+        ctx.lineWidth = 1.1 * scale;
+        roundRect(ctx, cx - 54 * scale, boxTopY + bbHalfH * 2 + 12 * scale, 108 * scale, 20 * scale, 5 * scale, true, true);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `bold ${8.8 * scale}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('本塁〜打席 0.13m', cx, boxTopY + bbHalfH * 2 + 22 * scale);
+      } else {
+        // Catcher's box width 0.901m
+        drawDimArrow(ctx, cx - cbW / 2, cbBottomY + 12 * scale, cx + cbW / 2, cbBottomY + 12 * scale, '#38BDF8', scale, '幅 0.901m', { x: 0, y: 14 });
+        // Apex to catcher back 2.032m
+        drawDimArrow(ctx, cx + cbW / 2 + 16 * scale, apexY, cx + cbW / 2 + 16 * scale, cbBottomY, '#FACC15', scale, '2.032m', { x: 28, y: 0 });
+        // Home circle radius 3.3m
+        const rAng = Math.PI * 0.72;
+        drawDimArrow(ctx, cx, cy + 8 * scale, cx + Math.cos(rAng) * circleR, cy + 8 * scale + Math.sin(rAng) * circleR, '#4ADE80', scale, '半径 3.3m', { x: -30, y: 10 });
+
+        // Next batter's circle on bottom right
+        const ncx = w * 0.85;
+        const ncy = h * 0.82;
+        ctx.strokeStyle = '#FB923C';
+        ctx.fillStyle = 'rgba(251, 146, 60, 0.18)';
+        ctx.lineWidth = 1.8 * scale;
+        ctx.beginPath();
+        ctx.arc(ncx, ncy, 18 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `bold ${8 * scale}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('直径', ncx, ncy - 4 * scale);
+        ctx.fillText('1.3m', ncx, ncy + 6 * scale);
+        ctx.fillStyle = '#FED7AA';
+        ctx.fillText('ネクスト円', ncx, ncy - 26 * scale);
+      }
+    }
+
+    ctx.restore();
   }
 
   // --- Shared Drawing Helpers ---

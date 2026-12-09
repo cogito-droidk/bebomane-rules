@@ -7,7 +7,8 @@
       "subcategories": [
         "カウント・アウト",
         "得点・カウント",
-        "基本ルール・選手交代"
+        "基本ルール・選手交代",
+        "グラウンド設営・寸法"
       ]
     },
     {
@@ -22227,6 +22228,136 @@
       ],
       "scoreTip": null,
       "subcategory": "球審専用（ゾーン・本塁）"
+    },
+    {
+      "id": "ground_dimensions_ab",
+      "category": "BASICS",
+      "subcategory": "グラウンド設営・寸法",
+      "title": "グラウンド寸法（Aチーム／Bチーム）",
+      "shortSummary": "試合準備・ライン引きで迷わないA（高学年）・B（Jr）の塁間・投手距離・各ボックス寸法（単位：m）",
+      "keyPoints": [
+        "【Aチーム（高学年）】塁間 23.00m ／ 本塁〜二塁 32.50m ／ 投手板〜本塁 16.00m",
+        "【Bチーム（Jr・低学年）】塁間 21.00m ／ 本塁〜二塁 29.69m ／ 投手板〜本塁 14.00m",
+        "【設営のコツ】まず本塁〜二塁の対角線（32.50m / 29.69m）を張り、そこから本塁・二塁それぞれから塁間（23m / 21m）で交点を取ると直角が正確に出ます。",
+        "【共通ボックス】打席 1.50m（前後0.75m）×0.90m・本塁から0.13m ／ 捕手席 0.901m×2.032m ／ 投手板 0.51m×0.13m ／ ホーム円 半径3.3m ／ ネクスト 直径1.3m"
+      ],
+      "scoreTip": "大会や連盟によって低学年（B・Jr）の塁間や投手距離にローカル規定がある場合は、あわせて大会要項も確認してください。",
+      "cases": [
+        {
+          "id": "ground_a",
+          "label": "Aチーム（高学年）",
+          "verdict": "塁間 23.00m ／ 対角 32.50m ／ 投手 16.00m",
+          "verdictTone": "INFO",
+          "summary": "Aチーム（高学年・通常学童）のダイヤモンド全体寸法と、一塁側スリーフットレーン・コーチボックスのライン引き寸法です（単位：m）。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "GROUND_DIMENSIONS",
+          "steps": [
+            {
+              "title": "① Aチーム：ダイヤモンド＆投手板の距離",
+              "description": "塁間23.00m、本塁〜二塁の対角線32.50m、投手板前端〜本塁頂点16.00m。投手板サイズは幅0.51m×奥行0.13mです。",
+              "statusBadge": "Aチーム（高学年）単位:m",
+              "statusTone": "INFO",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "dimensionView": {
+                "mode": "DIAMOND_A"
+              }
+            },
+            {
+              "title": "② Aチーム：一塁側レーン＆コーチボックス",
+              "description": "本塁〜一塁の後半11.5mに幅0.914mのスリーフットレーンを引きます。コーチボックスはファウルラインから2.54m離し、幅0.92m×長さ3.00m（基準5.14m）です。",
+              "statusBadge": "ライン＆ボックス設営",
+              "statusTone": "GOOD",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "dimensionView": {
+                "mode": "LINES_A"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ground_b",
+          "label": "Bチーム（Jr・低学年）",
+          "verdict": "塁間 21.00m ／ 対角 29.69m ／ 投手 14.00m",
+          "verdictTone": "GOOD",
+          "summary": "Bチーム（ジュニア・低学年）はAチームより塁間・投手距離ともに2.00m短くなります。対角線は29.69mです（単位：m）。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "GROUND_DIMENSIONS",
+          "steps": [
+            {
+              "title": "① Bチーム（Jr）：ダイヤモンド＆投手板の距離",
+              "description": "塁間21.00m、本塁〜二塁の対角線29.69m、投手板前端〜本塁頂点14.00m。Aチームからそれぞれ2mずつ手前になります。",
+              "statusBadge": "Bチーム（Jr）単位:m",
+              "statusTone": "GOOD",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "dimensionView": {
+                "mode": "DIAMOND_B"
+              }
+            },
+            {
+              "title": "② Bチーム（Jr）：一塁側レーン＆ネクスト円",
+              "description": "スリーフットレーン幅0.914m（後半約半分）、コーチボックス幅0.92m×長さ3.00m（ラインから2.54m）、ネクストバッターボックスは直径1.3mです。",
+              "statusBadge": "ライン＆ボックス設営",
+              "statusTone": "INFO",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "dimensionView": {
+                "mode": "LINES_B"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ground_home",
+          "label": "本塁まわり（打席・捕手席）",
+          "verdict": "打席 1.50×0.90m ／ 捕手席 0.901×2.032m ／ 円 半径3.3m",
+          "verdictTone": "INFO",
+          "summary": "A・Bチーム共通の本塁周辺（バッターボックス、キャッチャーボックス、ホームサークル、ネクストバッターボックス）の寸法です（単位：m）。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "GROUND_DIMENSIONS",
+          "steps": [
+            {
+              "title": "① バッターボックス（A・B共通）",
+              "description": "縦1.50m（本塁中心から前0.75m・後0.75m）、横幅0.90m。本塁の左右端からそれぞれ0.13m離して内側のラインを引きます。",
+              "statusBadge": "打席寸法（共通）",
+              "statusTone": "INFO",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "dimensionView": {
+                "mode": "HOME_BATTER"
+              }
+            },
+            {
+              "title": "② キャッチャーボックス・ホーム円・ネクスト円",
+              "description": "キャッチャーボックスは幅0.901m・本塁頂点から後端まで2.032m。本塁周りの円は半径3.3m、ネクストバッターボックスは直径1.3mです。",
+              "statusBadge": "捕手席＆円（共通）",
+              "statusTone": "GOOD",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "dimensionView": {
+                "mode": "HOME_CATCHER"
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
