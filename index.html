@@ -13,7 +13,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="icon.svg">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=9">
   <script>
     (function () {
       var saved = localStorage.getItem('bebomane-theme');
@@ -37,14 +37,6 @@
             </div>
           </div>
           <div class="top-actions">
-            <button id="btn-board" class="board-launch-btn" type="button" title="簡易作戦盤を開く" aria-label="簡易作戦盤">
-              <span>📋</span>
-              <span>作戦盤</span>
-            </button>
-            <button id="btn-quiz" class="quiz-launch-btn" type="button" title="ルールクイズに挑戦" aria-label="ルールクイズ">
-              <span>🎯</span>
-              <span>クイズ</span>
-            </button>
             <button id="btn-theme" class="theme-btn" type="button" title="表示テーマ切替（システム／ライト／ダーク）" aria-label="表示テーマ切替">
               <span id="theme-icon">🌗</span>
               <span id="theme-label">自動</span>
@@ -53,6 +45,16 @@
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
             </button>
           </div>
+        </div>
+        <div class="quick-actions-row">
+          <button id="btn-board" class="quick-action-btn quick-board" type="button" title="簡易作戦盤を開く" aria-label="簡易作戦盤">
+            <span>📋</span>
+            <span>簡易作戦盤</span>
+          </button>
+          <button id="btn-quiz" class="quick-action-btn quick-quiz" type="button" title="ルールクイズに挑戦" aria-label="ルールクイズ">
+            <span>🎯</span>
+            <span>ルールクイズ</span>
+          </button>
         </div>
         <div class="search-wrap">
           <div class="search-box">
@@ -86,47 +88,51 @@
       <main class="detail-body">
         <div id="case-tabs" class="chips-bar case-tabs hidden"></div>
 
-        <!-- 2D/3DアニメーションCanvas -->
-        <div class="canvas-card">
-          <canvas id="rule-canvas"></canvas>
-          <div id="canvas-badge" class="canvas-badge hidden"></div>
-          <div id="canvas-step-counter" class="canvas-step-counter">1 / 1</div>
-          <div id="canvas-bso" class="canvas-bso hidden"></div>
-        </div>
-
-        <!-- アニメーション連動ステップ解説 -->
-        <div class="step-card">
-          <div class="step-accent"></div>
-          <div class="step-content">
-            <div class="step-header">
-              <span id="step-pill" class="step-pill">ステップ 1 / 1</span>
-              <div id="step-dots" class="step-dots"></div>
+        <div class="detail-layout">
+          <div class="detail-visual-col">
+            <!-- 2D/3DアニメーションCanvas -->
+            <div class="canvas-card">
+              <canvas id="rule-canvas"></canvas>
+              <div id="canvas-badge" class="canvas-badge hidden"></div>
+              <div id="canvas-step-counter" class="canvas-step-counter">1 / 1</div>
+              <div id="canvas-bso" class="canvas-bso hidden"></div>
             </div>
-            <h3 id="step-title" class="step-title"></h3>
-            <p id="step-desc" class="step-desc"></p>
+
+            <!-- 再生コントロール -->
+            <div class="controls-row">
+              <button id="btn-prev" class="ctrl-btn" type="button" aria-label="前のステップ">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button id="btn-play" class="ctrl-btn ctrl-primary" type="button">
+                <span id="play-icon">⏸</span>
+                <span id="play-label">一時停止</span>
+              </button>
+              <button id="btn-next" class="ctrl-btn" type="button" aria-label="次のステップ">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+              <button id="btn-restart" class="ctrl-btn" type="button" aria-label="最初から再生" title="最初から再生">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              </button>
+              <button id="btn-speed" class="ctrl-btn speed-btn" type="button" title="再生速度を切り替え" aria-label="再生速度を切り替え">1.0x</button>
+            </div>
           </div>
-        </div>
 
-        <!-- 再生コントロール -->
-        <div class="controls-row">
-          <button id="btn-prev" class="ctrl-btn" type="button" aria-label="前のステップ">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-          </button>
-          <button id="btn-play" class="ctrl-btn ctrl-primary" type="button">
-            <span id="play-icon">⏸</span>
-            <span id="play-label">一時停止</span>
-          </button>
-          <button id="btn-next" class="ctrl-btn" type="button" aria-label="次のステップ">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-          </button>
-          <button id="btn-restart" class="ctrl-btn" type="button" aria-label="最初から再生" title="最初から再生">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-          </button>
-          <button id="btn-speed" class="ctrl-btn speed-btn" type="button" title="再生速度を切り替え" aria-label="再生速度を切り替え">1.0x</button>
-        </div>
+          <div class="detail-info-col">
+            <!-- アニメーション連動ステップ解説 -->
+            <div class="step-card">
+              <div class="step-accent"></div>
+              <div class="step-content">
+                <div class="step-header">
+                  <span id="step-pill" class="step-pill">ステップ 1 / 1</span>
+                  <div id="step-dots" class="step-dots"></div>
+                </div>
+                <h3 id="step-title" class="step-title"></h3>
+                <p id="step-desc" class="step-desc"></p>
+              </div>
+            </div>
 
-        <hr class="section-divider">
-        <p class="section-label">ルールのまとめ</p>
+            <hr class="section-divider">
+            <p class="section-label">ルールのまとめ</p>
 
         <!-- 結論カード -->
         <div class="summary-card">
@@ -146,6 +152,9 @@
           <div>
             <h4 class="tip-heading">スコア記録のヒント</h4>
             <p id="scoretip-text" class="tip-text"></p>
+          </div>
+        </div>
+
           </div>
         </div>
 
@@ -176,35 +185,44 @@
       </header>
 
       <main class="board-body">
-        <!-- モード・描画ツールバー -->
-        <div class="board-toolbar" role="toolbar" aria-label="作戦盤ツール">
-          <button id="btn-mode-move" class="board-tool-btn active" type="button" data-mode="move">👆 駒移動</button>
-          <button id="btn-mode-pen-yellow" class="board-tool-btn" type="button" data-mode="pen-yellow">✏️ 黄矢印</button>
-          <button id="btn-mode-pen-red" class="board-tool-btn" type="button" data-mode="pen-red">✏️ 赤矢印</button>
-          <button id="btn-board-undo" class="board-tool-btn" type="button" title="線を1つ戻す">↩ 戻す</button>
-          <button id="btn-board-clear-lines" class="board-tool-btn" type="button" title="描いた線をすべて消す">🧹 線消去</button>
-        </div>
+        <div class="board-layout">
+          <div class="board-canvas-col">
+            <!-- 作戦盤Canvas -->
+            <div class="canvas-card board-canvas-card">
+              <canvas id="board-canvas"></canvas>
+              <div id="board-mode-hint" class="canvas-badge tone-info">駒を指でドラッグして動かせます</div>
+            </div>
+          </div>
 
-        <!-- 作戦盤Canvas -->
-        <div class="canvas-card board-canvas-card">
-          <canvas id="board-canvas"></canvas>
-          <div id="board-mode-hint" class="canvas-badge tone-info">駒を指でドラッグして動かせます</div>
-        </div>
+          <div class="board-controls-col">
+            <!-- モード・描画ツールバー -->
+            <div class="board-panel">
+              <p class="board-section-label">操作・ペンツール</p>
+              <div class="board-toolbar" role="toolbar" aria-label="作戦盤ツール">
+                <button id="btn-mode-move" class="board-tool-btn active" type="button" data-mode="move">👆 駒移動</button>
+                <button id="btn-mode-pen-yellow" class="board-tool-btn" type="button" data-mode="pen-yellow">✏️ 黄矢印</button>
+                <button id="btn-mode-pen-red" class="board-tool-btn" type="button" data-mode="pen-red">✏️ 赤矢印</button>
+                <button id="btn-board-undo" class="board-tool-btn" type="button" title="線を1つ戻す">↩ 戻す</button>
+                <button id="btn-board-clear-lines" class="board-tool-btn" type="button" title="描いた線をすべて消す">🧹 線消去</button>
+              </div>
+            </div>
 
-        <!-- 配置プリセット -->
-        <div class="board-presets-block">
-          <p class="board-section-label">ワンタップ配置プリセット</p>
-          <div class="board-presets">
-            <button class="board-preset-btn" type="button" data-preset="default">定位置（走者なし）</button>
-            <button class="board-preset-btn" type="button" data-preset="r1">走者1塁</button>
-            <button class="board-preset-btn" type="button" data-preset="r12">走者1・2塁</button>
-            <button class="board-preset-btn" type="button" data-preset="r13">走者1・3塁</button>
-            <button class="board-preset-btn" type="button" data-preset="loaded">満塁</button>
-            <button class="board-preset-btn" type="button" data-preset="bunt">バント警戒（1塁）</button>
+            <!-- 配置プリセット -->
+            <div class="board-presets-block">
+              <p class="board-section-label">ワンタップ配置プリセット</p>
+              <div class="board-presets">
+                <button class="board-preset-btn" type="button" data-preset="default">定位置（走者なし）</button>
+                <button class="board-preset-btn" type="button" data-preset="r1">走者1塁</button>
+                <button class="board-preset-btn" type="button" data-preset="r12">走者1・2塁</button>
+                <button class="board-preset-btn" type="button" data-preset="r13">走者1・3塁</button>
+                <button class="board-preset-btn" type="button" data-preset="loaded">満塁</button>
+                <button class="board-preset-btn" type="button" data-preset="bunt">バント警戒（1塁）</button>
+              </div>
+            </div>
+
+            <p class="board-tip">※ 「黄矢印・赤矢印」モードで送球ルートや走塁コースを指で描けます。プリセットを押すと駒を初期位置へ戻せます。</p>
           </div>
         </div>
-
-        <p class="board-tip">※ 「黄矢印・赤矢印」モードで送球ルートや走塁コースを指で描けます。プリセットを押すと駒を初期位置へ戻せます。</p>
       </main>
     </section>
   </div>
@@ -257,6 +275,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>

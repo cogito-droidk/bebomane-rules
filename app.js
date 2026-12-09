@@ -238,6 +238,8 @@
           container.appendChild(subHdr);
         }
 
+        const grid = document.createElement('div');
+        grid.className = 'topic-grid';
         subItems.forEach((topic) => {
           const card = document.createElement('button');
           card.type = 'button';
@@ -264,8 +266,9 @@
             toggleFavorite(topic.id);
           };
           card.onclick = () => openTopic(topic.id, true);
-          container.appendChild(card);
+          grid.appendChild(card);
         });
+        container.appendChild(grid);
       });
     });
   }
@@ -1863,6 +1866,7 @@
     }
     window.scrollTo(0, 0);
     requestAnimationFrame(drawBoardCanvas);
+    setTimeout(drawBoardCanvas, 60);
   }
 
   function closeBoard(fromPopState = false) {

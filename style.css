@@ -77,7 +77,7 @@ html, body {
 }
 
 .app-shell {
-  max-width: 720px;
+  max-width: 1180px;
   margin: 0 auto;
   min-height: 100dvh;
   background: var(--bg);
@@ -1169,5 +1169,133 @@ html, body {
   }
   #theme-label {
     display: none;
+  }
+}
+
+/* --- タイトル改行防止 & クイックアクション行 & タブレット/PC広幅対応 --- */
+.app-title {
+  white-space: nowrap;
+}
+
+.quick-actions-row {
+  display: flex;
+  gap: 8px;
+  padding: 4px 16px 8px;
+}
+
+.quick-action-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  white-space: nowrap;
+}
+
+.quick-action-btn.quick-board {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
+.quick-action-btn:active {
+  transform: scale(0.98);
+}
+
+.topic-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.detail-layout,
+.board-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.detail-visual-col,
+.detail-info-col,
+.board-canvas-col,
+.board-controls-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.board-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  box-shadow: var(--shadow);
+}
+
+@media (min-width: 720px) {
+  .top-bar-inner {
+    padding: 14px 24px 8px;
+  }
+  .quick-actions-row {
+    padding: 4px 24px 8px;
+    max-width: 520px;
+  }
+  .search-wrap {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .chips-bar {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .topic-list,
+  .detail-body,
+  .board-body {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .topic-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (min-width: 840px) {
+  .detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+  }
+  .detail-visual-col {
+    position: sticky;
+    top: 74px;
+  }
+  .board-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr);
+    align-items: start;
+    gap: 20px;
+  }
+  .board-canvas-col {
+    position: sticky;
+    top: 74px;
+  }
+}
+
+@media (min-width: 1080px) {
+  .topic-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

@@ -1,9 +1,9 @@
-const CACHE_NAME = 'bebomane-rules-v8';
+const CACHE_NAME = 'bebomane-rules-v9';
 const ASSETS = [
   './',
   './index.html',
-  './style.css',
-  './app.js',
+  './style.css?v=9',
+  './app.js?v=9',
   './rules.json',
   './manifest.json',
   './icon.svg'
@@ -25,11 +25,11 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Network-First: オンライン時は最新版を取得＆キャッシュ更新、オフライン時のみキャッシュを返す
+// Network-First (no-cache): オンライン時は常に最新版を取得＆キャッシュ更新、オフライン時のみキャッシュを返す
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' })
       .then((res) => {
         if (res && res.status === 200) {
           const clone = res.clone();
