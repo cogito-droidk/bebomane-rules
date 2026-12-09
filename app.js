@@ -1952,9 +1952,24 @@
     if (!boardOpen) return;
     const canvas = $('board-canvas');
     if (!canvas) return;
-    const rect = canvas.parentElement.getBoundingClientRect();
-    const cssWidth = Math.max(280, Math.floor(rect.width));
-    const cssHeight = Math.round(cssWidth / 1.12);
+    const isCompactLandscape = window.innerWidth > window.innerHeight && window.innerHeight <= 540;
+    const colRect = canvas.closest('.board-canvas-col')
+      ? canvas.closest('.board-canvas-col').getBoundingClientRect()
+      : canvas.parentElement.getBoundingClientRect();
+    let cssWidth = Math.max(220, Math.floor(colRect.width));
+    let cssHeight = Math.round(cssWidth / 1.12);
+    if (isCompactLandscape) {
+      const availH = Math.max(180, Math.floor((colRect.height > 120 ? colRect.height : window.innerHeight - 64) - 4));
+      const maxW = Math.max(200, Math.floor(window.innerWidth * 0.58));
+      if (cssHeight > availH) {
+        cssHeight = availH;
+        cssWidth = Math.round(cssHeight * 1.12);
+      }
+      if (cssWidth > maxW) {
+        cssWidth = maxW;
+        cssHeight = Math.round(cssWidth / 1.12);
+      }
+    }
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     if (canvas.width !== Math.round(cssWidth * dpr) || canvas.height !== Math.round(cssHeight * dpr)) {
@@ -2113,9 +2128,18 @@
 
     canvas.addEventListener('pointerup', endPointer);
     canvas.addEventListener('pointercancel', endPointer);
-    window.addEventListener('resize', () => {
-      if (boardOpen) drawBoardCanvas();
-    });
+    const handleViewportResize = () => {
+      if (boardOpen) {
+        requestAnimationFrame(drawBoardCanvas);
+        setTimeout(drawBoardCanvas, 80);
+      }
+      if (currentTopic) {
+        requestAnimationFrame(drawRuleCanvas);
+        setTimeout(drawRuleCanvas, 80);
+      }
+    };
+    window.addEventListener('resize', handleViewportResize);
+    window.addEventListener('orientationchange', handleViewportResize);
   }
 
   async function init() {

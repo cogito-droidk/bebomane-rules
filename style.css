@@ -1299,3 +1299,201 @@ html, body {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* --- スマホ横向き（低画面高）1画面最適化：縦スクロールなしで操作 --- */
+@media (orientation: landscape) and (max-height: 540px) {
+  .app-shell {
+    max-width: 100%;
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  .top-bar-inner {
+    padding: 6px 14px;
+    min-height: 44px;
+  }
+
+  .detail-title {
+    font-size: 0.94rem;
+  }
+
+  /* 作戦盤：左グラウンド＋右ツールで縦スクロールなし */
+  #board-view {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .board-body {
+    flex: 1;
+    min-height: 0;
+    padding: 6px 12px 8px;
+    overflow: hidden;
+  }
+
+  .board-layout {
+    display: grid;
+    grid-template-columns: auto minmax(220px, 1fr);
+    gap: 10px;
+    height: 100%;
+    align-items: stretch;
+  }
+
+  .board-canvas-col {
+    position: static;
+    height: 100%;
+    min-height: 0;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .board-canvas-card {
+    width: fit-content;
+    max-height: 100%;
+    margin: 0 auto;
+  }
+
+  .board-controls-col {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    gap: 6px;
+    padding-right: 2px;
+  }
+
+  .board-panel,
+  .board-presets-block {
+    padding: 8px 10px;
+  }
+
+  .board-section-label {
+    margin-bottom: 6px;
+    font-size: 0.72rem;
+  }
+
+  .board-toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .board-tool-btn {
+    min-width: 0;
+    height: 32px;
+    padding: 0 6px;
+    font-size: 0.74rem;
+  }
+
+  .board-presets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .board-preset-btn {
+    padding: 5px 6px;
+    font-size: 0.72rem;
+    text-align: center;
+  }
+
+  .board-tip {
+    display: none;
+  }
+
+  /* ルール図解詳細：左アニメーション＋再生操作、右ステップ解説（右枠内のみスクロール可） */
+  #detail-view {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .detail-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px 12px 8px;
+    overflow: hidden;
+  }
+
+  #case-tabs {
+    flex-shrink: 0;
+    padding: 0 0 2px;
+  }
+
+  .detail-layout {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: auto minmax(240px, 1fr);
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .detail-visual-col {
+    position: static;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .detail-visual-col .canvas-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    max-height: calc(100% - 42px);
+    aspect-ratio: 1.12 / 1;
+    width: auto;
+    max-width: 56vw;
+  }
+
+  #rule-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .detail-visual-col .controls-row {
+    flex-shrink: 0;
+    width: 100%;
+    gap: 5px;
+  }
+
+  .detail-visual-col .ctrl-btn {
+    height: 34px;
+    padding: 0 8px;
+    font-size: 0.76rem;
+  }
+
+  .detail-info-col {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    gap: 8px;
+    padding-right: 4px;
+  }
+
+  .step-card {
+    padding: 8px 10px;
+  }
+
+  .step-title {
+    font-size: 0.9rem;
+  }
+
+  .step-desc {
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .section-divider {
+    margin: 4px 0;
+  }
+}
