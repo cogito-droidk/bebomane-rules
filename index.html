@@ -13,7 +13,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="icon.svg">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=16">
   <script>
     (function () {
       var saved = localStorage.getItem('bebomane-theme');
@@ -40,6 +40,9 @@
             <button id="btn-theme" class="theme-btn" type="button" title="表示テーマ切替（システム／ライト／ダーク）" aria-label="表示テーマ切替">
               <span id="theme-icon">🌗</span>
               <span id="theme-label">自動</span>
+            </button>
+            <button id="btn-qr-home" class="icon-btn" type="button" title="QRコードで共有" aria-label="QRコードで共有">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M20 14h1v3"/><path d="M14 20h7"/></svg>
             </button>
             <button id="btn-install-help" class="icon-btn" type="button" title="ホーム画面に追加" aria-label="ホーム画面に追加">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
@@ -272,8 +275,28 @@
     </div>
   </div>
 
+
+  <!-- QRコード共有モーダル -->
+  <div id="qr-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="modal-card qr-card">
+      <div class="modal-header">
+        <h3 id="qr-modal-title">QRコードで共有</h3>
+        <button id="btn-close-qr" class="icon-btn" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <p id="qr-subtitle" class="qr-subtitle">スマホのカメラで読み取るとそのまま開けます</p>
+      <div class="qr-canvas-wrap">
+        <canvas id="qr-canvas" width="240" height="240"></canvas>
+      </div>
+      <p id="qr-url-text" class="qr-url-text"></p>
+      <div class="qr-actions">
+        <button id="btn-qr-copy" class="ctrl-btn ctrl-primary" type="button">URLをコピー</button>
+        <button id="btn-qr-native-share" class="ctrl-btn hidden" type="button">LINE等で共有</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=15"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>

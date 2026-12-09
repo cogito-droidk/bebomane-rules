@@ -1963,22 +1963,10 @@
       runStepAnimation(1500);
     });
 
-    $('btn-share').addEventListener('click', async () => {
+    $('btn-share').addEventListener('click', () => {
       if (!currentTopic) return;
       const url = `${location.origin}${location.pathname}#${currentTopic.id}`;
-      const title = `${currentTopic.title}｜野球ルール図解`;
-      if (navigator.share) {
-        try {
-          await navigator.share({ title, text: currentTopic.shortSummary, url });
-          return;
-        } catch (_) {}
-      }
-      try {
-        await navigator.clipboard.writeText(url);
-        showToast('このルールのURLをコピーしました');
-      } catch (_) {
-        showToast(url);
-      }
+      openQrModal(url, `「${currentTopic.title}」を共有`);
     });
 
     $('btn-install-help').addEventListener('click', () => {
@@ -2650,9 +2638,320 @@
     window.addEventListener('orientationchange', handleViewportResize);
   }
 
+
+  // --- Offline QR Code Share Modal ---
+// Minimal standalone QR Code generator (Byte mode, ECC Level M, Version 1-10)
+function generateQrMatrix(text) {
+  const utf8 = Array.from(new TextEncoder().encode(text));
+  // Version 1..10 capacities for ECC Level M (totalCodewords, ecPerBlock, blocks)
+  const VERSIONS = [
+    null,
+    [26, 10, [[1, 16]]],
+    [44, 16, [[1, 28]]],
+    [70, 26, [[1, 44]]],
+    [100, 18, [[2, 32]]],
+    [134, 24, [[2, 43]]],
+    [172, 16, [[4, 27]]],
+    [196, 18, [[4, 31]]],
+    [242, 22, [[2, 38], [2, 39]]],
+    [292, 22, [[3, 36], [2, 37]]],
+    [346, 26, [[4, 43], [1, 44]]],
+  ];
+  const ALIGN = [
+    null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+    [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50],
+  ];
+
+  let ver = 0;
+  for (let v = 1; v <= 10; v++) {
+    const dataCap = VERSIONS[v][2].reduce((s, b) => s + b[0] * b[1], 0);
+    const headerBits = 4 + (v <= 9 ? 8 : 16);
+    if (headerBits + utf8.length * 8 <= dataCap * 8) {
+      ver = v;
+      break;
+    }
+  }
+  if (!ver) throw new Error('Text too long for QR');
+
+  const size = ver * 4 + 17;
+  const [, ecLen, blockSpec] = VERSIONS[ver];
+  const dataCap = blockSpec.reduce((s, b) => s + b[0] * b[1], 0);
+
+  // Bit stream: Byte mode (0100), length, bytes, terminator, pad
+  const bits = [];
+  const pushBits = (val, len) => {
+    for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+  };
+  pushBits(0b0100, 4);
+  pushBits(utf8.length, ver <= 9 ? 8 : 16);
+  utf8.forEach((b) => pushBits(b, 8));
+  for (let i = 0; i < 4 && bits.length < dataCap * 8; i++) bits.push(0);
+  while (bits.length % 8 !== 0) bits.push(0);
+  const dataBytes = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    let byte = 0;
+    for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+    dataBytes.push(byte);
+  }
+  const pads = [0xEC, 0x11];
+  let pi = 0;
+  while (dataBytes.length < dataCap) dataBytes.push(pads[pi++ % 2]);
+
+  // GF(256) Reed-Solomon
+  const gfExp = new Uint8Array(512);
+  const gfLog = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    gfExp[i] = x;
+    gfLog[x] = i;
+    x <<= 1;
+    if (x & 0x100) x ^= 0x11D;
+  }
+  for (let i = 255; i < 512; i++) gfExp[i] = gfExp[i - 255];
+  const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : gfExp[gfLog[a] + gfLog[b]]);
+
+  let gen = [1];
+  for (let i = 0; i < ecLen; i++) {
+    const next = new Array(gen.length + 1).fill(0);
+    const factor = gfExp[i];
+    for (let j = 0; j < gen.length; j++) {
+      next[j] ^= gen[j];
+      next[j + 1] ^= gfMul(gen[j], factor);
+    }
+    gen = next;
+  }
+
+  const rsEncode = (msg) => {
+    const rem = new Array(ecLen).fill(0);
+    for (const byte of msg) {
+      const factor = byte ^ rem.shift();
+      rem.push(0);
+      if (factor !== 0) {
+        for (let j = 0; j < ecLen; j++) rem[j] ^= gfMul(gen[j + 1], factor);
+      }
+    }
+    return rem;
+  };
+
+  // Split blocks & interleave
+  const dBlocks = [];
+  const eBlocks = [];
+  let offset = 0;
+  for (const [count, len] of blockSpec) {
+    for (let c = 0; c < count; c++) {
+      const blk = dataBytes.slice(offset, offset + len);
+      offset += len;
+      dBlocks.push(blk);
+      eBlocks.push(rsEncode(blk));
+    }
+  }
+  const codewords = [];
+  const maxD = Math.max(...dBlocks.map((b) => b.length));
+  for (let i = 0; i < maxD; i++) {
+    for (const b of dBlocks) if (i < b.length) codewords.push(b[i]);
+  }
+  for (let i = 0; i < ecLen; i++) {
+    for (const b of eBlocks) codewords.push(b[i]);
+  }
+
+  // Build matrix (-1 = empty, 0 = light, 1 = dark)
+  const mat = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+  const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+  const setMod = (r, c, val, func = true) => {
+    if (r >= 0 && r < size && c >= 0 && c < size) {
+      mat[r][c] = val ? 1 : 0;
+      if (func) isFunc[r][c] = 1;
+    }
+  };
+
+  // Finder patterns + separators
+  const placeFinder = (r0, c0) => {
+    for (let r = -1; r <= 7; r++) {
+      for (let c = -1; c <= 7; c++) {
+        const dark =
+          r >= 0 && r <= 6 && c >= 0 && c <= 6 &&
+          (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+        setMod(r0 + r, c0 + c, dark, true);
+      }
+    }
+  };
+  placeFinder(0, 0);
+  placeFinder(0, size - 7);
+  placeFinder(size - 7, 0);
+
+  // Alignment patterns
+  const aPos = ALIGN[ver];
+  for (const r of aPos) {
+    for (const c of aPos) {
+      if (isFunc[r][c]) continue;
+      for (let dr = -2; dr <= 2; dr++) {
+        for (let dc = -2; dc <= 2; dc++) {
+          const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+          setMod(r + dr, c + dc, dark, true);
+        }
+      }
+    }
+  }
+
+  // Timing patterns
+  for (let i = 8; i < size - 8; i++) {
+    setMod(6, i, i % 2 === 0, true);
+    setMod(i, 6, i % 2 === 0, true);
+  }
+
+  // Dark module & reserve format info areas
+  setMod(size - 8, 8, 1, true);
+  for (let i = 0; i < 9; i++) {
+    if (!isFunc[8][i]) setMod(8, i, 0, true);
+    if (!isFunc[i][8]) setMod(i, 8, 0, true);
+  }
+  for (let i = 0; i < 8; i++) {
+    setMod(8, size - 1 - i, 0, true);
+    setMod(size - 1 - i, 8, 0, true);
+  }
+  // Reserve version info for ver >= 7
+  if (ver >= 7) {
+    let rem = ver;
+    for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+    const vBits = (ver << 12) | rem;
+    for (let i = 0; i < 18; i++) {
+      const bit = (vBits >>> i) & 1;
+      const a = size - 11 + (i % 3);
+      const b = Math.floor(i / 3);
+      setMod(a, b, bit, true);
+      setMod(b, a, bit, true);
+    }
+  }
+
+  // Place data bits in zig-zag
+  const allBits = [];
+  for (const cw of codewords) {
+    for (let i = 7; i >= 0; i--) allBits.push((cw >>> i) & 1);
+  }
+  let bitIdx = 0;
+  let upward = true;
+  for (let col = size - 1; col >= 1; col -= 2) {
+    if (col === 6) col--;
+    for (let step = 0; step < size; step++) {
+      const row = upward ? size - 1 - step : step;
+      for (let dc = 0; dc < 2; dc++) {
+        const c = col - dc;
+        if (!isFunc[row][c]) {
+          mat[row][c] = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+        }
+      }
+    }
+    upward = !upward;
+  }
+
+  // Apply mask 0 ((r + c) % 2 === 0) and write ECC-M format bits
+  const maskId = 0;
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      if (!isFunc[r][c] && ((r + c) % 2 === 0)) {
+        mat[r][c] ^= 1;
+      }
+    }
+  }
+
+  // Format info: ECC Level M = 00, mask = 000 -> data = (0b00 << 3) | maskId
+  const fmtData = (0b00 << 3) | maskId;
+  let fmtRem = fmtData;
+  for (let i = 0; i < 10; i++) fmtRem = (fmtRem << 1) ^ ((fmtRem >>> 9) * 0x537);
+  const fmtBits = ((fmtData << 10) | fmtRem) ^ 0x5412;
+
+  for (let i = 0; i <= 5; i++) mat[8][i] = (fmtBits >>> (14 - i)) & 1;
+  mat[8][7] = (fmtBits >>> 8) & 1;
+  mat[8][8] = (fmtBits >>> 7) & 1;
+  mat[7][8] = (fmtBits >>> 6) & 1;
+  for (let i = 9; i < 15; i++) mat[14 - i][8] = (fmtBits >>> (14 - i)) & 1;
+
+  for (let i = 0; i < 8; i++) mat[8][size - 1 - i] = (fmtBits >>> i) & 1;
+  for (let i = 8; i < 15; i++) mat[size - 15 + i][8] = (fmtBits >>> i) & 1;
+
+  return mat;
+}
+
+  let currentQrUrl = '';
+  let currentQrTitle = '';
+
+  function openQrModal(url, title = 'QRコードで共有') {
+    currentQrUrl = url;
+    currentQrTitle = title;
+    $('qr-modal-title').textContent = title;
+    $('qr-url-text').textContent = url;
+
+    const canvas = $('qr-canvas');
+    const ctx = canvas.getContext('2d');
+    try {
+      const mat = generateQrMatrix(url);
+      const n = mat.length;
+      const quiet = 4;
+      const total = n + quiet * 2;
+      const pxSize = 240;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = pxSize * dpr;
+      canvas.height = pxSize * dpr;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, pxSize, pxSize);
+
+      const cell = pxSize / total;
+      ctx.fillStyle = '#0F172A';
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (mat[r][c] === 1) {
+            ctx.fillRect(
+              Math.floor((c + quiet) * cell),
+              Math.floor((r + quiet) * cell),
+              Math.ceil(cell),
+              Math.ceil(cell)
+            );
+          }
+        }
+      }
+      ctx.restore();
+    } catch (err) {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    const nativeBtn = $('btn-qr-native-share');
+    nativeBtn.classList.toggle('hidden', !navigator.share);
+    $('qr-modal').classList.remove('hidden');
+  }
+
+  function bindQrEvents() {
+    $('btn-qr-home').addEventListener('click', () => {
+      const baseUrl = `${location.origin}${location.pathname}`;
+      openQrModal(baseUrl, '野球ルール図解を共有');
+    });
+    $('btn-close-qr').addEventListener('click', () => $('qr-modal').classList.add('hidden'));
+    $('qr-modal').addEventListener('click', (e) => {
+      if (e.target === $('qr-modal')) $('qr-modal').classList.add('hidden');
+    });
+    $('btn-qr-copy').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(currentQrUrl);
+        showToast('URLをコピーしました');
+      } catch (_) {
+        showToast('URLを長押しでコピーしてください');
+      }
+    });
+    $('btn-qr-native-share').addEventListener('click', async () => {
+      if (!navigator.share) return;
+      try {
+        await navigator.share({ title: currentQrTitle, url: currentQrUrl });
+      } catch (_) {}
+    });
+  }
+
   async function init() {
     bindExtraEvents();
     bindBoardEvents();
+    bindQrEvents();
     initTheme();
     bindEvents();
     try {
