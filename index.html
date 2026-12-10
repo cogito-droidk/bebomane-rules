@@ -14,8 +14,8 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="icon.svg">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=21">
-  <script src="theme-init.js?v=21"></script>
+  <link rel="stylesheet" href="style.css?v=22">
+  <script src="theme-init.js?v=22"></script>
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -24,7 +24,7 @@
       <header class="top-bar">
         <div class="top-bar-inner">
           <div class="brand-row">
-            <img src="icon.svg" alt="" class="brand-icon" width="28" height="28">
+            <img id="brand-secret-icon" src="icon.svg" alt="野球ルール図解" class="brand-icon secret-trigger" width="28" height="28">
             <div class="title-block">
               <h1 class="app-title">野球ルール図解</h1>
               <p id="topic-count" class="app-subtitle">読み込み中...</p>
@@ -306,8 +306,95 @@
     </div>
   </div>
 
+
+  <!-- 隠しミニゲームモーダル（左上アイコン10回タップで解放） -->
+  <div id="secret-game-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sg-title">
+    <div class="modal-card sg-card">
+      <div class="modal-header">
+        <h3 id="sg-title">🎮 隠しミニゲーム</h3>
+        <button id="btn-close-sg" class="icon-btn" type="button" aria-label="閉じる">✕</button>
+      </div>
+
+      <!-- メニュー画面 -->
+      <div id="sg-menu">
+        <p class="sg-desc">左右スワイプ（またはボタン／←→キー）で速攻ジャッジ！<br>基本15秒＋<strong>3連続正解ごとに +1秒ボーナス</strong></p>
+        <div class="sg-pick-list">
+          <button id="sg-pick-fair" class="sg-pick-btn" type="button">
+            <span class="sg-pick-emoji">🏟️</span>
+            <span class="sg-pick-body">
+              <span class="sg-pick-name">フェア / ファウル 速攻ジャッジ</span>
+              <span class="sg-pick-sub">左＝ファウル ／ 右＝フェア（ひっかけ打球多数）</span>
+            </span>
+            <span id="sg-best-fair" class="sg-best-pill">BEST 0</span>
+          </button>
+          <button id="sg-pick-strike" class="sg-pick-btn" type="button">
+            <span class="sg-pick-emoji">🎯</span>
+            <span class="sg-pick-body">
+              <span class="sg-pick-name">3D ストライク / ボール ジャッジ</span>
+              <span class="sg-pick-sub">左＝ボール ／ 右＝ストライク（後端かすり・変化球・罠あり）</span>
+            </span>
+            <span id="sg-best-strike" class="sg-best-pill">BEST 0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- プレイ画面 -->
+      <div id="sg-play" class="hidden">
+        <div class="sg-hud">
+          <div class="sg-hud-box">
+            <div class="sg-hud-label">のこり時間</div>
+            <div id="sg-hud-time" class="sg-hud-val">15.0s</div>
+            <div id="sg-bonus-pop" class="sg-bonus-pop">+1.0s!</div>
+          </div>
+          <div class="sg-hud-box">
+            <div class="sg-hud-label">正答数</div>
+            <div id="sg-hud-score" class="sg-hud-val">0</div>
+          </div>
+          <div class="sg-hud-box">
+            <div class="sg-hud-label">連続コンボ</div>
+            <div id="sg-hud-combo" class="sg-hud-val sg-combo-val">0</div>
+          </div>
+        </div>
+
+        <div id="sg-stage" class="sg-stage">
+          <canvas id="sg-canvas"></canvas>
+          <div id="sg-stamp-left" class="sg-stamp sg-stamp-left">FOUL!</div>
+          <div id="sg-stamp-right" class="sg-stamp sg-stamp-right">FAIR!</div>
+          <div id="sg-flash" class="sg-flash">
+            <span id="sg-flash-mark">⭕</span>
+            <span id="sg-flash-sub" class="sg-flash-sub"></span>
+          </div>
+        </div>
+
+        <div class="sg-hint">
+          <span id="sg-hint-left">⬅ 左スワイプ：ファウル</span>
+          <span id="sg-hint-right">フェア：右スワイプ ➡</span>
+        </div>
+
+        <div class="sg-judge-btns">
+          <button id="sg-btn-left" class="sg-judge-btn sg-btn-left" type="button">⬅ ファウル</button>
+          <button id="sg-btn-right" class="sg-judge-btn sg-btn-right" type="button">フェア ➡</button>
+        </div>
+      </div>
+
+      <!-- 結果画面 -->
+      <div id="sg-result" class="hidden">
+        <div class="sg-res-head">
+          <div id="sg-res-name" class="sg-res-name">タイムアップ！</div>
+          <div id="sg-res-score" class="sg-res-big">0 問正解！</div>
+          <div id="sg-res-meta" class="sg-res-meta">最大コンボ 0 ／ 正答率 0%</div>
+        </div>
+        <div id="sg-miss-list" class="sg-miss-list"></div>
+        <div class="sg-res-actions">
+          <button id="sg-btn-menu" class="ctrl-btn" type="button">ゲーム選択へ</button>
+          <button id="sg-btn-retry" class="ctrl-btn ctrl-primary" type="button">もう一回挑戦！</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=21"></script>
+  <script src="app.js?v=22"></script>
 </body>
 </html>

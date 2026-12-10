@@ -235,6 +235,7 @@
     allBtn.onclick = () => {
       selectedCategory = null;
       renderCategoryChips();
+      renderSituationChips();
       renderTopicList();
     };
     bar.appendChild(allBtn);
@@ -3389,10 +3390,782 @@ function generateQrMatrix(text) {
     });
   }
 
+
+  // --- v22: Secret Mini-Games (10-tap top-left icon -> Fair/Foul & 3D Strike/Ball) ---
+  function initSecretGames() {
+    const triggerIcon = $('brand-secret-icon');
+    const modal = $('secret-game-modal');
+    const stageWrap = $('sg-stage');
+    const sgCanvas = $('sg-canvas');
+    if (!triggerIcon || !modal || !stageWrap || !sgCanvas) return;
+
+    const sgCtx = sgCanvas.getContext('2d');
+    const stampL = $('sg-stamp-left');
+    const stampR = $('sg-stamp-right');
+
+    let tapCount = 0;
+    let tapTimer = null;
+
+    triggerIcon.addEventListener('click', () => {
+      tapCount += 1;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 2500);
+      if (tapCount >= 7 && tapCount < 10) {
+        triggerIcon.classList.remove('shake');
+        void triggerIcon.offsetWidth;
+        triggerIcon.classList.add('shake');
+      } else if (tapCount >= 10) {
+        tapCount = 0;
+        openSecretModal();
+      }
+    });
+
+    function openSecretModal() {
+      modal.classList.remove('hidden');
+      showSgView('menu');
+    }
+
+    function closeSecretModal() {
+      stopSgLoop();
+      modal.classList.add('hidden');
+    }
+
+    function showSgView(v) {
+      ['menu', 'play', 'result'].forEach((id) => {
+        $('sg-' + id).classList.toggle('hidden', id !== v);
+      });
+      if (v === 'menu') {
+        stopSgLoop();
+        updateSgBests();
+      }
+    }
+
+    function getSgBest(mode) {
+      return Number(localStorage.getItem('bebomane-sg-best-' + mode) || 0);
+    }
+    function setSgBest(mode, val) {
+      if (val > getSgBest(mode)) {
+        localStorage.setItem('bebomane-sg-best-' + mode, String(val));
+      }
+    }
+    function updateSgBests() {
+      $('sg-best-fair').textContent = 'BEST ' + getSgBest('FAIR');
+      $('sg-best-strike').textContent = 'BEST ' + getSgBest('STRIKE');
+    }
+
+    // Fair / Foul scenarios (1st-base side; auto-mirrored 50% for 3rd-base side)
+    const FAIR_SCENARIOS = [
+      {
+        name: '内野ファウル→フェアに戻り静止',
+        answer: 'RIGHT',
+        reason: '一・三塁ベースを通過する前にフェアへ戻って止まればフェア！',
+        path: [{x:0.50,y:0.84},{x:0.65,y:0.74},{x:0.68,y:0.68},{x:0.63,y:0.64}],
+        style: 'GROUNDER', fielder: null
+      },
+      {
+        name: '内野ファウル→フェアに戻って捕球',
+        answer: 'RIGHT',
+        reason: 'ファウルゾーンを転がっても、野手が触れた瞬間にフェア地域ならフェア！',
+        path: [{x:0.50,y:0.84},{x:0.67,y:0.73},{x:0.66,y:0.65}],
+        style: 'GROUNDER', fielder: {x:0.66, y:0.65, label:'一'}
+      },
+      {
+        name: '内野フェア→ベース手前でファウルへ',
+        answer: 'LEFT',
+        reason: '一・三塁ベースを通過する前にファウル地域へ出て止まればファウル！',
+        path: [{x:0.50,y:0.84},{x:0.60,y:0.71},{x:0.71,y:0.67},{x:0.76,y:0.66}],
+        style: 'GROUNDER', fielder: null
+      },
+      {
+        name: 'ファウルゾーンでグラブに当たりフェアへ',
+        answer: 'LEFT',
+        reason: '最初に触れた位置がファウル地域なら、弾いてフェアへ転がってもファウル！',
+        path: [{x:0.50,y:0.84},{x:0.72,y:0.70},{x:0.64,y:0.63}],
+        style: 'GROUNDER', fielder: {x:0.72, y:0.70, label:'一', deflectAt: 0.52}
+      },
+      {
+        name: 'ファウルゾーンでフライ落球',
+        answer: 'LEFT',
+        reason: 'ファウル地域に落ちたフライは、落球すればファウルボール！',
+        path: [{x:0.50,y:0.84},{x:0.86,y:0.62}],
+        style: 'FLY', fielder: {x:0.85, y:0.64, label:'一', drop: true}
+      },
+      {
+        name: '一・三塁ベースに当たってファウルへ',
+        answer: 'RIGHT',
+        reason: '一塁・三塁ベースはフェア地域！当たってファウルへ跳ねてもフェア！',
+        path: [{x:0.50,y:0.84},{x:0.76,y:0.58},{x:0.86,y:0.54}],
+        style: 'GROUNDER', fielder: null
+      },
+      {
+        name: '外野フェアに落ちてファウルへ転がる',
+        answer: 'RIGHT',
+        reason: '外野は「最初に落ちた場所」で判定！フェアに落ちればフェア！',
+        path: [{x:0.50,y:0.84},{x:0.83,y:0.46},{x:0.92,y:0.44}],
+        style: 'FLY_BOUNCE', fielder: null
+      },
+      {
+        name: '白線（ライン）の真上に落ちる',
+        answer: 'RIGHT',
+        reason: '白線の上はすべてフェア地域！ライン上ならフェア！',
+        path: [{x:0.50,y:0.84},{x:0.84,y:0.50}],
+        style: 'FLY', fielder: null
+      },
+      {
+        name: '外野ファウルに落ちてフェアへ跳ねる',
+        answer: 'LEFT',
+        reason: '外野で最初に落ちた場所がファウル地域なら、フェアへ跳ねてもファウル！',
+        path: [{x:0.50,y:0.84},{x:0.90,y:0.48},{x:0.82,y:0.44}],
+        style: 'FLY_BOUNCE', fielder: null
+      },
+      {
+        name: '内野ゴロをフェア地域で捕球',
+        answer: 'RIGHT',
+        reason: 'フェア地域内で野手が捕球した素直なフェア打球！',
+        path: [{x:0.50,y:0.84},{x:0.66,y:0.52}],
+        style: 'GROUNDER', fielder: {x:0.66, y:0.52, label:'二'}
+      },
+      {
+        name: '内野ファウルゾーンでゴロ捕球',
+        answer: 'LEFT',
+        reason: 'ファウル地域を転がっているゴロをファウル地域で触ればファウル！',
+        path: [{x:0.50,y:0.84},{x:0.74,y:0.72}],
+        style: 'GROUNDER', fielder: {x:0.74, y:0.72, label:'一'}
+      },
+      {
+        name: 'ベース上をフェア通過→奥でファウルへ',
+        answer: 'RIGHT',
+        reason: 'ベースの上をフェアで通過したゴロは、奥でファウルへ切れてもフェア！',
+        path: [{x:0.50,y:0.84},{x:0.75,y:0.58},{x:0.85,y:0.49},{x:0.92,y:0.48}],
+        style: 'GROUNDER', fielder: null
+      }
+    ];
+
+    // 3D Strike / Ball scenarios
+    // 3D coordinates: x in [-1, 1] (plate width), y in [0, 1] (zone height), z in [0, 1] (0=pitcher front edge, 0.55=side corners, 1.0=catcher rear apex)
+    const STRIKE_SCENARIOS = [
+      {
+        name: '上から捕手寄り後端ギリギリかすめ（ドロップ）',
+        answer: 'RIGHT', pitch: 'ドロップカーブ',
+        reason: '手前は高めでも、ホーム後端（捕手寄り）でゾーン上端をギリギリ通過すればストライク！',
+        p0: {x: 0.0, y: 1.55, z: -1.3}, pCross: {x: 0.0, y: 0.96, z: 0.92}, pMitt: {x: 0.0, y: 0.78, z: 1.38},
+        crossLabel: '捕手寄り後端をかすめ！'
+      },
+      {
+        name: '捕手寄り後端をわずかに外れて落ちるカーブ',
+        answer: 'LEFT', pitch: 'カーブ（後端外れ）',
+        reason: '上から落ちても、ホーム後端を通り過ぎてから下がったので立体ゾーンを通過せずボール！',
+        p0: {x: 0.05, y: 1.65, z: -1.3}, pCross: {x: 0.05, y: 1.18, z: 0.95}, pMitt: {x: 0.05, y: 0.85, z: 1.42},
+        crossLabel: '後端の上を通過（ボール）'
+      },
+      {
+        name: '手前（投手側）ギリギリ通過→低めへ落ちるフォーク',
+        answer: 'RIGHT', pitch: '鋭いフォーク',
+        reason: 'ホーム手前（投手側）の前端でゾーン下端を通過していれば、捕球が低くてもストライク！',
+        p0: {x: 0.0, y: 0.42, z: -1.3}, pCross: {x: 0.0, y: 0.04, z: 0.08}, pMitt: {x: 0.0, y: -0.28, z: 1.38},
+        crossLabel: '手前端を通過！'
+      },
+      {
+        name: 'ホーム手前で落ちすぎるフォーク',
+        answer: 'LEFT', pitch: '落ちすぎフォーク',
+        reason: 'ホームベース前端に届く前に膝下へ落ちてしまったためボール！',
+        p0: {x: -0.05, y: 0.35, z: -1.3}, pCross: {x: -0.05, y: -0.20, z: 0.05}, pMitt: {x: -0.05, y: -0.40, z: 1.38},
+        crossLabel: '手前で膝下へ落下'
+      },
+      {
+        name: '外角から捕手側の斜め辺をかすめるバックドア',
+        answer: 'RIGHT', pitch: 'バックドア',
+        reason: '外角のボールゾーンから曲がり、ホーム後方の斜め辺をかすめてストライク！',
+        p0: {x: 1.65, y: 0.48, z: -1.3}, pCross: {x: 0.62, y: 0.46, z: 0.72}, pMitt: {x: 0.45, y: 0.44, z: 1.38},
+        crossLabel: '捕手寄り斜め辺を通過！'
+      },
+      {
+        name: '内角から手前角へ食い込むフロントドア',
+        answer: 'RIGHT', pitch: 'フロントドア',
+        reason: '内角外れから曲がってホーム手前の角をかすめ、ストライク！',
+        p0: {x: -1.55, y: 0.50, z: -1.3}, pCross: {x: -0.96, y: 0.48, z: 0.28}, pMitt: {x: -0.78, y: 0.46, z: 1.38},
+        crossLabel: '手前内角をかすめ！'
+      },
+      {
+        name: 'ど真ん中ストレート',
+        answer: 'RIGHT', pitch: 'ストレート',
+        reason: '立体ストライクゾーンのど真ん中を通過！文句なしのストライク！',
+        p0: {x: 0.0, y: 0.54, z: -1.3}, pCross: {x: 0.0, y: 0.50, z: 0.50}, pMitt: {x: 0.0, y: 0.48, z: 1.38}
+      },
+      {
+        name: '外角低めギリギリかすり',
+        answer: 'RIGHT', pitch: '外角低め直球',
+        reason: 'ボールの端がゾーン外角低めに少しでもかかればストライク！',
+        p0: {x: 0.98, y: 0.14, z: -1.3}, pCross: {x: 1.02, y: 0.02, z: 0.35}, pMitt: {x: 1.02, y: 0.0, z: 1.38}
+      },
+      {
+        name: '内角高めギリギリかすり',
+        answer: 'RIGHT', pitch: '内角高め直球',
+        reason: '内角高めの角にボールの端がかかってストライク！',
+        p0: {x: -0.98, y: 0.98, z: -1.3}, pCross: {x: -1.01, y: 0.96, z: 0.35}, pMitt: {x: -1.01, y: 0.94, z: 1.38}
+      },
+      {
+        name: 'インローぎりぎりストレート',
+        answer: 'RIGHT', pitch: 'インロー直球',
+        reason: '内角低めの角をきれいにかすってストライク！',
+        p0: {x: -0.92, y: 0.10, z: -1.3}, pCross: {x: -0.96, y: 0.05, z: 0.40}, pMitt: {x: -0.96, y: 0.02, z: 1.38}
+      },
+      {
+        name: '外角ボール1個分外れ',
+        answer: 'LEFT', pitch: '外角直球',
+        reason: 'ホームベースの外へボール1個分外れてボール！',
+        p0: {x: 1.38, y: 0.52, z: -1.3}, pCross: {x: 1.42, y: 0.50, z: 0.45}, pMitt: {x: 1.42, y: 0.48, z: 1.38}
+      },
+      {
+        name: '高めのつり球（胸より上）',
+        answer: 'LEFT', pitch: '高めつり球',
+        reason: 'ゾーンの上限より高く抜けてボール！',
+        p0: {x: 0.0, y: 1.30, z: -1.3}, pCross: {x: 0.0, y: 1.28, z: 0.45}, pMitt: {x: 0.0, y: 1.26, z: 1.38}
+      },
+      {
+        name: '低めワンバウンド寸前',
+        answer: 'LEFT', pitch: '低め外れ',
+        reason: '膝下より低く外れてボール！',
+        p0: {x: 0.08, y: -0.15, z: -1.3}, pCross: {x: 0.08, y: -0.26, z: 0.45}, pMitt: {x: 0.08, y: -0.34, z: 1.38}
+      },
+      {
+        name: '外へ逃げるスライダー',
+        answer: 'LEFT', pitch: 'スライダー',
+        reason: '真ん中付近から曲がりすぎてベース通過時は外角へ外れてボール！',
+        p0: {x: 0.35, y: 0.48, z: -1.3}, pCross: {x: 1.45, y: 0.40, z: 0.45}, pMitt: {x: 1.78, y: 0.35, z: 1.38}
+      },
+      {
+        name: '捕手のフレーミング罠（外角ボール）',
+        answer: 'LEFT', pitch: 'フレーミング罠', framing: true,
+        reason: '捕手がミットを中へ動かしても、ベース通過位置が外ならボール！',
+        p0: {x: 1.38, y: 0.48, z: -1.3}, pCross: {x: 1.40, y: 0.46, z: 0.45}, pMitt: {x: 0.65, y: 0.46, z: 1.38},
+        crossLabel: 'ミットは中でも通過は外！'
+      },
+      {
+        name: '捕手のフレーミング罠（低めボール）',
+        answer: 'LEFT', pitch: 'フレーミング罠', framing: true,
+        reason: '捕手がミットを上へ引き上げても、ベース通過位置が膝下なのでボール！',
+        p0: {x: -0.05, y: -0.14, z: -1.3}, pCross: {x: -0.05, y: -0.22, z: 0.45}, pMitt: {x: -0.05, y: 0.25, z: 1.38},
+        crossLabel: 'ミットは上でも通過は低め！'
+      }
+    ];
+
+    let sgMode = 'FAIR';
+    let sgTime = 15.0;
+    let sgScore = 0;
+    let sgTried = 0;
+    let sgCombo = 0;
+    let sgMaxCombo = 0;
+    let sgMisses = [];
+    let sgQ = null;
+    let sgQStart = 0;
+    let sgLastTick = 0;
+    let sgRunning = false;
+    let sgRaf = null;
+    let sgLocked = false;
+
+    function stopSgLoop() {
+      sgRunning = false;
+      if (sgRaf) cancelAnimationFrame(sgRaf);
+      sgRaf = null;
+    }
+
+    function startSg(mode) {
+      sgMode = mode;
+      sgTime = 15.0;
+      sgScore = 0;
+      sgTried = 0;
+      sgCombo = 0;
+      sgMaxCombo = 0;
+      sgMisses = [];
+      sgLocked = false;
+      sgRunning = true;
+
+      const isFair = mode === 'FAIR';
+      stampL.textContent = isFair ? 'FOUL!' : 'BALL!';
+      stampR.textContent = isFair ? 'FAIR!' : 'STRIKE!';
+      $('sg-hint-left').textContent = isFair ? '⬅ 左スワイプ：ファウル' : '⬅ 左スワイプ：ボール';
+      $('sg-hint-right').textContent = isFair ? 'フェア：右スワイプ ➡' : 'ストライク：右スワイプ ➡';
+      $('sg-btn-left').textContent = isFair ? '⬅ ファウル' : '⬅ ボール';
+      $('sg-btn-right').textContent = isFair ? 'フェア ➡' : 'ストライク ➡';
+
+      showSgView('play');
+      nextSgQ();
+      sgLastTick = performance.now();
+      sgRaf = requestAnimationFrame(sgLoop);
+    }
+
+    function nextSgQ() {
+      if (sgMode === 'FAIR') {
+        const base = FAIR_SCENARIOS[Math.floor(Math.random() * FAIR_SCENARIOS.length)];
+        const mirror = Math.random() < 0.5;
+        const mx = (x) => (mirror ? 1 - x : x);
+        sgQ = {
+          ...base,
+          path: base.path.map((p) => ({ x: mx(p.x), y: p.y })),
+          fielder: base.fielder ? {
+            ...base.fielder,
+            x: mx(base.fielder.x),
+            label: mirror && base.fielder.label === '一' ? '三' : (mirror && base.fielder.label === '二' ? '遊' : base.fielder.label)
+          } : null
+        };
+      } else {
+        const base = STRIKE_SCENARIOS[Math.floor(Math.random() * STRIKE_SCENARIOS.length)];
+        const mirror = Math.random() < 0.5;
+        const mx = (x) => (mirror ? -x : x);
+        sgQ = {
+          ...base,
+          batterSide: Math.random() < 0.5 ? 'R' : 'L',
+          p0: { x: mx(base.p0.x), y: base.p0.y, z: base.p0.z },
+          pCross: { x: mx(base.pCross.x), y: base.pCross.y, z: base.pCross.z },
+          pMitt: { x: mx(base.pMitt.x), y: base.pMitt.y, z: base.pMitt.z }
+        };
+      }
+      sgQStart = performance.now();
+    }
+
+    function updateSgHud() {
+      const tEl = $('sg-hud-time');
+      tEl.textContent = Math.max(0, sgTime).toFixed(1) + 's';
+      tEl.classList.toggle('timer-low', sgTime <= 3.5);
+      $('sg-hud-score').textContent = sgScore;
+      $('sg-hud-combo').textContent = sgCombo;
+    }
+
+    function submitSgAnswer(dir) {
+      if (!sgRunning || sgLocked || !sgQ) return;
+      sgLocked = true;
+      sgTried += 1;
+      const ok = dir === sgQ.answer;
+      const fb = $('sg-flash');
+      const mark = $('sg-flash-mark');
+      const sub = $('sg-flash-sub');
+
+      if (ok) {
+        sgScore += 1;
+        sgCombo += 1;
+        if (sgCombo > sgMaxCombo) sgMaxCombo = sgCombo;
+        mark.textContent = '⭕ ナイスジャッジ！';
+        sub.textContent = sgQ.name;
+        fb.className = 'sg-flash ok';
+        if (sgCombo > 0 && sgCombo % 3 === 0) {
+          sgTime += 1.0;
+          const pop = $('sg-bonus-pop');
+          pop.classList.remove('show');
+          void pop.offsetWidth;
+          pop.classList.add('show');
+        }
+      } else {
+        sgCombo = 0;
+        sgMisses.push({ name: sgQ.name, reason: sgQ.reason });
+        mark.textContent = '❌ 惜しい！';
+        sub.textContent = sgQ.reason;
+        fb.className = 'sg-flash ng';
+      }
+
+      updateSgHud();
+      setTimeout(() => {
+        fb.className = 'sg-flash';
+        if (sgRunning) {
+          nextSgQ();
+          sgLocked = false;
+        }
+      }, ok ? 260 : 560);
+    }
+
+    function finishSg() {
+      stopSgLoop();
+      setSgBest(sgMode, sgScore);
+      const acc = sgTried > 0 ? Math.round((sgScore / sgTried) * 100) : 0;
+      $('sg-res-name').textContent = sgMode === 'FAIR' ? '🏟️ フェア / ファウル 結果' : '🎯 3D ストライク / ボール 結果';
+      $('sg-res-score').textContent = `${sgScore} 問正解！`;
+      $('sg-res-meta').textContent = `最大コンボ ${sgMaxCombo} ／ 正答率 ${acc}% ／ BEST ${getSgBest(sgMode)}`;
+      const list = $('sg-miss-list');
+      if (sgMisses.length === 0) {
+        list.innerHTML = '<div class="sg-miss-item perfect"><strong>パーフェクト判定！ミスなし！</strong><span>審判レベルの見極めです👏</span></div>';
+      } else {
+        list.innerHTML = sgMisses.map((m) => `<div class="sg-miss-item"><strong>❌ ${escapeHtml(m.name)}</strong><span>${escapeHtml(m.reason)}</span></div>`).join('');
+      }
+      showSgView('result');
+    }
+
+    function sgLoop(now) {
+      if (!sgRunning) return;
+      const dt = (now - sgLastTick) / 1000;
+      sgLastTick = now;
+      if (!sgLocked) {
+        sgTime -= dt;
+        if (sgTime <= 0) {
+          sgTime = 0;
+          updateSgHud();
+          finishSg();
+          return;
+        }
+      }
+      updateSgHud();
+      drawSgCanvas(now);
+      sgRaf = requestAnimationFrame(sgLoop);
+    }
+
+    function drawSgCanvas(now) {
+      const rect = sgCanvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.round(rect.width * dpr);
+      const h = Math.round(rect.height * dpr);
+      if (sgCanvas.width !== w || sgCanvas.height !== h) {
+        sgCanvas.width = w;
+        sgCanvas.height = h;
+      }
+      const scale = w / 360;
+      const t = Math.min(1, (now - sgQStart) / 760);
+
+      if (sgMode === 'FAIR') drawSgFair(w, h, scale, t);
+      else drawSgStrike3D(w, h, scale, t);
+    }
+
+    function drawSgFair(w, h, scale, t) {
+      const toPx = (p) => ({ x: p.x * w, y: p.y * h });
+      drawBaseballField(sgCtx, w, h, scale, toPx, false, 'NONE', false);
+      if (!sgQ) return;
+
+      if (sgQ.fielder) {
+        const fx = sgQ.fielder.x * w, fy = sgQ.fielder.y * h;
+        sgCtx.save();
+        sgCtx.beginPath(); sgCtx.arc(fx, fy, 11 * scale, 0, Math.PI * 2);
+        sgCtx.fillStyle = COLORS.fielderBlue; sgCtx.fill();
+        sgCtx.strokeStyle = '#FFFFFF'; sgCtx.lineWidth = 2 * scale; sgCtx.stroke();
+        sgCtx.fillStyle = '#FFFFFF'; sgCtx.font = `bold ${9.5 * scale}px sans-serif`;
+        sgCtx.textAlign = 'center'; sgCtx.textBaseline = 'middle';
+        sgCtx.fillText(sgQ.fielder.label, fx, fy);
+        sgCtx.restore();
+      }
+
+      const pts = sgQ.path.map((p) => ({ x: p.x * w, y: p.y * h }));
+      sgCtx.save();
+      sgCtx.strokeStyle = 'rgba(250, 204, 21, 0.88)';
+      sgCtx.lineWidth = 2.6 * scale;
+      sgCtx.setLineDash(sgQ.style === 'FLY' || sgQ.style === 'FLY_BOUNCE' ? [5 * scale, 4 * scale] : []);
+      sgCtx.beginPath();
+      sgCtx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) sgCtx.lineTo(pts[i].x, pts[i].y);
+      sgCtx.stroke();
+      sgCtx.restore();
+
+      const segs = pts.length - 1;
+      const scaled = Math.min(segs - 0.0001, t * segs);
+      const si = Math.floor(scaled);
+      const lt = scaled - si;
+      const bx = pts[si].x + (pts[si + 1].x - pts[si].x) * lt;
+      let by = pts[si].y + (pts[si + 1].y - pts[si].y) * lt;
+      if (sgQ.style === 'FLY' || (sgQ.style === 'FLY_BOUNCE' && si === 0)) {
+        by -= Math.sin(lt * Math.PI) * 34 * scale;
+      }
+
+      if (sgQ.style === 'FLY_BOUNCE' && t >= 0.5) {
+        sgCtx.save();
+        sgCtx.strokeStyle = '#FACC15'; sgCtx.lineWidth = 2 * scale;
+        sgCtx.beginPath(); sgCtx.arc(pts[1].x, pts[1].y, 9 * scale, 0, Math.PI * 2); sgCtx.stroke();
+        sgCtx.restore();
+      }
+      if (sgQ.fielder && sgQ.fielder.deflectAt && t >= sgQ.fielder.deflectAt) {
+        sgCtx.save();
+        sgCtx.fillStyle = '#FCA5A5'; sgCtx.font = `bold ${10 * scale}px sans-serif`;
+        sgCtx.textAlign = 'center';
+        sgCtx.fillText('グラブ接触！', pts[1].x, pts[1].y - 16 * scale);
+        sgCtx.restore();
+      }
+      if (sgQ.fielder && sgQ.fielder.drop && t >= 0.9) {
+        sgCtx.save();
+        sgCtx.fillStyle = '#FDE047'; sgCtx.font = `bold ${10 * scale}px sans-serif`;
+        sgCtx.textAlign = 'center';
+        sgCtx.fillText('落球！', pts[1].x, pts[1].y - 16 * scale);
+        sgCtx.restore();
+      }
+
+      // Use shared stitched 2-seam baseball!
+      drawBaseballIcon(sgCtx, bx, by, 8.2 * scale);
+    }
+
+    function drawSgStrike3D(w, h, scale, t) {
+      // Stadium night sky + dirt ground
+      const bgGrad = sgCtx.createLinearGradient(0, 0, 0, h);
+      bgGrad.addColorStop(0, '#0b1324');
+      bgGrad.addColorStop(0.73, '#1e293b');
+      bgGrad.addColorStop(0.73, '#8d5b34');
+      bgGrad.addColorStop(1, '#5c381c');
+      sgCtx.fillStyle = bgGrad;
+      sgCtx.fillRect(0, 0, w, h);
+
+      // 3/4 oblique 3D projection: x in [-1,1], y in [0,1] (zone), z in [-1.3, 1.4] (0=front, 1=rear apex)
+      const proj = (x, y, z) => {
+        const depth = 3.2 - z * 0.65;
+        const f = (165 * scale) / depth;
+        // Slight camera offset to right/above so depth of pentagonal prism is super clear
+        const camX = x + (z - 0.4) * 0.24;
+        const camY = y - 0.42 - (z - 0.4) * 0.14;
+        return {
+          x: w * 0.47 + camX * f,
+          y: h * 0.56 - camY * f,
+          rScale: (1.0 / depth) * 3.1
+        };
+      };
+
+      // Batter silhouette
+      if (sgQ) {
+        const bx = sgQ.batterSide === 'R' ? w * 0.15 : w * 0.85;
+        sgCtx.save();
+        sgCtx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+        sgCtx.beginPath(); sgCtx.arc(bx, h * 0.26, 14 * scale, 0, Math.PI * 2); sgCtx.fill();
+        roundRect(sgCtx, bx - 15 * scale, h * 0.32, 30 * scale, h * 0.43, 9 * scale, true, false);
+        sgCtx.restore();
+      }
+
+      // Pentagon vertices (x, z)
+      const pent = [
+        { x: -1.0, z: 0.0 },   // Front-left (pitcher side)
+        { x:  1.0, z: 0.0 },   // Front-right
+        { x:  1.0, z: 0.55 },  // Side-right
+        { x:  0.0, z: 1.0 },   // Rear apex (catcher side)
+        { x: -1.0, z: 0.55 }   // Side-left
+      ];
+
+      // 3D Home Plate on ground (y = -0.45)
+      const platePts = pent.map((v) => proj(v.x, -0.45, v.z));
+      sgCtx.save();
+      sgCtx.fillStyle = '#FFFFFF';
+      sgCtx.strokeStyle = '#334155';
+      sgCtx.lineWidth = 1.5 * scale;
+      sgCtx.beginPath();
+      platePts.forEach((p, idx) => (idx === 0 ? sgCtx.moveTo(p.x, p.y) : sgCtx.lineTo(p.x, p.y)));
+      sgCtx.closePath();
+      sgCtx.fill(); sgCtx.stroke();
+      sgCtx.restore();
+
+      // 3D Pentagonal Strike Zone Prism (y = 0 to y = 1)
+      const botPts = pent.map((v) => proj(v.x, 0.0, v.z));
+      const topPts = pent.map((v) => proj(v.x, 1.0, v.z));
+
+      sgCtx.save();
+      // Semi-transparent side faces (back faces first)
+      const faces = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]];
+      faces.forEach(([a, b], idx) => {
+        sgCtx.fillStyle = idx === 0 ? 'rgba(74, 222, 128, 0.10)' : 'rgba(34, 197, 94, 0.13)';
+        sgCtx.beginPath();
+        sgCtx.moveTo(botPts[a].x, botPts[a].y);
+        sgCtx.lineTo(botPts[b].x, botPts[b].y);
+        sgCtx.lineTo(topPts[b].x, topPts[b].y);
+        sgCtx.lineTo(topPts[a].x, topPts[a].y);
+        sgCtx.closePath();
+        sgCtx.fill();
+      });
+
+      // Top & bottom pentagon outlines
+      sgCtx.strokeStyle = 'rgba(74, 222, 128, 0.85)';
+      sgCtx.lineWidth = 1.8 * scale;
+      [botPts, topPts].forEach((ring) => {
+        sgCtx.beginPath();
+        ring.forEach((p, idx) => (idx === 0 ? sgCtx.moveTo(p.x, p.y) : sgCtx.lineTo(p.x, p.y)));
+        sgCtx.closePath();
+        sgCtx.stroke();
+      });
+
+      // Vertical edges (highlight catcher-side rear apex edge #3!)
+      for (let i = 0; i < 5; i++) {
+        sgCtx.strokeStyle = i === 3 ? '#FACC15' : 'rgba(74, 222, 128, 0.72)';
+        sgCtx.lineWidth = (i === 3 ? 2.4 : 1.5) * scale;
+        sgCtx.beginPath();
+        sgCtx.moveTo(botPts[i].x, botPts[i].y);
+        sgCtx.lineTo(topPts[i].x, topPts[i].y);
+        sgCtx.stroke();
+      }
+      // Label catcher-side rear apex
+      sgCtx.fillStyle = '#FDE047';
+      sgCtx.font = `bold ${8.5 * scale}px sans-serif`;
+      sgCtx.textAlign = 'center';
+      sgCtx.fillText('捕手側後端', platePts[3].x + 12 * scale, platePts[3].y + 13 * scale);
+      sgCtx.restore();
+
+      if (!sgQ) return;
+
+      // Pitch type badge top-left
+      sgCtx.save();
+      sgCtx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+      roundRect(sgCtx, 10 * scale, 10 * scale, 122 * scale, 24 * scale, 6 * scale, true, false);
+      sgCtx.fillStyle = '#FDE047';
+      sgCtx.font = `bold ${9.5 * scale}px sans-serif`;
+      sgCtx.textAlign = 'left'; sgCtx.textBaseline = 'middle';
+      sgCtx.fillText('球種：' + sgQ.pitch, 16 * scale, 22 * scale);
+      sgCtx.restore();
+
+      // Mini Side-View Inset top-right (shows height y vs depth z: pitcher front -> catcher rear!)
+      const sx = w - 108 * scale, sy = 10 * scale, sw = 98 * scale, sh = 66 * scale;
+      sgCtx.save();
+      sgCtx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+      roundRect(sgCtx, sx, sy, sw, sh, 7 * scale, true, false);
+      sgCtx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      sgCtx.lineWidth = 1 * scale;
+      roundRect(sgCtx, sx, sy, sw, sh, 7 * scale, false, true);
+
+      // Map (z in [-0.6, 1.4], y in [-0.4, 1.5]) into inset
+      const toSide = (z, y) => ({
+        x: sx + 10 * scale + ((z + 0.6) / 2.0) * (sw - 20 * scale),
+        y: sy + sh - 14 * scale - ((y + 0.4) / 1.9) * (sh - 24 * scale)
+      });
+      // Side-view strike zone rectangle (z: 0..1, y: 0..1)
+      const szTL = toSide(0, 1), szBR = toSide(1, 0);
+      sgCtx.fillStyle = 'rgba(34, 197, 94, 0.22)';
+      sgCtx.fillRect(szTL.x, szTL.y, szBR.x - szTL.x, szBR.y - szTL.y);
+      sgCtx.strokeStyle = '#4ADE80'; sgCtx.lineWidth = 1.4 * scale;
+      sgCtx.strokeRect(szTL.x, szTL.y, szBR.x - szTL.x, szBR.y - szTL.y);
+      // Rear edge highlight in side view
+      sgCtx.strokeStyle = '#FACC15'; sgCtx.lineWidth = 1.8 * scale;
+      sgCtx.beginPath(); sgCtx.moveTo(szBR.x, szTL.y); sgCtx.lineTo(szBR.x, szBR.y); sgCtx.stroke();
+
+      sgCtx.fillStyle = '#CBD5E1'; sgCtx.font = `bold ${7.5 * scale}px sans-serif`;
+      sgCtx.textAlign = 'left'; sgCtx.fillText('横視点（投手→捕手）', sx + 6 * scale, sy + 9 * scale);
+
+      // Side-view ball arc
+      const sidePts = [];
+      for (let i = 0; i <= 16; i++) {
+        const u = i / 16;
+        const bx3 = (1 - u) * (1 - u) * sgQ.p0.x + 2 * (1 - u) * u * sgQ.pCross.x + u * u * sgQ.pMitt.x;
+        const by3 = (1 - u) * (1 - u) * sgQ.p0.y + 2 * (1 - u) * u * sgQ.pCross.y + u * u * sgQ.pMitt.y;
+        const bz3 = (1 - u) * (1 - u) * sgQ.p0.z + 2 * (1 - u) * u * sgQ.pCross.z + u * u * sgQ.pMitt.z;
+        sidePts.push({ p3: { x: bx3, y: by3, z: bz3 }, sp: toSide(bz3, by3) });
+      }
+      sgCtx.strokeStyle = 'rgba(250, 204, 21, 0.85)'; sgCtx.lineWidth = 1.5 * scale;
+      sgCtx.beginPath();
+      sidePts.forEach((pt, idx) => (idx === 0 ? sgCtx.moveTo(pt.sp.x, pt.sp.y) : sgCtx.lineTo(pt.sp.x, pt.sp.y)));
+      sgCtx.stroke();
+      const sCross = toSide(sgQ.pCross.z, sgQ.pCross.y);
+      sgCtx.fillStyle = '#38BDF8';
+      sgCtx.beginPath(); sgCtx.arc(sCross.x, sCross.y, 3 * scale, 0, Math.PI * 2); sgCtx.fill();
+      sgCtx.restore();
+
+      // Main 3D quadratic trajectory from p0 -> pCross -> pMitt
+      const evalBall3D = (u) => {
+        if (u <= 0.65) {
+          const k = u / 0.65;
+          return {
+            x: lerp(sgQ.p0.x, sgQ.pCross.x, k),
+            y: lerp(sgQ.p0.y, sgQ.pCross.y, k) + Math.sin(k * Math.PI) * 0.06,
+            z: lerp(sgQ.p0.z, sgQ.pCross.z, k)
+          };
+        }
+        const k = (u - 0.65) / 0.35;
+        return {
+          x: lerp(sgQ.pCross.x, sgQ.pMitt.x, k),
+          y: lerp(sgQ.pCross.y, sgQ.pMitt.y, k),
+          z: lerp(sgQ.pCross.z, sgQ.pMitt.z, k)
+        };
+      };
+
+      // Draw 3D dashed trajectory ribbon
+      sgCtx.save();
+      sgCtx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
+      sgCtx.lineWidth = 2.2 * scale;
+      sgCtx.setLineDash([4 * scale, 3 * scale]);
+      sgCtx.beginPath();
+      for (let i = 0; i <= 20; i++) {
+        const pt3 = evalBall3D((i / 20) * t);
+        const pp = proj(pt3.x, pt3.y, pt3.z);
+        if (i === 0) sgCtx.moveTo(pp.x, pp.y);
+        else sgCtx.lineTo(pp.x, pp.y);
+      }
+      sgCtx.stroke();
+      sgCtx.restore();
+
+      // Catcher mitt moving if framing
+      const cur3 = evalBall3D(t);
+      const cross2 = proj(sgQ.pCross.x, sgQ.pCross.y, sgQ.pCross.z);
+      const mittT = Math.max(0, (t - 0.65) / 0.35);
+      const mitt3 = {
+        x: lerp(sgQ.pCross.x, sgQ.pMitt.x, mittT),
+        y: lerp(sgQ.pCross.y, sgQ.pMitt.y, mittT),
+        z: lerp(sgQ.pCross.z, sgQ.pMitt.z, mittT)
+      };
+      const mitt2 = proj(mitt3.x, mitt3.y, mitt3.z);
+      sgCtx.save();
+      sgCtx.beginPath(); sgCtx.arc(mitt2.x, mitt2.y, 16 * scale, 0, Math.PI * 2);
+      sgCtx.fillStyle = 'rgba(180, 83, 9, 0.55)'; sgCtx.fill();
+      sgCtx.strokeStyle = '#F59E0B'; sgCtx.lineWidth = 2 * scale; sgCtx.stroke();
+      sgCtx.restore();
+
+      // Plate crossing cyan ring once ball reaches plate
+      if (t >= 0.65) {
+        sgCtx.save();
+        sgCtx.strokeStyle = '#38BDF8'; sgCtx.lineWidth = 2.4 * scale;
+        sgCtx.beginPath(); sgCtx.arc(cross2.x, cross2.y, 12.5 * scale, 0, Math.PI * 2); sgCtx.stroke();
+        if (sgQ.crossLabel) {
+          sgCtx.fillStyle = '#BAE6FD'; sgCtx.font = `bold ${9.5 * scale}px sans-serif`;
+          sgCtx.textAlign = 'center';
+          sgCtx.fillText('青丸：' + sgQ.crossLabel, w * 0.5, h * 0.94);
+        }
+        sgCtx.restore();
+      }
+
+      // Draw shared stitched 2-seam baseball with perspective size!
+      const ball2 = proj(cur3.x, cur3.y, cur3.z);
+      const ballR = Math.max(4.5 * scale, Math.min(13.5 * scale, 10.5 * scale * ball2.rScale));
+      drawBaseballIcon(sgCtx, ball2.x, ball2.y, ballR);
+    }
+
+    // Horizontal Swipe handlers
+    let dragStartX = null;
+    let dragDx = 0;
+
+    stageWrap.addEventListener('pointerdown', (e) => {
+      if (!sgRunning || sgLocked) return;
+      dragStartX = e.clientX;
+      dragDx = 0;
+      stageWrap.classList.add('dragging');
+      stageWrap.setPointerCapture(e.pointerId);
+    });
+    stageWrap.addEventListener('pointermove', (e) => {
+      if (dragStartX === null) return;
+      dragDx = e.clientX - dragStartX;
+      const rot = Math.max(-10, Math.min(10, dragDx / 18));
+      stageWrap.style.transform = `translateX(${dragDx * 0.35}px) rotate(${rot}deg)`;
+      stampL.style.opacity = dragDx < -20 ? Math.min(1, (-dragDx - 20) / 55) : 0;
+      stampR.style.opacity = dragDx > 20 ? Math.min(1, (dragDx - 20) / 55) : 0;
+    });
+    const endDrag = () => {
+      if (dragStartX === null) return;
+      const dx = dragDx;
+      dragStartX = null;
+      dragDx = 0;
+      stageWrap.classList.remove('dragging');
+      stageWrap.style.transform = '';
+      stampL.style.opacity = 0;
+      stampR.style.opacity = 0;
+      if (dx <= -42) submitSgAnswer('LEFT');
+      else if (dx >= 42) submitSgAnswer('RIGHT');
+    };
+    stageWrap.addEventListener('pointerup', endDrag);
+    stageWrap.addEventListener('pointercancel', endDrag);
+
+    $('btn-close-sg').addEventListener('click', closeSecretModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeSecretModal(); });
+    $('sg-pick-fair').addEventListener('click', () => startSg('FAIR'));
+    $('sg-pick-strike').addEventListener('click', () => startSg('STRIKE'));
+    $('sg-btn-left').addEventListener('click', () => submitSgAnswer('LEFT'));
+    $('sg-btn-right').addEventListener('click', () => submitSgAnswer('RIGHT'));
+    $('sg-btn-retry').addEventListener('click', () => startSg(sgMode));
+    $('sg-btn-menu').addEventListener('click', () => showSgView('menu'));
+
+    window.addEventListener('keydown', (e) => {
+      if (!sgRunning || modal.classList.contains('hidden')) return;
+      if (e.key === 'ArrowLeft') submitSgAnswer('LEFT');
+      if (e.key === 'ArrowRight') submitSgAnswer('RIGHT');
+    });
+  }
+
   async function init() {
     bindExtraEvents();
     bindBoardEvents();
     bindQrEvents();
+    initSecretGames();
     initTheme();
     bindEvents();
     try {
