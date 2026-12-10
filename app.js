@@ -3773,19 +3773,62 @@ function generateQrMatrix(text) {
       }, ok ? 260 : 560);
     }
 
+    function getSgRank(score, tried, missCount) {
+      if (score === 0) {
+        return {
+          title: '判定なし（タイムアップ）',
+          msg: '左右スワイプ（または下のボタン）で、まずは1問目からパッと判定してみよう！',
+          tone: 'neutral'
+        };
+      }
+      const noMissNote = (tried > 0 && missCount === 0) ? '（✨ノーミス達成！）' : '';
+      if (score <= 4) {
+        return {
+          title: '🐣 見習い審判' + noMissNote,
+          msg: 'ナイススタート！打球がどこで止まったか・どこを通ったかを見てスピードアップしよう！',
+          tone: 'ok'
+        };
+      }
+      if (score <= 9) {
+        return {
+          title: '⚾ 学童審判デビュー' + noMissNote,
+          msg: 'いい反応！ひっかけ打球や変化球も少しずつ見極められてきています！',
+          tone: 'ok'
+        };
+      }
+      if (score <= 14) {
+        return {
+          title: '🧢 ベテラン審判' + noMissNote,
+          msg: 'かなりの眼力！3連続コンボの＋1秒ボーナスをつなげればさらに記録が伸びます！',
+          tone: 'ok'
+        };
+      }
+      if (score <= 19) {
+        return {
+          title: '🏅 大会チーフ審判' + noMissNote,
+          msg: 'すごい動体視力と判断力！チームの頼れる名審判レベルです！',
+          tone: 'ok'
+        };
+      }
+      return {
+        title: '👑 伝説のメジャー級審判' + noMissNote,
+        msg: '圧巻のスピードと正確さ！もう審判講習会の講師レベルです！',
+        tone: 'ok'
+      };
+    }
+
     function finishSg() {
       stopSgLoop();
       setSgBest(sgMode, sgScore);
       const acc = sgTried > 0 ? Math.round((sgScore / sgTried) * 100) : 0;
+      const rank = getSgRank(sgScore, sgTried, sgMisses.length);
       $('sg-res-name').textContent = sgMode === 'FAIR' ? '🏟️ フェア / ファウル 結果' : '🎯 3D ストライク / ボール 結果';
       $('sg-res-score').textContent = `${sgScore} 問正解！`;
       $('sg-res-meta').textContent = `最大コンボ ${sgMaxCombo} ／ 正答率 ${acc}% ／ BEST ${getSgBest(sgMode)}`;
       const list = $('sg-miss-list');
-      if (sgMisses.length === 0) {
-        list.innerHTML = '<div class="sg-miss-item perfect"><strong>パーフェクト判定！ミスなし！</strong><span>審判レベルの見極めです👏</span></div>';
-      } else {
-        list.innerHTML = sgMisses.map((m) => `<div class="sg-miss-item"><strong>❌ ${escapeHtml(m.name)}</strong><span>${escapeHtml(m.reason)}</span></div>`).join('');
-      }
+      const rankCard = `<div class="sg-miss-item${rank.tone === 'ok' ? ' perfect' : ''}"><strong>ランク：${escapeHtml(rank.title)}</strong><span>${escapeHtml(rank.msg)}</span></div>`;
+      const missCards = sgMisses.map((m) => `<div class="sg-miss-item"><strong>❌ ${escapeHtml(m.name)}</strong><span>${escapeHtml(m.reason)}</span></div>`).join('');
+      list.innerHTML = rankCard + missCards;
       showSgView('result');
     }
 
@@ -3818,10 +3861,17 @@ function generateQrMatrix(text) {
         sgCanvas.height = h;
       }
       const scale = w / 360;
-      const t = Math.min(1, (now - sgQStart) / 760);
+      // Clamp elapsed >= 0 (rAF timestamp can be slightly before performance.now() on mobile)
+      // Gently loop every 1.6s if player is still deciding so they never miss the motion
+      const elapsed = Math.max(0, now - sgQStart);
+      const cycle = elapsed % 1600;
+      const t = Math.max(0, Math.min(1, cycle / 760));
 
+      sgCtx.save();
+      sgCtx.clearRect(0, 0, w, h);
       if (sgMode === 'FAIR') drawSgFair(w, h, scale, t);
       else drawSgStrike3D(w, h, scale, t);
+      sgCtx.restore();
     }
 
     function drawSgFair(w, h, scale, t) {
@@ -3852,10 +3902,10 @@ function generateQrMatrix(text) {
       sgCtx.stroke();
       sgCtx.restore();
 
-      const segs = pts.length - 1;
-      const scaled = Math.min(segs - 0.0001, t * segs);
-      const si = Math.floor(scaled);
-      const lt = scaled - si;
+      const segs = Math.max(1, pts.length - 1);
+      const scaled = Math.max(0, Math.min(segs - 0.0001, t * segs));
+      const si = Math.max(0, Math.min(segs - 1, Math.floor(scaled)));
+      const lt = Math.max(0, Math.min(1, scaled - si));
       const bx = pts[si].x + (pts[si + 1].x - pts[si].x) * lt;
       let by = pts[si].y + (pts[si + 1].y - pts[si].y) * lt;
       if (sgQ.style === 'FLY' || (sgQ.style === 'FLY_BOUNCE' && si === 0)) {
