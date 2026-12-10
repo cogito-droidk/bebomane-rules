@@ -2972,6 +2972,10 @@
     let cssHeight = Math.round(cssWidth / 1.12);
     if (isCompactLandscape) {
       cssHeight = Math.max(180, Math.floor((colRect.height > 120 ? colRect.height : window.innerHeight - 52) - 2));
+    } else if (window.innerWidth > window.innerHeight && window.innerWidth >= 720) {
+      // Tablet / desktop landscape: keep height fitted to viewport even when panel is collapsed & width expands
+      const maxFitH = Math.max(260, Math.floor(window.innerHeight - 108));
+      cssHeight = Math.min(cssHeight, maxFitH);
     }
 
     const fieldH = cssHeight;

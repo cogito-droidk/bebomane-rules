@@ -2020,15 +2020,15 @@ html, body {
     align-items: center;
   }
   .board-canvas-col .board-canvas-card {
-    width: auto;
-    height: min(640px, calc(100dvh - 108px));
-    max-width: 100%;
-    aspect-ratio: 1.12 / 1;
-    margin: 0 auto;
+    width: 100%;
+    height: auto;
+    max-height: calc(100dvh - 104px);
+    aspect-ratio: auto;
+    margin: 0;
   }
   .board-canvas-col #board-canvas {
-    width: 100%;
-    height: 100%;
+    display: block;
+    margin: 0 auto;
   }
 }
 
