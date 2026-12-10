@@ -3987,15 +3987,44 @@ function generateQrMatrix(text) {
       sgCtx.stroke();
       sgCtx.restore();
 
+      const isFlyFirst = sgQ.style === 'FLY' || sgQ.style === 'FLY_BOUNCE' || sgQ.style === 'FLY_DROP';
+      // Type badge top-left so player immediately knows Fly vs Grounder
+      sgCtx.save();
+      sgCtx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      roundRect(sgCtx, 10 * scale, 10 * scale, 78 * scale, 24 * scale, 6 * scale, true, false);
+      sgCtx.fillStyle = isFlyFirst ? '#BAE6FD' : '#FDE047';
+      sgCtx.font = `bold ${10 * scale}px sans-serif`;
+      sgCtx.textAlign = 'center';
+      sgCtx.textBaseline = 'middle';
+      sgCtx.fillText(isFlyFirst ? '🦅 フライ' : '💨 ゴロ', 49 * scale, 22 * scale);
+      sgCtx.restore();
+
       const segs = Math.max(1, pts.length - 1);
       const scaled = Math.max(0, Math.min(segs - 0.0001, t * segs));
       const si = Math.max(0, Math.min(segs - 1, Math.floor(scaled)));
       const lt = Math.max(0, Math.min(1, scaled - si));
-      const bx = pts[si].x + (pts[si + 1].x - pts[si].x) * lt;
-      let by = pts[si].y + (pts[si + 1].y - pts[si].y) * lt;
-      if (sgQ.style === 'FLY' || ((sgQ.style === 'FLY_BOUNCE' || sgQ.style === 'FLY_DROP') && si === 0)) {
-        by -= Math.sin(lt * Math.PI) * 34 * scale;
+      const gx = pts[si].x + (pts[si + 1].x - pts[si].x) * lt;
+      const gy = pts[si].y + (pts[si + 1].y - pts[si].y) * lt;
+      const isInAir = sgQ.style === 'FLY' || ((sgQ.style === 'FLY_BOUNCE' || sgQ.style === 'FLY_DROP') && si === 0);
+      const lift = isInAir ? Math.sin(lt * Math.PI) * 46 * scale : 0;
+      const by = gy - lift;
+
+      // Ground shadow (separates clearly from ball during fly balls!)
+      sgCtx.save();
+      sgCtx.fillStyle = isInAir ? 'rgba(15, 23, 42, 0.45)' : 'rgba(15, 23, 42, 0.35)';
+      sgCtx.beginPath();
+      sgCtx.ellipse(gx, gy + 3 * scale, (isInAir ? 6.5 : 7.5) * scale, (isInAir ? 3.2 : 4) * scale, 0, 0, Math.PI * 2);
+      sgCtx.fill();
+      if (isInAir && lift > 6 * scale) {
+        sgCtx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+        sgCtx.lineWidth = 1.2 * scale;
+        sgCtx.setLineDash([2.5 * scale, 2.5 * scale]);
+        sgCtx.beginPath();
+        sgCtx.moveTo(gx, gy);
+        sgCtx.lineTo(gx, by);
+        sgCtx.stroke();
       }
+      sgCtx.restore();
 
       if (sgQ.style === 'FLY_BOUNCE' && t >= 0.5) {
         sgCtx.save();
@@ -4018,8 +4047,9 @@ function generateQrMatrix(text) {
         sgCtx.restore();
       }
 
-      // Use shared stitched 2-seam baseball!
-      drawBaseballIcon(sgCtx, bx, by, 8.2 * scale);
+      // Use shared stitched 2-seam baseball (larger at peak height!)
+      const flyScale = isInAir ? 1 + Math.sin(lt * Math.PI) * 0.32 : 1;
+      drawBaseballIcon(sgCtx, gx, by, 8.2 * scale * flyScale);
     }
 
     function drawSgStrike3D(w, h, scale, t) {
@@ -4280,31 +4310,31 @@ function generateQrMatrix(text) {
         sgCtx.restore();
       }
 
-      // Catcher silhouette when catcherShadow is active (sits behind plate, partially obscuring opposite out-low!)
-      if (sgQ.catcherShadow) {
-        const cx = sgQ.pCross.x >= 0 ? w * 0.61 : w * 0.37;
-        const cy = h * 0.62;
-        sgCtx.save();
-        sgCtx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-        sgCtx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
-        sgCtx.lineWidth = 1.6 * scale;
-        // Helmet / Mask
-        sgCtx.beginPath();
-        sgCtx.arc(cx, cy - 22 * scale, 14 * scale, 0, Math.PI * 2);
-        sgCtx.fill(); sgCtx.stroke();
-        // Shoulders & Chest Protector
-        roundRect(sgCtx, cx - 22 * scale, cy - 8 * scale, 44 * scale, 42 * scale, 12 * scale, true, true);
-        sgCtx.fillStyle = 'rgba(248, 113, 113, 0.85)';
-        sgCtx.font = `bold ${7.5 * scale}px sans-serif`;
-        sgCtx.textAlign = 'center';
-        sgCtx.fillText('捕手の陰！', cx, cy + 8 * scale);
-        sgCtx.restore();
-      }
-
       // Draw shared stitched 2-seam baseball with perspective size!
       const ball2 = proj(cur3.x, cur3.y, cur3.z);
       const ballR = Math.max(4.5 * scale, Math.min(13.5 * scale, 10.5 * scale * ball2.rScale));
       drawBaseballIcon(sgCtx, ball2.x, ball2.y, ballR);
+
+      // Catcher silhouette drawn OVER ball/zone when catcherShadow is active — genuine umpire blindspot!
+      if (sgQ.catcherShadow) {
+        const cx = sgQ.pCross.x >= 0 ? w * 0.61 : w * 0.36;
+        const cy = h * 0.60;
+        sgCtx.save();
+        sgCtx.fillStyle = 'rgba(15, 23, 42, 0.96)';
+        sgCtx.strokeStyle = 'rgba(148, 163, 184, 0.68)';
+        sgCtx.lineWidth = 1.8 * scale;
+        // Helmet / Mask
+        sgCtx.beginPath();
+        sgCtx.arc(cx, cy - 26 * scale, 17 * scale, 0, Math.PI * 2);
+        sgCtx.fill(); sgCtx.stroke();
+        // Broad Shoulders & Chest Protector obscuring out-low!
+        roundRect(sgCtx, cx - 28 * scale, cy - 10 * scale, 56 * scale, 52 * scale, 14 * scale, true, true);
+        sgCtx.fillStyle = 'rgba(248, 113, 113, 0.92)';
+        sgCtx.font = `bold ${8 * scale}px sans-serif`;
+        sgCtx.textAlign = 'center';
+        sgCtx.fillText('捕手の陰！', cx, cy + 12 * scale);
+        sgCtx.restore();
+      }
     }
 
     // Swipe handlers (Horizontal for FAIR, Vertical Up/Down for STRIKE)
