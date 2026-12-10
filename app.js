@@ -3410,10 +3410,22 @@ function generateQrMatrix(text) {
       tapCount += 1;
       clearTimeout(tapTimer);
       tapTimer = setTimeout(() => { tapCount = 0; }, 2500);
+      const titleEl = document.querySelector('#list-view .app-title');
+      const topBarEl = document.querySelector('#list-view .top-bar');
       if (tapCount >= 7 && tapCount < 10) {
         triggerIcon.classList.remove('shake');
         void triggerIcon.offsetWidth;
         triggerIcon.classList.add('shake');
+        if (titleEl) {
+          titleEl.classList.remove('sg-title-shake');
+          void titleEl.offsetWidth;
+          titleEl.classList.add('sg-title-shake');
+        }
+        if (topBarEl) {
+          topBarEl.classList.remove('sg-bar-glow');
+          void topBarEl.offsetWidth;
+          topBarEl.classList.add('sg-bar-glow');
+        }
       } else if (tapCount >= 10) {
         tapCount = 0;
         openSecretModal();
@@ -4235,7 +4247,6 @@ function generateQrMatrix(text) {
     stageWrap.addEventListener('pointercancel', endDrag);
 
     $('btn-close-sg').addEventListener('click', closeSecretModal);
-    modal.addEventListener('click', (e) => { if (e.target === modal) closeSecretModal(); });
     $('sg-pick-fair').addEventListener('click', () => startSg('FAIR'));
     $('sg-pick-strike').addEventListener('click', () => startSg('STRIKE'));
     $('sg-btn-left').addEventListener('click', () => submitSgAnswer('LEFT'));

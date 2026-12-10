@@ -1972,3 +1972,24 @@ html, body {
   transform: translateX(-50%);
   color: #f87171;
 }
+
+
+/* --- v27: Secret 7-9 tap feedback on title & top-bar --- */
+.app-title.sg-title-shake {
+  animation: sgTitleShake 0.34s ease-in-out;
+}
+@keyframes sgTitleShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px) rotate(-1deg); }
+  40% { transform: translateX(4px) rotate(1deg); }
+  60% { transform: translateX(-3px) rotate(-0.5deg); }
+  80% { transform: translateX(3px) rotate(0.5deg); }
+}
+#list-view .top-bar.sg-bar-glow {
+  animation: sgBarGlow 0.55s ease-out;
+}
+@keyframes sgBarGlow {
+  0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.55); border-bottom-color: #facc15; }
+  45% { box-shadow: 0 4px 18px rgba(74, 222, 128, 0.45), 0 0 0 2px rgba(250, 204, 21, 0.45); border-bottom-color: #4ade80; }
+  100% { box-shadow: var(--shadow); border-bottom-color: var(--border); }
+}
