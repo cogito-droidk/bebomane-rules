@@ -26137,6 +26137,327 @@
           "2b"
         ]
       }
+    },
+    {
+      "id": "bench_touch_before_dead_line",
+      "category": "PITCH_AND_DEFENSE",
+      "subcategory": "ボールデッド・安全進塁",
+      "title": "ベンチの子がボールデッドライン手前で取ってしまったとき",
+      "shortSummary": "ラインを越える前はインプレー！拾い上げたり捕ったりすると「故意の妨害」で即ボールデッド",
+      "keyPoints": [
+        "【ライン手前はまだインプレー】ボールデッドラインを越えていないボールは生きているボール（インプレー）です。ベンチから手や足を出して拾ったり止めたりすると「故意の妨害」とみなされ、その瞬間にボールデッドになります（公認野球規則6.01(d)）。",
+        "【パターン①：悪送球をベンチの子が良かれと思って拾った】悪送球がデッドラインを越える前にベンチの子が捕ってしまった場合、審判が「そのままならラインを越えていたか」を判断し、越える勢いだったならテイク2（2個進塁）、手前で止まる打球なら審判が妥当と判断した塁へ進めます。",
+        "【パターン②：野手の捕球・送球処理を邪魔して触れた】攻撃側のベンチ選手やコーチが、ファウルフライを捕ろうとしている野手や送球処理を邪魔する形でボールに触れてしまった場合は守備妨害（6.01(b)）となり、打者または対象の走者がアウトになります。",
+        "【予防策】ベンチの控え選手には「ボールデッドラインの内側には絶対に手も足も出さない！完全にラインを越えてベンチ側に入ってから拾う」を徹底しましょう。"
+      ],
+      "scoreTip": "少年野球では「良かれと思ってライン手前のボールを拾って渡してあげる」控え選手がとても多いです。試合前に『ラインから出るまでは絶対さわらない』と一言確認しておくと安心です。",
+      "cases": [
+        {
+          "id": "bench_pickup_wild_throw",
+          "label": "悪送球をライン手前で拾う",
+          "verdict": "即ボールデッド！越える勢いだったと審判が判断すればテイク2等になる",
+          "verdictTone": "WARNING",
+          "summary": "一塁への悪送球がボールデッドラインを越える手前で、ベンチの控え選手が拾い上げてしまったケースです。拾った瞬間にボールデッドとなり、審判の判断で走者の進塁位置が決まります。",
+          "showDeadBallLines": true,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 一塁への悪送球がベンチ前のデッドラインへ向かって転がる",
+              "description": "打者走者が一塁へ向かう間に送球が逸れ、ベンチ前のボールデッドライン手前を転がっています（まだインプレー）。",
+              "statusBadge": "ライン手前＝まだインプレー",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "ss",
+                  "label": "遊",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.36,
+                    "y": 0.44
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.72,
+                    "y": 0.62
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "bench",
+                  "label": "控",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.89,
+                    "y": 0.68
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.36,
+                  "y": 0.44
+                },
+                {
+                  "x": 0.83,
+                  "y": 0.65
+                }
+              ],
+              "ballStyle": "THROW",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.83,
+                "y": 0.65
+              },
+              "calloutText": "ラインを越える前のボール",
+              "highlight": "DEAD_BALL_ZONES",
+              "bso": null
+            },
+            {
+              "title": "② ベンチの控え選手がライン手前に出てボールを拾ってしまう！",
+              "description": "ベンチの子が良かれと思ってデッドラインの内側へ手や足を出し、ボールを拾い上げたり止めたりした瞬間に「故意の妨害」でボールデッドになります。",
+              "statusBadge": "拾った瞬間にボールデッド！",
+              "statusTone": "WARNING",
+              "actors": [
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.8,
+                    "y": 0.62
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "bench",
+                  "label": "控",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.84,
+                    "y": 0.65
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.84,
+                "y": 0.65
+              },
+              "calloutText": "ライン内で触ったらアウトではなくボールデッド",
+              "highlight": "DEAD_BALL_ZONES",
+              "bso": null
+            },
+            {
+              "title": "③ 審判の判断で走者の位置を決定（越える勢いならテイク2）",
+              "description": "審判員が「触らなかったらどうなっていたか」を判断します。そのままデッドラインを越える勢いだったならテイク2（打者走者は二塁へ）、手前で止まりそうだったならその状況に応じた塁へ置かれます。",
+              "statusBadge": "審判判断で進塁決定",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.8,
+                    "y": 0.62
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "bench",
+                  "label": "控",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.89,
+                    "y": 0.68
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.5,
+                "y": 0.34
+              },
+              "calloutText": "越える勢いなら二塁へ安全進塁",
+              "highlight": "DEAD_BALL_ZONES",
+              "bso": null
+            }
+          ]
+        },
+        {
+          "id": "bench_interfere_fielder",
+          "label": "守備（捕球）を邪魔して触る",
+          "verdict": "攻撃側ベンチが野手の守備を妨害したら「守備妨害でアウト」！",
+          "verdictTone": "DANGER",
+          "summary": "ファウル地域のフライやゴロを野手が捕ろうとしているときに、攻撃側のベンチ選手が出てきて触ったり邪魔したりすると、守備妨害（6.01(b)）で打者・走者がアウトになります。",
+          "showDeadBallLines": true,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① ベンチ前のファウルフライを一塁手が追う！",
+              "description": "ボールデッドライン手前に上がったファウルフライを、守備側の一塁手が捕球しようと追いかけています。",
+              "statusBadge": "野手が捕球に向かっている",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.8,
+                    "y": 0.62
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.64,
+                    "y": 0.7
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "bench",
+                  "label": "攻控",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.89,
+                    "y": 0.68
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                },
+                {
+                  "x": 0.84,
+                  "y": 0.65
+                }
+              ],
+              "ballStyle": "FLY",
+              "ballArcHeight": 0.14,
+              "calloutPoint": null,
+              "calloutText": null,
+              "highlight": "DEAD_BALL_ZONES",
+              "bso": null
+            },
+            {
+              "title": "② 攻撃側ベンチの子が先に触る／進路を塞ぐ→守備妨害でアウト！",
+              "description": "野手が捕れそうな打球に攻撃側の控え選手が触れたり、避けずに守備を妨害した場合はボールデッドとなり、打者がアウトになります。",
+              "statusBadge": "守備妨害＝打者アウト！",
+              "statusTone": "DANGER",
+              "actors": [
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.83,
+                    "y": 0.64
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.68,
+                    "y": 0.66
+                  },
+                  "highlighted": false,
+                  "isOut": true
+                },
+                {
+                  "id": "bench",
+                  "label": "攻控",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.85,
+                    "y": 0.66
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.85,
+                "y": 0.66
+              },
+              "calloutText": "ライン内は必ず野手に譲る！",
+              "highlight": "DEAD_BALL_ZONES",
+              "bso": null
+            }
+          ]
+        }
+      ]
     }
   ]
 }

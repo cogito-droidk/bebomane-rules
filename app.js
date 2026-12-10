@@ -3475,11 +3475,11 @@ function generateQrMatrix(text) {
         style: 'GROUNDER', fielder: null
       },
       {
-        name: '内野ファウル→フェアに戻って捕球',
+        name: '内野ファウル→フェアに戻って捕球成功！',
         answer: 'RIGHT',
         reason: 'ファウルゾーンを転がっても、野手が触れた瞬間にフェア地域ならフェア！',
-        path: [{x:0.50,y:0.84},{x:0.67,y:0.73},{x:0.66,y:0.65}],
-        style: 'GROUNDER', fielder: {x:0.66, y:0.65, label:'一'}
+        path: [{x:0.50,y:0.84},{x:0.67,y:0.73},{x:0.65,y:0.64}],
+        style: 'GROUNDER', fielder: {x:0.61, y:0.62, tx:0.65, ty:0.64, label:'一', action:'CATCH', at:0.92}
       },
       {
         name: '内野フェア→ベース手前でファウルへ',
@@ -3492,15 +3492,29 @@ function generateQrMatrix(text) {
         name: 'ファウルゾーンでグラブに当たりフェアへ',
         answer: 'LEFT',
         reason: '最初に触れた位置がファウル地域なら、弾いてフェアへ転がってもファウル！',
-        path: [{x:0.50,y:0.84},{x:0.72,y:0.70},{x:0.64,y:0.63}],
-        style: 'GROUNDER', fielder: {x:0.72, y:0.70, label:'一', deflectAt: 0.52}
+        path: [{x:0.50,y:0.84},{x:0.73,y:0.71},{x:0.64,y:0.63}],
+        style: 'GROUNDER', fielder: {x:0.76, y:0.73, tx:0.73, ty:0.71, label:'一', action:'DEFLECT', at:0.50}
       },
       {
-        name: 'ファウルゾーンでフライ落球',
+        name: 'ファウルゾーンでフライ落球（ポロッ！）',
         answer: 'LEFT',
         reason: 'ファウル地域に落ちたフライは、落球すればファウルボール！',
-        path: [{x:0.50,y:0.84},{x:0.86,y:0.62}],
-        style: 'FLY', fielder: {x:0.85, y:0.64, label:'一', drop: true}
+        path: [{x:0.50,y:0.84},{x:0.85,y:0.63},{x:0.89,y:0.67}],
+        style: 'FLY_DROP', fielder: {x:0.80, y:0.60, tx:0.85, ty:0.63, label:'一', action:'DROP', at:0.65}
+      },
+      {
+        name: 'ファウルゾーンでナイスキャッチ！（※判定はアウト＝フェアではなくファウル飛球）',
+        answer: 'LEFT',
+        reason: '捕球してアウトになっても、打球の位置自体はファウル地域（ファウルフライ）！',
+        path: [{x:0.50,y:0.84},{x:0.84,y:0.63}],
+        style: 'FLY', fielder: {x:0.78, y:0.60, tx:0.84, ty:0.63, label:'一', action:'CATCH', at:0.92}
+      },
+      {
+        name: 'フェアゾーンでフライ落球→ファウルへ転がる',
+        answer: 'RIGHT',
+        reason: '一・三塁より手前でも、野手が触れた瞬間にフェア地域ならフェア（落球エラー等）！',
+        path: [{x:0.50,y:0.84},{x:0.68,y:0.56},{x:0.78,y:0.57}],
+        style: 'FLY_DROP', fielder: {x:0.64, y:0.54, tx:0.68, ty:0.56, label:'二', action:'DROP', at:0.65}
       },
       {
         name: '一・三塁ベースに当たってファウルへ',
@@ -3531,18 +3545,18 @@ function generateQrMatrix(text) {
         style: 'FLY_BOUNCE', fielder: null
       },
       {
-        name: '内野ゴロをフェア地域で捕球',
+        name: '内野ゴロをフェア地域でナイスキャッチ！',
         answer: 'RIGHT',
         reason: 'フェア地域内で野手が捕球した素直なフェア打球！',
-        path: [{x:0.50,y:0.84},{x:0.66,y:0.52}],
-        style: 'GROUNDER', fielder: {x:0.66, y:0.52, label:'二'}
+        path: [{x:0.50,y:0.84},{x:0.65,y:0.52}],
+        style: 'GROUNDER', fielder: {x:0.60, y:0.50, tx:0.65, ty:0.52, label:'二', action:'CATCH', at:0.92}
       },
       {
         name: '内野ファウルゾーンでゴロ捕球',
         answer: 'LEFT',
-        reason: 'ファウル地域を転がっているゴロをファウル地域で触ればファウル！',
-        path: [{x:0.50,y:0.84},{x:0.74,y:0.72}],
-        style: 'GROUNDER', fielder: {x:0.74, y:0.72, label:'一'}
+        reason: 'ファウル地域で触ればファウル！',
+        path: [{x:0.50,y:0.84},{x:0.75,y:0.72}],
+        style: 'GROUNDER', fielder: {x:0.72, y:0.66, tx:0.75, ty:0.72, label:'一', action:'CATCH', at:0.92}
       },
       {
         name: 'ベース上をフェア通過→奥でファウルへ',
@@ -3553,9 +3567,29 @@ function generateQrMatrix(text) {
       }
     ];
 
-    // 3D Strike / Ball scenarios
-    // 3D coordinates: x in [-1, 1] (plate width), y in [0, 1] (zone height), z in [0, 1] (0=pitcher front edge, 0.55=side corners, 1.0=catcher rear apex)
+    // 3D Strike / Ball scenarios (including catcher-shadowed out-low blindspot!)
     const STRIKE_SCENARIOS = [
+      {
+        name: '捕手の陰！逆サイドのアウトローぎりぎり',
+        answer: 'UP', pitch: '見えづらい外角低め', catcherShadow: true,
+        reason: '打者の逆側（アウトロー）は捕手の肩の陰で死角になりがち！でもゾーン角にかすりストライク！',
+        p0: {x: 0.92, y: 0.14, z: -1.3}, pCross: {x: 0.98, y: 0.04, z: 0.38}, pMitt: {x: 0.98, y: 0.02, z: 1.38},
+        crossLabel: '捕手の陰でもゾーン角にかすり！'
+      },
+      {
+        name: '捕手の陰で死角！外角低めボール半個外れ',
+        answer: 'LEFT', pitch: '死角のアウトロー外れ', catcherShadow: true,
+        reason: '捕手の頭と肩で隠れて見えますが、よく見るとベースの外へ半個外れてボール！',
+        p0: {x: 1.24, y: 0.10, z: -1.3}, pCross: {x: 1.28, y: -0.02, z: 0.42}, pMitt: {x: 1.05, y: 0.05, z: 1.38},
+        crossLabel: '陰で見えにくいが半個外れ！'
+      },
+      {
+        name: '捕手の陰＋フレーミング罠（外角低め）',
+        answer: 'LEFT', pitch: '死角×フレーミング罠', catcherShadow: true, framing: true,
+        reason: '捕手の陰で外角低めをミットごと内へ引き込まれても、通過位置は外なのでボール！',
+        p0: {x: 1.30, y: 0.12, z: -1.3}, pCross: {x: 1.32, y: 0.06, z: 0.45}, pMitt: {x: 0.72, y: 0.12, z: 1.38},
+        crossLabel: '死角＋ミット移動の二重罠！'
+      },
       {
         name: '上から捕手寄り後端ギリギリかすめ（ドロップ）',
         answer: 'UP', pitch: 'ドロップカーブ',
@@ -3617,12 +3651,6 @@ function generateQrMatrix(text) {
         p0: {x: -0.98, y: 0.98, z: -1.3}, pCross: {x: -1.01, y: 0.96, z: 0.35}, pMitt: {x: -1.01, y: 0.94, z: 1.38}
       },
       {
-        name: 'インローぎりぎりストレート',
-        answer: 'UP', pitch: 'インロー直球',
-        reason: '内角低めの角をきれいにかすってストライク！',
-        p0: {x: -0.92, y: 0.10, z: -1.3}, pCross: {x: -0.96, y: 0.05, z: 0.40}, pMitt: {x: -0.96, y: 0.02, z: 1.38}
-      },
-      {
         name: '外角ボール1個分外れ',
         answer: 'LEFT', pitch: '外角直球',
         reason: 'ホームベースの外へボール1個分外れてボール！',
@@ -3635,28 +3663,15 @@ function generateQrMatrix(text) {
         p0: {x: 0.0, y: 1.30, z: -1.3}, pCross: {x: 0.0, y: 1.28, z: 0.45}, pMitt: {x: 0.0, y: 1.26, z: 1.38}
       },
       {
-        name: '低めワンバウンド寸前',
-        answer: 'LEFT', pitch: '低め外れ',
-        reason: '膝下より低く外れてボール！',
-        p0: {x: 0.08, y: -0.15, z: -1.3}, pCross: {x: 0.08, y: -0.26, z: 0.45}, pMitt: {x: 0.08, y: -0.34, z: 1.38}
-      },
-      {
         name: '外へ逃げるスライダー',
         answer: 'LEFT', pitch: 'スライダー',
         reason: '真ん中付近から曲がりすぎてベース通過時は外角へ外れてボール！',
         p0: {x: 0.35, y: 0.48, z: -1.3}, pCross: {x: 1.45, y: 0.40, z: 0.45}, pMitt: {x: 1.78, y: 0.35, z: 1.38}
       },
       {
-        name: '捕手のフレーミング罠（外角ボール）',
-        answer: 'LEFT', pitch: 'フレーミング罠', framing: true,
-        reason: '捕手がミットを中へ動かしても、ベース通過位置が外ならボール！',
-        p0: {x: 1.38, y: 0.48, z: -1.3}, pCross: {x: 1.40, y: 0.46, z: 0.45}, pMitt: {x: 0.65, y: 0.46, z: 1.38},
-        crossLabel: 'ミットは中でも通過は外！'
-      },
-      {
         name: '捕手のフレーミング罠（低めボール）',
         answer: 'LEFT', pitch: 'フレーミング罠', framing: true,
-        reason: '捕手がミットを上へ引き上げても、ベース通過位置が膝下なのでボール！',
+        reason: '捕手がミットを上へ引き上げても、通過位置が膝下なのでボール！',
         p0: {x: -0.05, y: -0.14, z: -1.3}, pCross: {x: -0.05, y: -0.22, z: 0.45}, pMitt: {x: -0.05, y: 0.25, z: 1.38},
         crossLabel: 'ミットは上でも通過は低め！'
       }
@@ -3735,6 +3750,8 @@ function generateQrMatrix(text) {
           fielder: base.fielder ? {
             ...base.fielder,
             x: mx(base.fielder.x),
+            tx: mx(base.fielder.tx !== undefined ? base.fielder.tx : base.fielder.x),
+            ty: base.fielder.ty !== undefined ? base.fielder.ty : base.fielder.y,
             label: mirror && base.fielder.label === '一' ? '三' : (mirror && base.fielder.label === '二' ? '遊' : base.fielder.label)
           } : null
         };
@@ -3742,9 +3759,10 @@ function generateQrMatrix(text) {
         const base = STRIKE_SCENARIOS[Math.floor(Math.random() * STRIKE_SCENARIOS.length)];
         const mirror = Math.random() < 0.5;
         const mx = (x) => (mirror ? -x : x);
+        const batSide = base.catcherShadow ? (mirror ? 'L' : 'R') : (Math.random() < 0.5 ? 'R' : 'L');
         sgQ = {
           ...base,
-          batterSide: Math.random() < 0.5 ? 'R' : 'L',
+          batterSide: batSide,
           p0: { x: mx(base.p0.x), y: base.p0.y, z: base.p0.z },
           pCross: { x: mx(base.pCross.x), y: base.pCross.y, z: base.pCross.z },
           pMitt: { x: mx(base.pMitt.x), y: base.pMitt.y, z: base.pMitt.z }
@@ -3909,14 +3927,50 @@ function generateQrMatrix(text) {
       if (!sgQ) return;
 
       if (sgQ.fielder) {
-        const fx = sgQ.fielder.x * w, fy = sgQ.fielder.y * h;
+        const f = sgQ.fielder;
+        const moveT = Math.min(1, t / (f.at || 0.9));
+        const fx = lerp(f.x, f.tx, moveT) * w;
+        const fy = lerp(f.y, f.ty, moveT) * h;
         sgCtx.save();
-        sgCtx.beginPath(); sgCtx.arc(fx, fy, 11 * scale, 0, Math.PI * 2);
+        sgCtx.beginPath(); sgCtx.arc(fx, fy, 11.5 * scale, 0, Math.PI * 2);
         sgCtx.fillStyle = COLORS.fielderBlue; sgCtx.fill();
         sgCtx.strokeStyle = '#FFFFFF'; sgCtx.lineWidth = 2 * scale; sgCtx.stroke();
         sgCtx.fillStyle = '#FFFFFF'; sgCtx.font = `bold ${9.5 * scale}px sans-serif`;
         sgCtx.textAlign = 'center'; sgCtx.textBaseline = 'middle';
-        sgCtx.fillText(sgQ.fielder.label, fx, fy);
+        sgCtx.fillText(f.label, fx, fy);
+
+        // Action effect on catch / drop / deflect
+        if (t >= (f.at || 0.9)) {
+          const dt = Math.min(1, (t - (f.at || 0.9)) / 0.25);
+          if (f.action === 'CATCH') {
+            sgCtx.strokeStyle = `rgba(74, 222, 128, ${1 - dt * 0.35})`;
+            sgCtx.lineWidth = 2.6 * scale;
+            sgCtx.beginPath();
+            sgCtx.arc(fx, fy, (13 + dt * 9) * scale, 0, Math.PI * 2);
+            sgCtx.stroke();
+            sgCtx.fillStyle = '#86EFAC';
+            sgCtx.font = `bold ${9.5 * scale}px sans-serif`;
+            sgCtx.fillText('捕球！', fx, fy - 18 * scale);
+          } else if (f.action === 'DROP') {
+            sgCtx.strokeStyle = '#EF4444';
+            sgCtx.lineWidth = 2.4 * scale;
+            sgCtx.beginPath();
+            sgCtx.arc(fx, fy, (13 + dt * 7) * scale, 0, Math.PI * 2);
+            sgCtx.stroke();
+            sgCtx.fillStyle = '#FDE047';
+            sgCtx.font = `bold ${9.5 * scale}px sans-serif`;
+            sgCtx.fillText('ポロッ！落球', fx, fy - 18 * scale);
+          } else if (f.action === 'DEFLECT') {
+            sgCtx.strokeStyle = '#FACC15';
+            sgCtx.lineWidth = 2.4 * scale;
+            sgCtx.beginPath();
+            sgCtx.arc(fx, fy, (12 + dt * 7) * scale, 0, Math.PI * 2);
+            sgCtx.stroke();
+            sgCtx.fillStyle = '#FCA5A5';
+            sgCtx.font = `bold ${9.5 * scale}px sans-serif`;
+            sgCtx.fillText('グラブ接触！', fx, fy - 18 * scale);
+          }
+        }
         sgCtx.restore();
       }
 
@@ -3924,7 +3978,7 @@ function generateQrMatrix(text) {
       sgCtx.save();
       sgCtx.strokeStyle = 'rgba(250, 204, 21, 0.88)';
       sgCtx.lineWidth = 2.6 * scale;
-      sgCtx.setLineDash(sgQ.style === 'FLY' || sgQ.style === 'FLY_BOUNCE' ? [5 * scale, 4 * scale] : []);
+      sgCtx.setLineDash(sgQ.style === 'FLY' || sgQ.style === 'FLY_BOUNCE' || sgQ.style === 'FLY_DROP' ? [5 * scale, 4 * scale] : []);
       sgCtx.beginPath();
       sgCtx.moveTo(pts[0].x, pts[0].y);
       for (let i = 1; i < pts.length; i++) sgCtx.lineTo(pts[i].x, pts[i].y);
@@ -3937,7 +3991,7 @@ function generateQrMatrix(text) {
       const lt = Math.max(0, Math.min(1, scaled - si));
       const bx = pts[si].x + (pts[si + 1].x - pts[si].x) * lt;
       let by = pts[si].y + (pts[si + 1].y - pts[si].y) * lt;
-      if (sgQ.style === 'FLY' || (sgQ.style === 'FLY_BOUNCE' && si === 0)) {
+      if (sgQ.style === 'FLY' || ((sgQ.style === 'FLY_BOUNCE' || sgQ.style === 'FLY_DROP') && si === 0)) {
         by -= Math.sin(lt * Math.PI) * 34 * scale;
       }
 
@@ -4181,6 +4235,27 @@ function generateQrMatrix(text) {
           sgCtx.textAlign = 'center';
           sgCtx.fillText('青丸：' + sgQ.crossLabel, w * 0.5, h * 0.94);
         }
+        sgCtx.restore();
+      }
+
+      // Catcher silhouette when catcherShadow is active (sits behind plate, partially obscuring opposite out-low!)
+      if (sgQ.catcherShadow) {
+        const cx = sgQ.pCross.x >= 0 ? w * 0.61 : w * 0.37;
+        const cy = h * 0.62;
+        sgCtx.save();
+        sgCtx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+        sgCtx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+        sgCtx.lineWidth = 1.6 * scale;
+        // Helmet / Mask
+        sgCtx.beginPath();
+        sgCtx.arc(cx, cy - 22 * scale, 14 * scale, 0, Math.PI * 2);
+        sgCtx.fill(); sgCtx.stroke();
+        // Shoulders & Chest Protector
+        roundRect(sgCtx, cx - 22 * scale, cy - 8 * scale, 44 * scale, 42 * scale, 12 * scale, true, true);
+        sgCtx.fillStyle = 'rgba(248, 113, 113, 0.85)';
+        sgCtx.font = `bold ${7.5 * scale}px sans-serif`;
+        sgCtx.textAlign = 'center';
+        sgCtx.fillText('捕手の陰！', cx, cy + 8 * scale);
         sgCtx.restore();
       }
 
