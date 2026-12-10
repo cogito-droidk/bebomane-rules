@@ -549,6 +549,8 @@
       drawPlateTopDownCanvas(ctx, w, h, scale, toPx, step, prevStep, eased);
     } else if (canvasType === 'GROUND_DIMENSIONS') {
       drawGroundDimensionsCanvas(ctx, w, h, scale, step, eased);
+    } else if (canvasType === 'BASE_RUNNING_ZOOM') {
+      drawBaseRunningZoomCanvas(ctx, w, h, scale, step, eased);
     } else {
       drawFieldCanvas(ctx, w, h, scale, toPx, ruleCase, step, prevStep, eased);
     }
@@ -1697,6 +1699,157 @@
         ctx.fillText('ネクスト円', ncx, ncy - 26 * scale);
       }
     }
+
+    ctx.restore();
+  }
+
+
+  // --- 5. BASE_RUNNING_ZOOM Canvas (1st/2nd/3rd Base Corner Touch Close-up) ---
+  function drawBaseRunningZoomCanvas(ctx, w, h, scale, step, eased) {
+    const mode = (step.baseZoom && step.baseZoom.mode) || 'FIRST';
+
+    ctx.save();
+    // Dirt & grass background
+    ctx.fillStyle = '#2E7D32';
+    ctx.fillRect(0, 0, w, h);
+
+    // Basepath dirt band curving around the base
+    const bx = w * 0.50;
+    const by = h * 0.50;
+    const baseSide = 54 * scale;
+
+    // Draw dirt corner region (infield on bottom-left/left depending on base, generalized view: approaching from bottom-right, turning to top-left)
+    ctx.fillStyle = '#C78D53';
+    ctx.fillRect(0, 0, w, h);
+
+    // Inner infield grass corner (left-bottom quadrant represents inside of diamond)
+    ctx.fillStyle = '#2E7D32';
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    ctx.lineTo(0, h * 0.25);
+    ctx.quadraticCurveTo(w * 0.36, h * 0.34, w * 0.42, h * 0.62);
+    ctx.lineTo(w * 0.42, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Baselines meeting at 90 degrees at the base
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+    ctx.lineWidth = 3 * scale;
+    ctx.beginPath();
+    // Incoming line (from bottom)
+    ctx.moveTo(bx, h);
+    ctx.lineTo(bx, by);
+    // Outgoing line (to left)
+    ctx.lineTo(0, by);
+    ctx.stroke();
+
+    // Draw zoomed white base square
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = '#94A3B8';
+    ctx.lineWidth = 2 * scale;
+    ctx.fillRect(bx - baseSide / 2, by - baseSide / 2, baseSide, baseSide);
+    ctx.strokeRect(bx - baseSide / 2, by - baseSide / 2, baseSide, baseSide);
+
+    // Highlight the INNER CORNER (bottom-left corner of the base facing inside the diamond)
+    const innerX = bx - baseSide / 2;
+    const innerY = by + baseSide / 2;
+    const touchX = innerX + 10 * scale;
+    const touchY = innerY - 10 * scale;
+
+    // Pulsing target ring on the inner corner
+    const pulse = 0.5 + 0.5 * Math.sin(eased * Math.PI * 2);
+    ctx.beginPath();
+    ctx.arc(touchX, touchY, (12 + pulse * 4) * scale, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(34, 197, 94, 0.35)';
+    ctx.fill();
+    ctx.strokeStyle = '#16A34A';
+    ctx.lineWidth = 2.5 * scale;
+    ctx.stroke();
+
+    // Footprint / dot inside inner corner
+    ctx.beginPath();
+    ctx.arc(touchX, touchY, 5.5 * scale, 0, Math.PI * 2);
+    ctx.fillStyle = '#16A34A';
+    ctx.fill();
+
+    // NG path (dashed red: straight to middle of base, sharp 90-degree turn = big slowdown)
+    ctx.save();
+    ctx.setLineDash([6 * scale, 5 * scale]);
+    ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+    ctx.lineWidth = 2.5 * scale;
+    ctx.beginPath();
+    ctx.moveTo(bx + 4 * scale, h * 0.94);
+    ctx.lineTo(bx, by);
+    ctx.lineTo(w * 0.08, by - 4 * scale);
+    ctx.stroke();
+    ctx.restore();
+
+    // GOOD path (solid bright yellow: bow outward before base, clip inner corner smoothly)
+    const p0 = { x: bx + 10 * scale, y: h * 0.94 };
+    const p1 = { x: bx + 68 * scale, y: h * 0.72 }; // bow outward (foul/outfield side)
+    const p2 = { x: touchX, y: touchY };             // clip inner corner
+    const p3 = { x: w * 0.08, y: by + 10 * scale };  // accelerate smoothly toward next base
+
+    ctx.strokeStyle = '#FFD54F';
+    ctx.lineWidth = 4 * scale;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y);
+    ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y);
+    ctx.quadraticCurveTo(bx - 48 * scale, by + 16 * scale, p3.x, p3.y);
+    ctx.stroke();
+
+    // Animate runner dot along GOOD path
+    const t = Math.max(0, Math.min(1, eased));
+    let rx, ry;
+    if (t < 0.55) {
+      const u = t / 0.55;
+      rx = (1 - u) * (1 - u) * p0.x + 2 * (1 - u) * u * p1.x + u * u * p2.x;
+      ry = (1 - u) * (1 - u) * p0.y + 2 * (1 - u) * u * p1.y + u * u * p2.y;
+    } else {
+      const u = (t - 0.55) / 0.45;
+      const c2x = bx - 48 * scale;
+      const c2y = by + 16 * scale;
+      rx = (1 - u) * (1 - u) * p2.x + 2 * (1 - u) * u * c2x + u * u * p3.x;
+      ry = (1 - u) * (1 - u) * p2.y + 2 * (1 - u) * u * c2y + u * u * p3.y;
+    }
+    drawActor(ctx, scale, (p) => p, { id: 'r', label: '走', role: 'RUNNER', highlighted: true, isOut: false }, { x: rx, y: ry }, eased);
+
+    // Base label & incoming/outgoing direction labels
+    const titles = {
+      FIRST: { base: '一塁', from: '本塁から →', to: '← 二塁へ', outLabel: 'ファウル側へ膨らむ' },
+      SECOND: { base: '二塁', from: '一塁から →', to: '← 三塁へ', outLabel: '外野側へ膨らむ' },
+      THIRD: { base: '三塁', from: '二塁から →', to: '← 本塁へ', outLabel: 'ファウル側へ膨らむ' },
+    };
+    const info = titles[mode] || titles.FIRST;
+
+    ctx.fillStyle = '#0F172A';
+    ctx.font = `bold ${13 * scale}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(info.base, bx + 6 * scale, by - 6 * scale);
+
+    // Pill helper
+    const drawPill = (x, y, text, borderColor) => {
+      ctx.font = `bold ${9.2 * scale}px sans-serif`;
+      const tw = ctx.measureText(text).width;
+      const pw = tw + 12 * scale;
+      const ph = 18 * scale;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 1.2 * scale;
+      roundRect(ctx, x - pw / 2, y - ph / 2, pw, ph, 6 * scale, true, true);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y + 0.5 * scale);
+    };
+
+    drawPill(w * 0.24, h * 0.80, 'ここ（内角）を踏む！', '#22C55E');
+    drawPill(w * 0.78, h * 0.74, info.outLabel, '#FFD54F');
+    drawPill(w * 0.74, h * 0.24, '赤点線＝直角曲がり（減速NG）', '#EF4444');
+    drawPill(w * 0.22, h * 0.36, info.to, '#FFFFFF');
+    drawPill(w * 0.50, h * 0.94, info.from, '#FFFFFF');
 
     ctx.restore();
   }
