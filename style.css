@@ -1954,3 +1954,21 @@ html, body {
 .sg-miss-item strong { display: block; color: var(--text); margin-bottom: 2px; }
 .sg-miss-item span { color: var(--text-muted); }
 .sg-res-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+
+/* --- v24: Vertical Swipe Stamps for Strike (Up) / Ball (Down) --- */
+.sg-stamp-top {
+  top: 14px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  color: #4ade80;
+}
+.sg-stamp-bottom {
+  top: auto;
+  bottom: 14px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  color: #f87171;
+}

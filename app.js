@@ -3546,7 +3546,7 @@ function generateQrMatrix(text) {
     const STRIKE_SCENARIOS = [
       {
         name: '上から捕手寄り後端ギリギリかすめ（ドロップ）',
-        answer: 'RIGHT', pitch: 'ドロップカーブ',
+        answer: 'UP', pitch: 'ドロップカーブ',
         reason: '手前は高めでも、ホーム後端（捕手寄り）でゾーン上端をギリギリ通過すればストライク！',
         p0: {x: 0.0, y: 1.55, z: -1.3}, pCross: {x: 0.0, y: 0.96, z: 0.92}, pMitt: {x: 0.0, y: 0.78, z: 1.38},
         crossLabel: '捕手寄り後端をかすめ！'
@@ -3560,7 +3560,7 @@ function generateQrMatrix(text) {
       },
       {
         name: '手前（投手側）ギリギリ通過→低めへ落ちるフォーク',
-        answer: 'RIGHT', pitch: '鋭いフォーク',
+        answer: 'UP', pitch: '鋭いフォーク',
         reason: 'ホーム手前（投手側）の前端でゾーン下端を通過していれば、捕球が低くてもストライク！',
         p0: {x: 0.0, y: 0.42, z: -1.3}, pCross: {x: 0.0, y: 0.04, z: 0.08}, pMitt: {x: 0.0, y: -0.28, z: 1.38},
         crossLabel: '手前端を通過！'
@@ -3574,39 +3574,39 @@ function generateQrMatrix(text) {
       },
       {
         name: '外角から捕手側の斜め辺をかすめるバックドア',
-        answer: 'RIGHT', pitch: 'バックドア',
+        answer: 'UP', pitch: 'バックドア',
         reason: '外角のボールゾーンから曲がり、ホーム後方の斜め辺をかすめてストライク！',
         p0: {x: 1.65, y: 0.48, z: -1.3}, pCross: {x: 0.62, y: 0.46, z: 0.72}, pMitt: {x: 0.45, y: 0.44, z: 1.38},
         crossLabel: '捕手寄り斜め辺を通過！'
       },
       {
         name: '内角から手前角へ食い込むフロントドア',
-        answer: 'RIGHT', pitch: 'フロントドア',
+        answer: 'UP', pitch: 'フロントドア',
         reason: '内角外れから曲がってホーム手前の角をかすめ、ストライク！',
         p0: {x: -1.55, y: 0.50, z: -1.3}, pCross: {x: -0.96, y: 0.48, z: 0.28}, pMitt: {x: -0.78, y: 0.46, z: 1.38},
         crossLabel: '手前内角をかすめ！'
       },
       {
         name: 'ど真ん中ストレート',
-        answer: 'RIGHT', pitch: 'ストレート',
+        answer: 'UP', pitch: 'ストレート',
         reason: '立体ストライクゾーンのど真ん中を通過！文句なしのストライク！',
         p0: {x: 0.0, y: 0.54, z: -1.3}, pCross: {x: 0.0, y: 0.50, z: 0.50}, pMitt: {x: 0.0, y: 0.48, z: 1.38}
       },
       {
         name: '外角低めギリギリかすり',
-        answer: 'RIGHT', pitch: '外角低め直球',
+        answer: 'UP', pitch: '外角低め直球',
         reason: 'ボールの端がゾーン外角低めに少しでもかかればストライク！',
         p0: {x: 0.98, y: 0.14, z: -1.3}, pCross: {x: 1.02, y: 0.02, z: 0.35}, pMitt: {x: 1.02, y: 0.0, z: 1.38}
       },
       {
         name: '内角高めギリギリかすり',
-        answer: 'RIGHT', pitch: '内角高め直球',
+        answer: 'UP', pitch: '内角高め直球',
         reason: '内角高めの角にボールの端がかかってストライク！',
         p0: {x: -0.98, y: 0.98, z: -1.3}, pCross: {x: -1.01, y: 0.96, z: 0.35}, pMitt: {x: -1.01, y: 0.94, z: 1.38}
       },
       {
         name: 'インローぎりぎりストレート',
-        answer: 'RIGHT', pitch: 'インロー直球',
+        answer: 'UP', pitch: 'インロー直球',
         reason: '内角低めの角をきれいにかすってストライク！',
         p0: {x: -0.92, y: 0.10, z: -1.3}, pCross: {x: -0.96, y: 0.05, z: 0.40}, pMitt: {x: -0.96, y: 0.02, z: 1.38}
       },
@@ -3682,12 +3682,29 @@ function generateQrMatrix(text) {
       sgRunning = true;
 
       const isFair = mode === 'FAIR';
-      stampL.textContent = isFair ? 'FOUL!' : 'BALL!';
-      stampR.textContent = isFair ? 'FAIR!' : 'STRIKE!';
-      $('sg-hint-left').textContent = isFair ? '⬅ 左スワイプ：ファウル' : '⬅ 左スワイプ：ボール';
-      $('sg-hint-right').textContent = isFair ? 'フェア：右スワイプ ➡' : 'ストライク：右スワイプ ➡';
-      $('sg-btn-left').textContent = isFair ? '⬅ ファウル' : '⬅ ボール';
-      $('sg-btn-right').textContent = isFair ? 'フェア ➡' : 'ストライク ➡';
+      if (isFair) {
+        stampL.className = 'sg-stamp sg-stamp-left';
+        stampR.className = 'sg-stamp sg-stamp-right';
+        stampL.textContent = 'FOUL!';
+        stampR.textContent = 'FAIR!';
+        $('sg-hint-left').textContent = '⬅ 左スワイプ：ファウル';
+        $('sg-hint-right').textContent = 'フェア：右スワイプ ➡';
+        $('sg-btn-left').textContent = '⬅ ファウル';
+        $('sg-btn-right').textContent = 'フェア ➡';
+        $('sg-btn-left').className = 'sg-judge-btn sg-btn-left';
+        $('sg-btn-right').className = 'sg-judge-btn sg-btn-right';
+      } else {
+        stampL.className = 'sg-stamp sg-stamp-left';
+        stampR.className = 'sg-stamp sg-stamp-top';
+        stampL.textContent = 'BALL!';
+        stampR.textContent = 'STRIKE!';
+        $('sg-hint-left').textContent = '⬅ 左スワイプ：ボール';
+        $('sg-hint-right').textContent = 'ストライク：上スワイプ ⬆';
+        $('sg-btn-left').textContent = '⬅ ボール';
+        $('sg-btn-right').textContent = '⬆ ストライク';
+        $('sg-btn-left').className = 'sg-judge-btn sg-btn-left';
+        $('sg-btn-right').className = 'sg-judge-btn sg-btn-right';
+      }
 
       showSgView('play');
       nextSgQ();
@@ -4161,36 +4178,58 @@ function generateQrMatrix(text) {
       drawBaseballIcon(sgCtx, ball2.x, ball2.y, ballR);
     }
 
-    // Horizontal Swipe handlers
+    // Swipe handlers (Horizontal for FAIR, Vertical Up/Down for STRIKE)
     let dragStartX = null;
+    let dragStartY = null;
     let dragDx = 0;
+    let dragDy = 0;
 
     stageWrap.addEventListener('pointerdown', (e) => {
       if (!sgRunning || sgLocked) return;
       dragStartX = e.clientX;
+      dragStartY = e.clientY;
       dragDx = 0;
+      dragDy = 0;
       stageWrap.classList.add('dragging');
       stageWrap.setPointerCapture(e.pointerId);
     });
     stageWrap.addEventListener('pointermove', (e) => {
       if (dragStartX === null) return;
       dragDx = e.clientX - dragStartX;
-      const rot = Math.max(-10, Math.min(10, dragDx / 18));
-      stageWrap.style.transform = `translateX(${dragDx * 0.35}px) rotate(${rot}deg)`;
-      stampL.style.opacity = dragDx < -20 ? Math.min(1, (-dragDx - 20) / 55) : 0;
-      stampR.style.opacity = dragDx > 20 ? Math.min(1, (dragDx - 20) / 55) : 0;
+      dragDy = e.clientY - dragStartY;
+      if (sgMode === 'FAIR') {
+        const rot = Math.max(-10, Math.min(10, dragDx / 18));
+        stageWrap.style.transform = `translateX(${dragDx * 0.35}px) rotate(${rot}deg)`;
+        stampL.style.opacity = dragDx < -20 ? Math.min(1, (-dragDx - 20) / 55) : 0;
+        stampR.style.opacity = dragDx > 20 ? Math.min(1, (dragDx - 20) / 55) : 0;
+      } else {
+        // UP = STRIKE, LEFT = BALL
+        const tx = Math.min(0, dragDx) * 0.35;
+        const ty = Math.min(0, dragDy) * 0.35;
+        stageWrap.style.transform = `translate(${tx}px, ${ty}px)`;
+        stampR.style.opacity = (dragDy < -20 && -dragDy >= -dragDx) ? Math.min(1, (-dragDy - 20) / 55) : 0;
+        stampL.style.opacity = (dragDx < -20 && -dragDx > -dragDy) ? Math.min(1, (-dragDx - 20) / 55) : 0;
+      }
     });
     const endDrag = () => {
       if (dragStartX === null) return;
       const dx = dragDx;
+      const dy = dragDy;
       dragStartX = null;
+      dragStartY = null;
       dragDx = 0;
+      dragDy = 0;
       stageWrap.classList.remove('dragging');
       stageWrap.style.transform = '';
       stampL.style.opacity = 0;
       stampR.style.opacity = 0;
-      if (dx <= -42) submitSgAnswer('LEFT');
-      else if (dx >= 42) submitSgAnswer('RIGHT');
+      if (sgMode === 'FAIR') {
+        if (dx <= -42) submitSgAnswer('LEFT');
+        else if (dx >= 42) submitSgAnswer('RIGHT');
+      } else {
+        if (dy <= -42 && -dy >= -dx) submitSgAnswer('UP');
+        else if (dx <= -42 && -dx > -dy) submitSgAnswer('LEFT');
+      }
     };
     stageWrap.addEventListener('pointerup', endDrag);
     stageWrap.addEventListener('pointercancel', endDrag);
@@ -4200,14 +4239,19 @@ function generateQrMatrix(text) {
     $('sg-pick-fair').addEventListener('click', () => startSg('FAIR'));
     $('sg-pick-strike').addEventListener('click', () => startSg('STRIKE'));
     $('sg-btn-left').addEventListener('click', () => submitSgAnswer('LEFT'));
-    $('sg-btn-right').addEventListener('click', () => submitSgAnswer('RIGHT'));
+    $('sg-btn-right').addEventListener('click', () => submitSgAnswer(sgMode === 'FAIR' ? 'RIGHT' : 'UP'));
     $('sg-btn-retry').addEventListener('click', () => startSg(sgMode));
     $('sg-btn-menu').addEventListener('click', () => showSgView('menu'));
 
     window.addEventListener('keydown', (e) => {
       if (!sgRunning || modal.classList.contains('hidden')) return;
-      if (e.key === 'ArrowLeft') submitSgAnswer('LEFT');
-      if (e.key === 'ArrowRight') submitSgAnswer('RIGHT');
+      if (sgMode === 'FAIR') {
+        if (e.key === 'ArrowLeft') submitSgAnswer('LEFT');
+        if (e.key === 'ArrowRight') submitSgAnswer('RIGHT');
+      } else {
+        if (e.key === 'ArrowUp') { e.preventDefault(); submitSgAnswer('UP'); }
+        if (e.key === 'ArrowLeft') submitSgAnswer('LEFT');
+      }
     });
   }
 
