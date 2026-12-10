@@ -24061,8 +24061,83 @@
           "canvasType": "FIELD",
           "steps": [
             {
-              "title": "① 4ボールなのに勘違いで続行→打者が打ち取られる",
-              "description": "本当は3-2からボールで四球だったのに、スコア表示や球審の勘違いで続行してしまい内野ゴロアウトに。",
+              "title": "① 前打者：3-2からボール！（本当は4ボールで四球）",
+              "description": "3ボール2ストライクから外角へボール球。本来ならここで4ボール（四球）ですが、球審もベンチもカウントを勘違いしてプレーが続行してしまいます。",
+              "statusBadge": "本来は4ボール（四球）！",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.6
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.91
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "pu",
+                  "label": "球審",
+                  "role": "UMPIRE",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.96
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "prevb",
+                  "label": "前打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.6
+                },
+                {
+                  "x": 0.52,
+                  "y": 0.87
+                }
+              ],
+              "ballStyle": "PITCH",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.44,
+                "y": 0.84
+              },
+              "calloutText": "本来は4ボール（四球）！",
+              "highlight": "NONE",
+              "bso": {
+                "balls": 4,
+                "strikes": 2,
+                "outs": 1
+              }
+            },
+            {
+              "title": "② 勘違いで続行→次の球を打って内野ゴロアウトに",
+              "description": "そのまま次の球を投げてしまい、前打者が内野ゴロでアウト（2アウト）に。ここでスコアラーやベンチが「さっき4ボールだった！」と気づきます。",
               "statusBadge": "カウント間違いに気づく！",
               "statusTone": "WARNING",
               "actors": [
@@ -24100,8 +24175,8 @@
                   "isOut": false
                 },
                 {
-                  "id": "b",
-                  "label": "打",
+                  "id": "prevb",
+                  "label": "前打",
                   "role": "RUNNER",
                   "position": {
                     "x": 0.7,
@@ -24118,18 +24193,18 @@
                 "x": 0.5,
                 "y": 0.96
               },
-              "calloutText": "本来は4ボールだった",
+              "calloutText": "次打者の1球目前なら間に合う！",
               "highlight": "NONE",
               "bso": {
-                "b": 3,
-                "s": 2,
-                "o": 2
+                "balls": 3,
+                "strikes": 2,
+                "outs": 2
               }
             },
             {
-              "title": "② 次打者の1球目前なら申し出て四球へ訂正OK！",
-              "description": "投手が次打者へ投げる前（3アウト時は全内野手がフェア地域を離れる前）に監督・記録員・審判が気づけば、アウトを取り消して一塁（四球）へ訂正できます。※実際に投げた球は球数制限にカウント。",
-              "statusBadge": "期限内＝正しく訂正！",
+              "title": "③ 次打者の1球目前なので訂正OK！前打者が一塁走者として出塁",
+              "description": "投手が次打者へ投げる前に申し出れば、アウトを取り消して（1アウトに戻し）前打者を本来の四球で一塁へ訂正できます。※余分に投げた球も球数制限には原則カウント。",
+              "statusBadge": "期限内＝四球へ訂正！",
               "statusTone": "GOOD",
               "actors": [
                 {
@@ -24162,18 +24237,29 @@
                     "x": 0.5,
                     "y": 0.96
                   },
-                  "highlighted": true,
+                  "highlighted": false,
                   "isOut": false
                 },
                 {
-                  "id": "b",
-                  "label": "打",
+                  "id": "prevb",
+                  "label": "前打",
                   "role": "RUNNER",
                   "position": {
                     "x": 0.76,
                     "y": 0.58
                   },
                   "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "nextb",
+                  "label": "次打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
                   "isOut": false
                 }
               ],
@@ -24184,12 +24270,12 @@
                 "x": 0.76,
                 "y": 0.58
               },
-              "calloutText": "本来の四球へ訂正",
+              "calloutText": "アウト取消→四球で一塁へ！",
               "highlight": "NONE",
               "bso": {
-                "b": 0,
-                "s": 0,
-                "o": 1
+                "balls": 0,
+                "strikes": 0,
+                "outs": 1
               }
             }
           ]
@@ -24205,8 +24291,72 @@
           "canvasType": "FIELD",
           "steps": [
             {
-              "title": "① 3ボールを四球と勘違いし一塁へ→誰も気づかず次打者へ",
-              "description": "本来まだ3ボールだったのに、勘違いで打者が一塁へ進み、次の打者が打席に入りました。",
+              "title": "① 前打者：まだ3ボール1ストライクなのに四球と勘違い！",
+              "description": "BSOはまだ「3ボール・1ストライク」ですが、四球と勘違いしてしまい、前打者がバットを置いて一塁へ歩き出します。",
+              "statusBadge": "まだ3ボール（勘違い！）",
+              "statusTone": "WARNING",
+              "actors": [
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.6
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.91
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "前打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.6
+                },
+                {
+                  "x": 0.52,
+                  "y": 0.87
+                }
+              ],
+              "ballStyle": "PITCH",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.44,
+                "y": 0.84
+              },
+              "calloutText": "まだ3ボールなのに歩き出す",
+              "highlight": "NONE",
+              "bso": {
+                "balls": 3,
+                "strikes": 1,
+                "outs": 1
+              }
+            },
+            {
+              "title": "② 前打者が一塁走者として出塁→誰も気づかず次打者へ1球目を投球！",
+              "description": "前打者が一塁ベースへ到達し、カウントはリセットされて次打者が打席へ。投手が次打者へ1球目を投げた瞬間、訂正期限が切れます。",
               "statusBadge": "次打者へ1球目を投球！",
               "statusTone": "WARNING",
               "actors": [
@@ -24267,14 +24417,21 @@
               ],
               "ballStyle": "PITCH",
               "ballArcHeight": 0.0,
-              "calloutPoint": null,
-              "calloutText": null,
+              "calloutPoint": {
+                "x": 0.76,
+                "y": 0.58
+              },
+              "calloutText": "前打者が一塁へ→次打者に投球",
               "highlight": "NONE",
-              "bso": null
+              "bso": {
+                "balls": 0,
+                "strikes": 0,
+                "outs": 1
+              }
             },
             {
-              "title": "② 1球投げた後は訂正不可→そのまま確定！",
-              "description": "次打者へ1球目が投じられた時点で訂正期限が終了。気づいてもやり直しはできず、一塁への四球と投球数がそのまま確定します。",
+              "title": "③ 1球投げた後に気づいても訂正不可→そのまま確定！",
+              "description": "次打者へ1球目が投じられた後は「さっき3ボールだった」と気づいても戻せません。前打者の一塁出塁もそのまま有効となり、試合は続行します。",
               "statusBadge": "訂正不可・そのまま確定",
               "statusTone": "DANGER",
               "actors": [
@@ -24330,9 +24487,13 @@
                 "x": 0.76,
                 "y": 0.58
               },
-              "calloutText": "1球後はそのまま有効",
+              "calloutText": "1球後はそのまま有効！",
               "highlight": "NONE",
-              "bso": null
+              "bso": {
+                "balls": 0,
+                "strikes": 1,
+                "outs": 1
+              }
             }
           ]
         }
@@ -24343,124 +24504,39 @@
       "category": "PLAY_MOVEMENT",
       "subcategory": "守備隊形・走塁判断",
       "title": "基礎のベースランニング（速度を落とさず走るコツ）",
-      "shortSummary": "1〜3塁拡大図付き！ベース手前で外へ膨らみ、ベースの「内側の角（インコーナー）」を踏んで回る",
+      "shortSummary": "ベース手前で少し外に膨らみ、内側の角を踏んで次の塁へ一直線（バナナカーブ）",
       "keyPoints": [
-        "【一番速い曲がり方】ベースに向かってまっすぐ走り直角に曲がると急ブレーキがかかります。ベースの3〜5m手前から少し外側（ファウル側／外野側）へ膨らんで弧を描きましょう。",
-        "【踏む位置は内側の角】ベースの真ん中ではなく、ダイヤモンドの内側に向いた角（インコーナー）を蹴ることで遠心力を抑え、最小の減速で次の塁へ向かえます。",
-        "【一塁の使い分け】内野ゴロは一直線に一塁を駆け抜ける。外野ヒットで二塁を狙うときは手前からファウル側へ膨らんで内角を踏む。"
+        "【膨らみ始めと幅の目安】ベースの直前まで真っすぐ走ると通過後に外へ大きく流れて減速します。塁間の中間あたりからファウル側（外野側）へ「半歩〜1コース分」なだらかに膨らみ、内側の角をかすめて次の塁へ一直線につなぎましょう（2m以上大きく膨らみすぎると距離ロス）。",
+        "【踏む場所と足】踏むのはベースの内側の角（インコーナー）。左足で踏むと体を内側に倒しやすいですが、手前で歩幅を小刻みに合わせて減速するのが一番のロスなので、普段のストライドのままどちらの足で踏んでもOKです。",
+        "【左肩を落として内傾＆目線】自転車がカーブを曲がるように左肩を少し下げて軸を内側に傾けると遠心力に負けず加速できます。踏む角から目線を外さずに走ると歩幅が合いやすくブレーキがかかりにくくなります。",
+        "【一塁の使い分け】内野ゴロは膨らまずに一直線でベースの先まで駆け抜ける。ヒットと分かったら中間から右へ膨らみ、内角を踏んで二塁方向へ数歩オーバーランして隙をうかがう。"
       ],
-      "scoreTip": "子どもには「ベースの真ん中じゃなくて『内側の角』を蹴る」「ベースの手前で少し外に膨らんでバナナのカーブで回る」と伝えるとすぐ実践できます。",
+      "scoreTip": "子どもには「ベースの手前で少し外に膨らんでバナナのカーブ」「真ん中じゃなく内側の角を踏む」「左肩を少し下げて回る」の3つをセットで伝えるとすぐ身につきます。",
       "cases": [
         {
-          "id": "br_zoom_1st",
-          "label": "一塁拡大（どこを踏む？）",
-          "verdict": "手前からファウル側へ膨らみ、一塁の「内側の角」を踏んで二塁へ！",
+          "id": "br_banana_curve",
+          "label": "全体軌道（バナナカーブ vs 直進NG）",
+          "verdict": "手前で少し外に膨らみ、内角を踏んで次の塁へ一直線につなぐ！",
           "verdictTone": "GOOD",
-          "summary": "外野ヒットで二塁を狙うときは、一塁の手前3〜5mから少しファウル側へ膨らみ、一塁ベースの内側の角（インコーナー）を蹴って二塁へ向かいます。",
-          "showDeadBallLines": false,
-          "showPositionNumbers": false,
-          "canvasType": "BASE_RUNNING_ZOOM",
-          "steps": [
-            {
-              "title": "① 一塁ベース拡大：手前からファウル側へ膨らんで内角を踏む",
-              "description": "赤点線のようにベース真ん中へ突っ込んで直角に曲がると大きく減速します。黄色線のように手前から少しファウル側へ膨らみ、緑丸の内側角を蹴るとスピードを落とさず二塁へ向かえます。",
-              "statusBadge": "一塁：内角（緑丸）を踏む",
-              "statusTone": "GOOD",
-              "actors": [],
-              "ballPath": [],
-              "ballStyle": "NONE",
-              "ballArcHeight": 0.0,
-              "calloutPoint": null,
-              "calloutText": null,
-              "highlight": "NONE",
-              "bso": null,
-              "baseZoom": {
-                "mode": "FIRST"
-              }
-            }
-          ]
-        },
-        {
-          "id": "br_zoom_2nd",
-          "label": "二塁拡大（どこを踏む？）",
-          "verdict": "外野側へわずかに膨らみ、二塁の「内側の角」を蹴って三塁へ！",
-          "verdictTone": "GOOD",
-          "summary": "二塁を回って三塁へ向かうときも、二塁手前で外野側へわずかに膨らんで内側の角を蹴ることで、トップスピードのまま三塁へ加速できます。",
-          "showDeadBallLines": false,
-          "showPositionNumbers": false,
-          "canvasType": "BASE_RUNNING_ZOOM",
-          "steps": [
-            {
-              "title": "① 二塁ベース拡大：外野側へ膨らんで内角を蹴る",
-              "description": "一塁から二塁へ向かう途中で少し外野側へ膨らみ、二塁ベースの内側角（三塁寄りの内角）を蹴って最短距離で三塁へ向かいます。",
-              "statusBadge": "二塁：内角（緑丸）を踏む",
-              "statusTone": "GOOD",
-              "actors": [],
-              "ballPath": [],
-              "ballStyle": "NONE",
-              "ballArcHeight": 0.0,
-              "calloutPoint": null,
-              "calloutText": null,
-              "highlight": "NONE",
-              "bso": null,
-              "baseZoom": {
-                "mode": "SECOND"
-              }
-            }
-          ]
-        },
-        {
-          "id": "br_zoom_3rd",
-          "label": "三塁拡大（どこを踏む？）",
-          "verdict": "ファウル側へ膨らんで三塁の「内側の角」を踏み、一気に本塁へ！",
-          "verdictTone": "GOOD",
-          "summary": "三塁を回って本塁を狙うときは、三塁手前でファウル側へ膨らみながら三塁コーチャーを確認し、内側の角を強く蹴って本塁へ一直線に向かいます。",
-          "showDeadBallLines": false,
-          "showPositionNumbers": false,
-          "canvasType": "BASE_RUNNING_ZOOM",
-          "steps": [
-            {
-              "title": "① 三塁ベース拡大：ファウル側へ膨らんで内角を蹴り本塁へ",
-              "description": "二塁から三塁へ向かう途中で少しファウル側へ膨らみ、緑丸の内側角を踏むことで、ホームベースに向かってまっすぐ最高速で突っ込めます。",
-              "statusBadge": "三塁：内角（緑丸）を踏む",
-              "statusTone": "GOOD",
-              "actors": [],
-              "ballPath": [],
-              "ballStyle": "NONE",
-              "ballArcHeight": 0.0,
-              "calloutPoint": null,
-              "calloutText": null,
-              "highlight": "NONE",
-              "bso": null,
-              "baseZoom": {
-                "mode": "THIRD"
-              }
-            }
-          ]
-        },
-        {
-          "id": "br_full_field",
-          "label": "全体軌道（一直線 vs バナナ走法）",
-          "verdict": "ゴロは一塁一直線／長打は手前から膨らんで弧を描きながら回る",
-          "verdictTone": "INFO",
-          "summary": "全体で見ると、次を狙うベースランニングは角ばった四角形ではなく、各ベースの手前で外へ膨らんで内角をつなぐ滑らかな円弧（バナナ走法）になります。",
+          "summary": "赤点線のように直進してベースを踏んでから曲がると遠心力で大きく外へ膨らみ減速します。緑線のように手前から緩やかに膨らんで内角を踏み、二塁・三塁・本塁へ一直線につなぐのが最速です。",
           "showDeadBallLines": false,
           "showPositionNumbers": false,
           "canvasType": "FIELD",
           "steps": [
             {
-              "title": "① 外野へ長打！一塁手前からファウル側へ膨らんで進入",
-              "description": "打球が外野へ抜けたら、一塁ベースの少し手前からファウル側へ膨らんで角度をつけます。",
-              "statusBadge": "手前から外へ膨らむ",
+              "title": "① 一塁手前で半歩〜1コース分外へ膨らんで進入",
+              "description": "長打や進塁を狙うときは、本塁〜一塁の中間付近からファウル側へなだらかに膨らみ始めます。直前までライン上を直進すると通過後に大きく大回りしてしまいます。",
+              "statusBadge": "中間から少し外へ膨らむ",
               "statusTone": "INFO",
+              "baseRunningOverlay": "FULL_BANANA",
               "actors": [
                 {
                   "id": "b",
                   "label": "打",
                   "role": "RUNNER",
                   "position": {
-                    "x": 0.76,
-                    "y": 0.68
+                    "x": 0.78,
+                    "y": 0.66
                   },
                   "highlighted": true,
                   "isOut": false
@@ -24470,7 +24546,7 @@
                   "label": "左",
                   "role": "FIELDER",
                   "position": {
-                    "x": 0.18,
+                    "x": 0.16,
                     "y": 0.22
                   },
                   "highlighted": false,
@@ -24483,33 +24559,34 @@
                   "y": 0.84
                 },
                 {
-                  "x": 0.18,
+                  "x": 0.16,
                   "y": 0.22
                 }
               ],
               "ballStyle": "FLY",
               "ballArcHeight": 0.14,
               "calloutPoint": {
-                "x": 0.76,
-                "y": 0.68
+                "x": 0.78,
+                "y": 0.66
               },
               "calloutText": "一塁手前で少し外へ膨らむ",
               "highlight": "NONE",
               "bso": null
             },
             {
-              "title": "② 一塁の内角を蹴って二塁へ（滑らかなカーブで減速ゼロ）",
-              "description": "一塁の内角を蹴って二塁へ一直線。さらに三塁を狙うときも二塁手前で外野側へ膨らんで内角を踏みます。",
-              "statusBadge": "内角を踏んでトップスピード",
+              "title": "② 一塁の内角を踏んで二塁へ一直線→二塁手前でも少し膨らむ",
+              "description": "一塁ベースの内側の角（緑丸）を普段のストライドのまま踏めば、そのまま二塁へ一直線！二塁を回るときも手前でわずかに外野側へ膨らんで内角を踏みます。",
+              "statusBadge": "内角を踏んで二塁へ一直線",
               "statusTone": "GOOD",
+              "baseRunningOverlay": "FULL_BANANA",
               "actors": [
                 {
                   "id": "b",
                   "label": "打",
                   "role": "RUNNER",
                   "position": {
-                    "x": 0.5,
-                    "y": 0.34
+                    "x": 0.57,
+                    "y": 0.33
                   },
                   "highlighted": true,
                   "isOut": false
@@ -24519,7 +24596,7 @@
                   "label": "左",
                   "role": "FIELDER",
                   "position": {
-                    "x": 0.18,
+                    "x": 0.16,
                     "y": 0.22
                   },
                   "highlighted": false,
@@ -24530,10 +24607,185 @@
               "ballStyle": "NONE",
               "ballArcHeight": 0.0,
               "calloutPoint": {
-                "x": 0.76,
+                "x": 0.57,
+                "y": 0.33
+              },
+              "calloutText": "二塁も手前で膨らんで内角へ",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "③ 三塁も手前で膨らんで内角を踏み、左肩を落として本塁へ！",
+              "description": "三塁ベースも手前でファウル側へ膨らみ、左肩を少し落として内角を蹴ることで、減速せずにトップスピードのまま本塁へ一直線に突っ込めます。",
+              "statusBadge": "左肩を落として減速ゼロ！",
+              "statusTone": "GOOD",
+              "baseRunningOverlay": "FULL_BANANA",
+              "actors": [
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.37,
+                    "y": 0.71
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "lf",
+                  "label": "左",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.16,
+                    "y": 0.22
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.26,
                 "y": 0.58
               },
-              "calloutText": "内角を蹴って最短ルート",
+              "calloutText": "内角を蹴って本塁へ一直線",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        },
+        {
+          "id": "br_first_compare",
+          "label": "一塁の使い分け（駆け抜け vs オーバーラン）",
+          "verdict": "内野ゴロは一直線に駆け抜け／ヒットは膨らんでオーバーラン！",
+          "verdictTone": "INFO",
+          "summary": "内野ゴロは膨らまず最短直線で一塁の少し先まで駆け抜けます。一方、外野へ抜けるヒットなら中間から右に膨らみ、内角を踏んで二塁方向へ数歩オーバーランして次の塁を狙います。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 内野ゴロは「駆け抜け」：膨らまず一直線にベースの先まで全力",
+              "description": "内野ゴロで一塁が際どいときは、膨らまず一直線に一塁ベースを駆け抜けます。手前で減速したりジャンプしたりせず、ベースの少し先まで全力で走り切りましょう。",
+              "statusBadge": "内野ゴロ＝一直線に駆け抜け",
+              "statusTone": "INFO",
+              "baseRunningOverlay": "FIRST_SPRINT",
+              "actors": [
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.8,
+                    "y": 0.54
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "ss",
+                  "label": "遊",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.36,
+                    "y": 0.44
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "fb",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.74,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.36,
+                  "y": 0.44
+                },
+                {
+                  "x": 0.74,
+                  "y": 0.58
+                }
+              ],
+              "ballStyle": "THROW",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.8,
+                "y": 0.54
+              },
+              "calloutText": "ベースの先まで全力で駆け抜け",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② ヒットは「オーバーラン」：手前で膨らみ内角を踏んで二塁をうかがう",
+              "description": "外野へ抜けたと分かった瞬間から右へ膨らみ、一塁の内角を踏んで二塁方向へ3〜4歩オーバーラン。外野手がファンブルしたり悪送球したりすればそのまま二塁へ加速、無理なら素早く一塁へ戻ります。",
+              "statusBadge": "ヒット＝膨らんで次を狙う",
+              "statusTone": "GOOD",
+              "baseRunningOverlay": "FIRST_OVERRUN",
+              "actors": [
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.69,
+                    "y": 0.51
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "rf",
+                  "label": "右",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.82,
+                    "y": 0.24
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "fb",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                },
+                {
+                  "x": 0.82,
+                  "y": 0.24
+                }
+              ],
+              "ballStyle": "GROUNDER",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.69,
+                "y": 0.51
+              },
+              "calloutText": "ファンブルしたら一気に二塁へ！",
               "highlight": "NONE",
               "bso": null
             }
@@ -24664,9 +24916,9 @@
               "calloutText": null,
               "highlight": "NONE",
               "bso": {
-                "b": 2,
-                "s": 3,
-                "o": 2
+                "balls": 2,
+                "strikes": 3,
+                "outs": 2
               }
             },
             {
@@ -24832,9 +25084,9 @@
               "calloutText": null,
               "highlight": "NONE",
               "bso": {
-                "b": 1,
-                "s": 3,
-                "o": 2
+                "balls": 1,
+                "strikes": 3,
+                "outs": 2
               }
             },
             {

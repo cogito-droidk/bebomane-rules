@@ -567,6 +567,10 @@
       Boolean(ruleCase.showBatterCircle)
     );
 
+    if (step.baseRunningOverlay) {
+      drawBaseRunningOverlay(ctx, w, h, scale, toPx, step.baseRunningOverlay, eased);
+    }
+
     if (step.ballPath && step.ballPath.length >= 2) {
       drawBallMotion(ctx, h, scale, toPx, step.ballPath, step.ballStyle, step.ballArcHeight || 0, eased);
     }
@@ -588,6 +592,192 @@
       const alpha = Math.min(1, (animProgress - 0.45) / 0.25);
       drawCallout(ctx, w, h, scale, toPx, step.calloutPoint, step.calloutText, alpha);
     }
+  }
+
+
+  function drawBaseRunningOverlay(ctx, w, h, scale, toPx, mode, eased) {
+    const home = toPx(COORDS.HOME);
+    const first = toPx(COORDS.FIRST);
+    const second = toPx(COORDS.SECOND);
+    const third = toPx(COORDS.THIRD);
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const drawArrowHead = (x1, y1, x2, y2, color, size) => {
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - size * Math.cos(ang - 0.45), y2 - size * Math.sin(ang - 0.45));
+      ctx.lineTo(x2 - size * Math.cos(ang + 0.45), y2 - size * Math.sin(ang + 0.45));
+      ctx.closePath();
+      ctx.fill();
+    };
+
+    if (mode === 'FULL_BANANA') {
+      // NG path (red dashed): straight to base, then wide drift outward after each base
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+      ctx.lineWidth = 2.6 * scale;
+      ctx.setLineDash([6 * scale, 5 * scale]);
+      ctx.beginPath();
+      ctx.moveTo(home.x, home.y);
+      ctx.lineTo(first.x, first.y);
+      ctx.quadraticCurveTo(first.x + 26 * scale, first.y - 24 * scale, second.x, second.y);
+      ctx.quadraticCurveTo(second.x - 28 * scale, second.y - 24 * scale, third.x, third.y);
+      ctx.quadraticCurveTo(third.x - 24 * scale, third.y + 24 * scale, home.x, home.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Ideal banana-curve path (green solid): swell slightly BEFORE each base, touch inside corner, exit straight
+      const fIn = { x: first.x - 4 * scale, y: first.y };
+      const sIn = { x: second.x, y: second.y + 4 * scale };
+      const tIn = { x: third.x + 4 * scale, y: third.y };
+
+      ctx.strokeStyle = '#22C55E';
+      ctx.lineWidth = 3.8 * scale;
+      ctx.beginPath();
+      ctx.moveTo(home.x, home.y);
+      // Home -> swell right of 1B line -> 1B inside corner
+      ctx.bezierCurveTo(
+        home.x + 52 * scale, home.y - 34 * scale,
+        first.x + 22 * scale, first.y + 32 * scale,
+        fIn.x, fIn.y
+      );
+      // 1B inside corner -> straight then swell outside 2B -> 2B inside corner
+      ctx.bezierCurveTo(
+        first.x - 24 * scale, first.y - 26 * scale,
+        second.x + 36 * scale, second.y - 16 * scale,
+        sIn.x, sIn.y
+      );
+      // 2B inside corner -> straight then swell outside 3B -> 3B inside corner
+      ctx.bezierCurveTo(
+        second.x - 26 * scale, second.y + 22 * scale,
+        third.x - 26 * scale, third.y - 30 * scale,
+        tIn.x, tIn.y
+      );
+      // 3B inside corner -> straight to home
+      ctx.lineTo(home.x - 4 * scale, home.y - 4 * scale);
+      ctx.stroke();
+
+      drawArrowHead(tIn.x, tIn.y, home.x - 4 * scale, home.y - 4 * scale, '#22C55E', 9 * scale);
+
+      // Highlight inside corners of 1B, 2B, 3B
+      [fIn, sIn, tIn].forEach((pt) => {
+        ctx.fillStyle = '#4ADE80';
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 4.5 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.4 * scale;
+        ctx.stroke();
+      });
+
+      // Compact legend box top-left
+      const lx = 10 * scale, ly = 10 * scale, lw = 148 * scale, lh = 36 * scale;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
+      ctx.beginPath();
+      ctx.roundRect(lx, ly, lw, lh, 6 * scale);
+      ctx.fill();
+      ctx.font = `bold ${9 * scale}px sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+
+      ctx.strokeStyle = '#22C55E';
+      ctx.lineWidth = 2.8 * scale;
+      ctx.beginPath();
+      ctx.moveTo(lx + 8 * scale, ly + 12 * scale);
+      ctx.lineTo(lx + 24 * scale, ly + 12 * scale);
+      ctx.stroke();
+      ctx.fillStyle = '#BBF7D0';
+      ctx.fillText('理想：手前で膨らみ内角', lx + 30 * scale, ly + 12 * scale);
+
+      ctx.strokeStyle = '#EF4444';
+      ctx.lineWidth = 2.2 * scale;
+      ctx.setLineDash([4 * scale, 3 * scale]);
+      ctx.beginPath();
+      ctx.moveTo(lx + 8 * scale, ly + 25 * scale);
+      ctx.lineTo(lx + 24 * scale, ly + 25 * scale);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#FECACA';
+      ctx.fillText('NG：直進→通過後に大回り', lx + 30 * scale, ly + 25 * scale);
+    } else if (mode === 'FIRST_SPRINT') {
+      // Straight sprint through 1st base
+      const endX = first.x + 22 * scale;
+      const endY = first.y - 22 * scale;
+      ctx.strokeStyle = '#38BDF8';
+      ctx.lineWidth = 4 * scale;
+      ctx.beginPath();
+      ctx.moveTo(home.x, home.y);
+      ctx.lineTo(endX, endY);
+      ctx.stroke();
+      drawArrowHead(home.x, home.y, endX, endY, '#38BDF8', 10 * scale);
+
+      // Legend
+      const lx = 10 * scale, ly = 10 * scale, lw = 144 * scale, lh = 24 * scale;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
+      ctx.beginPath();
+      ctx.roundRect(lx, ly, lw, lh, 6 * scale);
+      ctx.fill();
+      ctx.font = `bold ${9.5 * scale}px sans-serif`;
+      ctx.fillStyle = '#BAE6FD';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('内野ゴロ：一直線に駆け抜け', lx + 8 * scale, ly + 12 * scale);
+    } else if (mode === 'FIRST_OVERRUN') {
+      // Rounding 1st base for outfield hit (overrun toward 2nd)
+      const fIn = { x: first.x - 4 * scale, y: first.y };
+      const over = { x: w * 0.69, y: h * 0.51 };
+
+      ctx.strokeStyle = '#22C55E';
+      ctx.lineWidth = 4 * scale;
+      ctx.beginPath();
+      ctx.moveTo(home.x, home.y);
+      ctx.bezierCurveTo(
+        home.x + 52 * scale, home.y - 34 * scale,
+        first.x + 22 * scale, first.y + 32 * scale,
+        fIn.x, fIn.y
+      );
+      ctx.lineTo(over.x, over.y);
+      ctx.stroke();
+      drawArrowHead(fIn.x, fIn.y, over.x, over.y, '#22C55E', 10 * scale);
+
+      // Dashed option arrow toward 2nd if error/fumble
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = 2.4 * scale;
+      ctx.setLineDash([5 * scale, 4 * scale]);
+      ctx.beginPath();
+      ctx.moveTo(over.x, over.y);
+      ctx.lineTo(second.x + 14 * scale, second.y + 14 * scale);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      drawArrowHead(over.x, over.y, second.x + 14 * scale, second.y + 14 * scale, '#FACC15', 8 * scale);
+
+      // Inside corner dot
+      ctx.fillStyle = '#4ADE80';
+      ctx.beginPath();
+      ctx.arc(fIn.x, fIn.y, 4.5 * scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.4 * scale;
+      ctx.stroke();
+
+      // Legend
+      const lx = 10 * scale, ly = 10 * scale, lw = 152 * scale, lh = 24 * scale;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
+      ctx.beginPath();
+      ctx.roundRect(lx, ly, lw, lh, 6 * scale);
+      ctx.fill();
+      ctx.font = `bold ${9.5 * scale}px sans-serif`;
+      ctx.fillStyle = '#BBF7D0';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('ヒット時：膨らんで二塁をうかがう', lx + 8 * scale, ly + 12 * scale);
+    }
+
+    ctx.restore();
   }
 
   function drawBaseballField(ctx, w, h, scale, toPx, showDeadBallLines, highlight, showBatterCircle = false) {
