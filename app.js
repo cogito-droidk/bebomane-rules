@@ -3586,9 +3586,9 @@ function generateQrMatrix(text) {
       {
         name: '捕手の陰＋フレーミング罠（外角低め）',
         answer: 'LEFT', pitch: '死角×フレーミング罠', catcherShadow: true, framing: true,
-        reason: '捕手の陰で外角低めをミットごと内へ引き込まれても、通過位置は外なのでボール！',
-        p0: {x: 1.30, y: 0.12, z: -1.3}, pCross: {x: 1.32, y: 0.06, z: 0.45}, pMitt: {x: 0.72, y: 0.12, z: 1.38},
-        crossLabel: '死角＋ミット移動の二重罠！'
+        reason: 'ベース通過時は枠の外（外角低め）！捕球後にミットを内へ動かしてもボール！',
+        p0: {x: 1.46, y: -0.14, z: -1.3}, pCross: {x: 1.48, y: -0.16, z: 0.45}, pCatch: {x: 1.48, y: -0.16, z: 1.32}, pMitt: {x: 0.86, y: 0.06, z: 1.42},
+        crossLabel: '通過は完全に枠外！'
       },
       {
         name: '上から捕手寄り後端ギリギリかすめ（ドロップ）',
@@ -3671,9 +3671,9 @@ function generateQrMatrix(text) {
       {
         name: '捕手のフレーミング罠（低めボール）',
         answer: 'LEFT', pitch: 'フレーミング罠', framing: true,
-        reason: '捕手がミットを上へ引き上げても、通過位置が膝下なのでボール！',
-        p0: {x: -0.05, y: -0.14, z: -1.3}, pCross: {x: -0.05, y: -0.22, z: 0.45}, pMitt: {x: -0.05, y: 0.25, z: 1.38},
-        crossLabel: 'ミットは上でも通過は低め！'
+        reason: 'ベース通過時は膝下（枠の外）！捕ってからミットを上げてもボール！',
+        p0: {x: -0.05, y: -0.18, z: -1.3}, pCross: {x: -0.05, y: -0.26, z: 0.45}, pCatch: {x: -0.05, y: -0.28, z: 1.32}, pMitt: {x: -0.05, y: 0.16, z: 1.42},
+        crossLabel: '通過は膝下の枠外！'
       }
     ];
 
@@ -3760,11 +3760,13 @@ function generateQrMatrix(text) {
         const mirror = Math.random() < 0.5;
         const mx = (x) => (mirror ? -x : x);
         const batSide = base.catcherShadow ? (mirror ? 'L' : 'R') : (Math.random() < 0.5 ? 'R' : 'L');
+        const rawCatch = base.pCatch || { x: base.pCross.x, y: base.pCross.y, z: 1.32 };
         sgQ = {
           ...base,
           batterSide: batSide,
           p0: { x: mx(base.p0.x), y: base.p0.y, z: base.p0.z },
           pCross: { x: mx(base.pCross.x), y: base.pCross.y, z: base.pCross.z },
+          pCatch: { x: mx(rawCatch.x), y: rawCatch.y, z: rawCatch.z },
           pMitt: { x: mx(base.pMitt.x), y: base.pMitt.y, z: base.pMitt.z }
         };
       }
@@ -4160,11 +4162,12 @@ function generateQrMatrix(text) {
 
       // Side-view ball arc
       const sidePts = [];
+      const pEndSide = sgQ.framing ? sgQ.pCatch : sgQ.pMitt;
       for (let i = 0; i <= 16; i++) {
         const u = i / 16;
-        const bx3 = (1 - u) * (1 - u) * sgQ.p0.x + 2 * (1 - u) * u * sgQ.pCross.x + u * u * sgQ.pMitt.x;
-        const by3 = (1 - u) * (1 - u) * sgQ.p0.y + 2 * (1 - u) * u * sgQ.pCross.y + u * u * sgQ.pMitt.y;
-        const bz3 = (1 - u) * (1 - u) * sgQ.p0.z + 2 * (1 - u) * u * sgQ.pCross.z + u * u * sgQ.pMitt.z;
+        const bx3 = (1 - u) * (1 - u) * sgQ.p0.x + 2 * (1 - u) * u * sgQ.pCross.x + u * u * pEndSide.x;
+        const by3 = (1 - u) * (1 - u) * sgQ.p0.y + 2 * (1 - u) * u * sgQ.pCross.y + u * u * pEndSide.y;
+        const bz3 = (1 - u) * (1 - u) * sgQ.p0.z + 2 * (1 - u) * u * sgQ.pCross.z + u * u * pEndSide.z;
         sidePts.push({ p3: { x: bx3, y: by3, z: bz3 }, sp: toSide(bz3, by3) });
       }
       sgCtx.strokeStyle = 'rgba(250, 204, 21, 0.85)'; sgCtx.lineWidth = 1.5 * scale;
@@ -4176,32 +4179,45 @@ function generateQrMatrix(text) {
       sgCtx.beginPath(); sgCtx.arc(sCross.x, sCross.y, 3 * scale, 0, Math.PI * 2); sgCtx.fill();
       sgCtx.restore();
 
-      // Main 3D quadratic trajectory from p0 -> pCross -> pMitt
+      // Main 3D trajectory:
+      // 0.00..0.58: pitcher p0 -> plate pCross
+      // 0.58..0.78: plate pCross -> catch point pCatch (behind plate; stays outside zone if ball!)
+      // 0.78..1.00: after caught, mitt frames from pCatch -> pMitt
+      const pCatch = sgQ.pCatch || sgQ.pMitt;
       const evalBall3D = (u) => {
-        if (u <= 0.65) {
-          const k = u / 0.65;
+        if (u <= 0.58) {
+          const k = u / 0.58;
           return {
             x: lerp(sgQ.p0.x, sgQ.pCross.x, k),
             y: lerp(sgQ.p0.y, sgQ.pCross.y, k) + Math.sin(k * Math.PI) * 0.06,
             z: lerp(sgQ.p0.z, sgQ.pCross.z, k)
           };
         }
-        const k = (u - 0.65) / 0.35;
+        if (u <= 0.78) {
+          const k = (u - 0.58) / 0.20;
+          return {
+            x: lerp(sgQ.pCross.x, pCatch.x, k),
+            y: lerp(sgQ.pCross.y, pCatch.y, k),
+            z: lerp(sgQ.pCross.z, pCatch.z, k)
+          };
+        }
+        const k = (u - 0.78) / 0.22;
         return {
-          x: lerp(sgQ.pCross.x, sgQ.pMitt.x, k),
-          y: lerp(sgQ.pCross.y, sgQ.pMitt.y, k),
-          z: lerp(sgQ.pCross.z, sgQ.pMitt.z, k)
+          x: lerp(pCatch.x, sgQ.pMitt.x, k),
+          y: lerp(pCatch.y, sgQ.pMitt.y, k),
+          z: lerp(pCatch.z, sgQ.pMitt.z, k)
         };
       };
 
-      // Draw 3D dashed trajectory ribbon
+      // Draw 3D dashed trajectory ribbon (up to catch point)
       sgCtx.save();
       sgCtx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
       sgCtx.lineWidth = 2.2 * scale;
       sgCtx.setLineDash([4 * scale, 3 * scale]);
       sgCtx.beginPath();
+      const maxRibbonT = Math.min(0.78, t);
       for (let i = 0; i <= 20; i++) {
-        const pt3 = evalBall3D((i / 20) * t);
+        const pt3 = evalBall3D((i / 20) * maxRibbonT);
         const pp = proj(pt3.x, pt3.y, pt3.z);
         if (i === 0) sgCtx.moveTo(pp.x, pp.y);
         else sgCtx.lineTo(pp.x, pp.y);
@@ -4209,24 +4225,50 @@ function generateQrMatrix(text) {
       sgCtx.stroke();
       sgCtx.restore();
 
-      // Catcher mitt moving if framing
+      // 3D Catcher Mitt (waits at pCatch, then frames to pMitt after caught at t >= 0.78)
       const cur3 = evalBall3D(t);
       const cross2 = proj(sgQ.pCross.x, sgQ.pCross.y, sgQ.pCross.z);
-      const mittT = Math.max(0, (t - 0.65) / 0.35);
+      const mittT = Math.max(0, (t - 0.78) / 0.22);
       const mitt3 = {
-        x: lerp(sgQ.pCross.x, sgQ.pMitt.x, mittT),
-        y: lerp(sgQ.pCross.y, sgQ.pMitt.y, mittT),
-        z: lerp(sgQ.pCross.z, sgQ.pMitt.z, mittT)
+        x: lerp(pCatch.x, sgQ.pMitt.x, mittT),
+        y: lerp(pCatch.y, sgQ.pMitt.y, mittT),
+        z: lerp(pCatch.z, sgQ.pMitt.z, mittT)
       };
       const mitt2 = proj(mitt3.x, mitt3.y, mitt3.z);
+      const mr = 17.5 * scale;
       sgCtx.save();
-      sgCtx.beginPath(); sgCtx.arc(mitt2.x, mitt2.y, 16 * scale, 0, Math.PI * 2);
-      sgCtx.fillStyle = 'rgba(180, 83, 9, 0.55)'; sgCtx.fill();
-      sgCtx.strokeStyle = '#F59E0B'; sgCtx.lineWidth = 2 * scale; sgCtx.stroke();
+      // Mitt outer leather shell
+      const mGrad = sgCtx.createRadialGradient(mitt2.x - mr * 0.25, mitt2.y - mr * 0.25, mr * 0.15, mitt2.x, mitt2.y, mr);
+      mGrad.addColorStop(0, '#D97706');
+      mGrad.addColorStop(0.7, '#92400E');
+      mGrad.addColorStop(1, '#451A03');
+      sgCtx.beginPath();
+      sgCtx.ellipse(mitt2.x, mitt2.y, mr * 1.05, mr * 0.96, 0, 0, Math.PI * 2);
+      sgCtx.fillStyle = mGrad;
+      sgCtx.fill();
+      sgCtx.strokeStyle = '#FCD34D';
+      sgCtx.lineWidth = 1.6 * scale;
+      sgCtx.stroke();
+      // Mitt inner pocket shadow
+      sgCtx.beginPath();
+      sgCtx.arc(mitt2.x, mitt2.y + 1.5 * scale, mr * 0.56, 0, Math.PI * 2);
+      sgCtx.fillStyle = 'rgba(28, 25, 23, 0.52)';
+      sgCtx.fill();
+      // Mitt web lacing
+      sgCtx.strokeStyle = 'rgba(253, 224, 71, 0.65)';
+      sgCtx.lineWidth = 1.2 * scale;
+      sgCtx.beginPath();
+      sgCtx.moveTo(mitt2.x - mr * 0.4, mitt2.y - mr * 0.55);
+      sgCtx.lineTo(mitt2.x + mr * 0.4, mitt2.y - mr * 0.55);
+      sgCtx.moveTo(mitt2.x - mr * 0.2, mitt2.y - mr * 0.72);
+      sgCtx.lineTo(mitt2.x - mr * 0.2, mitt2.y - mr * 0.36);
+      sgCtx.moveTo(mitt2.x + mr * 0.2, mitt2.y - mr * 0.72);
+      sgCtx.lineTo(mitt2.x + mr * 0.2, mitt2.y - mr * 0.36);
+      sgCtx.stroke();
       sgCtx.restore();
 
       // Plate crossing cyan ring once ball reaches plate
-      if (t >= 0.65) {
+      if (t >= 0.58) {
         sgCtx.save();
         sgCtx.strokeStyle = '#38BDF8'; sgCtx.lineWidth = 2.4 * scale;
         sgCtx.beginPath(); sgCtx.arc(cross2.x, cross2.y, 12.5 * scale, 0, Math.PI * 2); sgCtx.stroke();
