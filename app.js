@@ -26,6 +26,7 @@
 
   let catalog = { categories: [], topics: [] };
   let selectedCategory = null;
+  let selectedSituation = null;
   let searchQuery = '';
   let currentTopic = null;
   let currentCaseIdx = 0;
@@ -55,6 +56,7 @@
     }
     saveFavorites();
     renderCategoryChips();
+    renderSituationChips();
     renderTopicList();
     if (currentTopic && currentTopic.id === topicId) {
       updateDetailFavButton();
@@ -151,12 +153,76 @@
       const matchCat = selectedCategory === '__FAV__'
         ? favorites.has(t.id)
         : (!selectedCategory || t.category === selectedCategory);
+      const matchSit = !selectedSituation ||
+        (t.situation && Array.isArray(t.situation.filterTags) && t.situation.filterTags.includes(selectedSituation));
       const matchQ = !q ||
         t.title.toLowerCase().includes(q) ||
         t.shortSummary.toLowerCase().includes(q) ||
         (t.keywords || []).some((k) => k.toLowerCase().includes(q));
-      return matchCat && matchQ;
+      return matchCat && matchSit && matchQ;
     });
+  }
+
+
+  const SITUATION_FILTERS = [
+    { id: null, label: '場面：すべて' },
+    { id: 'full', label: '満塁' },
+    { id: '3b', label: '3塁' },
+    { id: '2b', label: '2塁' },
+    { id: '1b', label: '1塁' },
+    { id: '12b', label: '1・2塁' },
+    { id: '13b', label: '1・3塁' },
+    { id: '2out', label: '2アウト' }
+  ];
+
+  function renderSituationChips() {
+    const bar = $('situation-chips');
+    if (!bar) return;
+    bar.innerHTML = '';
+    SITUATION_FILTERS.forEach((f) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip' + (selectedSituation === f.id ? ' active' : '');
+      btn.textContent = f.label;
+      btn.onclick = () => {
+        selectedSituation = (selectedSituation === f.id && f.id !== null) ? null : f.id;
+        renderSituationChips();
+        renderTopicList();
+      };
+      bar.appendChild(btn);
+    });
+  }
+
+  function renderMiniDiamondSvg(bases) {
+    const has1 = bases.includes(1);
+    const has2 = bases.includes(2);
+    const has3 = bases.includes(3);
+    const on = '#facc15';
+    const off = '#475569';
+    return `<svg width="32" height="20" viewBox="0 0 36 24" aria-hidden="true">
+      <rect x="14.5" y="2" width="7" height="7" transform="rotate(45 18 5.5)" fill="${has2 ? on : off}"/>
+      <rect x="23.5" y="10" width="7" height="7" transform="rotate(45 27 13.5)" fill="${has1 ? on : off}"/>
+      <rect x="5.5" y="10" width="7" height="7" transform="rotate(45 9 13.5)" fill="${has3 ? on : off}"/>
+    </svg>`;
+  }
+
+  function renderSituationHtml(sit) {
+    if (!sit) return { pillsHtml: '', boxHtml: '' };
+    const pills = [];
+    if (sit.outsLabel) pills.push(`<span class="sit-pill sit-out">${escapeHtml(sit.outsLabel)}</span>`);
+    if (sit.baseLabel) pills.push(`<span class="sit-pill sit-base">${escapeHtml(sit.baseLabel)}</span>`);
+    const pillsHtml = pills.join('');
+
+    let boxHtml = '';
+    if (Array.isArray(sit.bases) && sit.bases.length > 0) {
+      let dotsHtml = '';
+      if (typeof sit.outsDots === 'number') {
+        dotsHtml = `<div class="sit-out-dots">${[0, 1].map((i) => `<span class="sit-out-dot${i < sit.outsDots ? ' on' : ''}"></span>`).join('')}</div>`;
+      }
+      const aria = `${sit.outsLabel || ''} ${sit.baseLabel || ''}`.trim();
+      boxHtml = `<div class="sit-box" title="${escapeHtml(aria)}" aria-label="${escapeHtml(aria)}">${renderMiniDiamondSvg(sit.bases)}${dotsHtml}</div>`;
+    }
+    return { pillsHtml, boxHtml };
   }
 
   function renderCategoryChips() {
@@ -245,18 +311,23 @@
           card.type = 'button';
           card.className = 'topic-card';
           const tagHtml = topic.cases.length > 1
-            ? `<span class="pattern-tag">${topic.cases.length}パターン比較</span>`
+            ? `<span class="pattern-tag">${topic.cases.length}パターン</span>`
+            : '';
+          const sitData = renderSituationHtml(topic.situation);
+          const sitRowHtml = (sitData.pillsHtml || tagHtml)
+            ? `<div class="sit-row">${sitData.pillsHtml}${tagHtml}</div>`
             : '';
           const isFav = favorites.has(topic.id);
           card.innerHTML = `
             <div class="topic-card-main">
+              ${sitRowHtml}
               <div class="topic-card-top">
                 <span class="topic-card-title">${escapeHtml(topic.title)}</span>
-                ${tagHtml}
               </div>
               <p class="topic-card-summary">${escapeHtml(topic.shortSummary)}</p>
             </div>
             <div class="card-right-actions">
+              ${sitData.boxHtml}
               <button type="button" class="card-fav-btn${isFav ? ' active' : ''}" aria-label="お気に入り">${isFav ? '★' : '☆'}</button>
               <svg class="chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
             </div>
@@ -579,12 +650,36 @@
     if (prevStep && prevStep.actors) {
       prevStep.actors.forEach((a) => { prevMap[a.id] = a.position; });
     }
-    (step.actors || []).forEach((actor) => {
-      const startPos = prevMap[actor.id] || actor.position;
-      const interp = {
-        x: lerp(startPos.x, actor.position.x, eased),
-        y: lerp(startPos.y, actor.position.y, eased),
+    const evalCurvePt = (p0, p1, p2, p3, t) => {
+      const u = 1 - t;
+      return {
+        x: u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x,
+        y: u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y
       };
+    };
+    const evalCurvePath = (segs, t) => {
+      const n = segs.length;
+      const scaled = Math.min(n - 0.0001, Math.max(0, t * n));
+      const idx = Math.floor(scaled);
+      const lt = scaled - idx;
+      const s = segs[idx];
+      if (s.type === 'line') {
+        return { x: lerp(s.p0.x, s.p1.x, lt), y: lerp(s.p0.y, s.p1.y, lt) };
+      }
+      return evalCurvePt(s.p0, s.p1, s.p2, s.p3, lt);
+    };
+
+    (step.actors || []).forEach((actor) => {
+      let interp;
+      if (Array.isArray(actor.curvePath) && actor.curvePath.length > 0) {
+        interp = evalCurvePath(actor.curvePath, eased);
+      } else {
+        const startPos = prevMap[actor.id] || actor.position;
+        interp = {
+          x: lerp(startPos.x, actor.position.x, eased),
+          y: lerp(startPos.y, actor.position.y, eased),
+        };
+      }
       drawActor(ctx, scale, toPx, actor, interp, animProgress);
     });
 
@@ -600,6 +695,12 @@
     const first = toPx(COORDS.FIRST);
     const second = toPx(COORDS.SECOND);
     const third = toPx(COORDS.THIRD);
+
+    // Normalized inside corners matching actor curvePath
+    const fIn = toPx({ x: 0.748, y: 0.580 });
+    const sIn = toPx({ x: 0.500, y: 0.352 });
+    const tIn = toPx({ x: 0.252, y: 0.580 });
+    const hEnd = toPx({ x: 0.488, y: 0.828 });
 
     ctx.save();
     ctx.lineCap = 'round';
@@ -630,40 +731,26 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Ideal banana-curve path (green solid): swell slightly BEFORE each base, touch inside corner, exit straight
-      const fIn = { x: first.x - 4 * scale, y: first.y };
-      const sIn = { x: second.x, y: second.y + 4 * scale };
-      const tIn = { x: third.x + 4 * scale, y: third.y };
+      // Ideal green curve (exact same normalized control points as curvePath)
+      const c1a = toPx({ x: 0.644, y: 0.745 });
+      const c1b = toPx({ x: 0.822, y: 0.668 });
+      const c2a = toPx({ x: 0.680, y: 0.508 });
+      const c2b = toPx({ x: 0.600, y: 0.296 });
+      const c3a = toPx({ x: 0.428, y: 0.412 });
+      const c3b = toPx({ x: 0.180, y: 0.496 });
 
       ctx.strokeStyle = '#22C55E';
       ctx.lineWidth = 3.8 * scale;
       ctx.beginPath();
       ctx.moveTo(home.x, home.y);
-      // Home -> swell right of 1B line -> 1B inside corner
-      ctx.bezierCurveTo(
-        home.x + 52 * scale, home.y - 34 * scale,
-        first.x + 22 * scale, first.y + 32 * scale,
-        fIn.x, fIn.y
-      );
-      // 1B inside corner -> straight then swell outside 2B -> 2B inside corner
-      ctx.bezierCurveTo(
-        first.x - 24 * scale, first.y - 26 * scale,
-        second.x + 36 * scale, second.y - 16 * scale,
-        sIn.x, sIn.y
-      );
-      // 2B inside corner -> straight then swell outside 3B -> 3B inside corner
-      ctx.bezierCurveTo(
-        second.x - 26 * scale, second.y + 22 * scale,
-        third.x - 26 * scale, third.y - 30 * scale,
-        tIn.x, tIn.y
-      );
-      // 3B inside corner -> straight to home
-      ctx.lineTo(home.x - 4 * scale, home.y - 4 * scale);
+      ctx.bezierCurveTo(c1a.x, c1a.y, c1b.x, c1b.y, fIn.x, fIn.y);
+      ctx.bezierCurveTo(c2a.x, c2a.y, c2b.x, c2b.y, sIn.x, sIn.y);
+      ctx.bezierCurveTo(c3a.x, c3a.y, c3b.x, c3b.y, tIn.x, tIn.y);
+      ctx.lineTo(hEnd.x, hEnd.y);
       ctx.stroke();
 
-      drawArrowHead(tIn.x, tIn.y, home.x - 4 * scale, home.y - 4 * scale, '#22C55E', 9 * scale);
+      drawArrowHead(tIn.x, tIn.y, hEnd.x, hEnd.y, '#22C55E', 9 * scale);
 
-      // Highlight inside corners of 1B, 2B, 3B
       [fIn, sIn, tIn].forEach((pt) => {
         ctx.fillStyle = '#4ADE80';
         ctx.beginPath();
@@ -674,9 +761,8 @@
         ctx.stroke();
       });
 
-      // Compact legend box top-left
-      const lx = 10 * scale, ly = 10 * scale, lw = 148 * scale, lh = 36 * scale;
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
+      const lx = 10 * scale, ly = 10 * scale, lw = 154 * scale, lh = 36 * scale;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
       ctx.beginPath();
       ctx.roundRect(lx, ly, lw, lh, 6 * scale);
       ctx.fill();
@@ -691,7 +777,7 @@
       ctx.lineTo(lx + 24 * scale, ly + 12 * scale);
       ctx.stroke();
       ctx.fillStyle = '#BBF7D0';
-      ctx.fillText('理想：手前で膨らみ内角', lx + 30 * scale, ly + 12 * scale);
+      ctx.fillText('理想：手前で膨らみ内角踏み', lx + 30 * scale, ly + 12 * scale);
 
       ctx.strokeStyle = '#EF4444';
       ctx.lineWidth = 2.2 * scale;
@@ -704,20 +790,17 @@
       ctx.fillStyle = '#FECACA';
       ctx.fillText('NG：直進→通過後に大回り', lx + 30 * scale, ly + 25 * scale);
     } else if (mode === 'FIRST_SPRINT') {
-      // Straight sprint through 1st base
-      const endX = first.x + 22 * scale;
-      const endY = first.y - 22 * scale;
+      const endPt = toPx({ x: 0.825, y: 0.515 });
       ctx.strokeStyle = '#38BDF8';
       ctx.lineWidth = 4 * scale;
       ctx.beginPath();
       ctx.moveTo(home.x, home.y);
-      ctx.lineTo(endX, endY);
+      ctx.lineTo(endPt.x, endPt.y);
       ctx.stroke();
-      drawArrowHead(home.x, home.y, endX, endY, '#38BDF8', 10 * scale);
+      drawArrowHead(home.x, home.y, endPt.x, endPt.y, '#38BDF8', 10 * scale);
 
-      // Legend
-      const lx = 10 * scale, ly = 10 * scale, lw = 144 * scale, lh = 24 * scale;
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
+      const lx = 10 * scale, ly = 10 * scale, lw = 148 * scale, lh = 24 * scale;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
       ctx.beginPath();
       ctx.roundRect(lx, ly, lw, lh, 6 * scale);
       ctx.fill();
@@ -727,24 +810,19 @@
       ctx.textBaseline = 'middle';
       ctx.fillText('内野ゴロ：一直線に駆け抜け', lx + 8 * scale, ly + 12 * scale);
     } else if (mode === 'FIRST_OVERRUN') {
-      // Rounding 1st base for outfield hit (overrun toward 2nd)
-      const fIn = { x: first.x - 4 * scale, y: first.y };
-      const over = { x: w * 0.69, y: h * 0.51 };
+      const c1a = toPx({ x: 0.644, y: 0.745 });
+      const c1b = toPx({ x: 0.822, y: 0.668 });
+      const over = toPx({ x: 0.670, y: 0.495 });
 
       ctx.strokeStyle = '#22C55E';
       ctx.lineWidth = 4 * scale;
       ctx.beginPath();
       ctx.moveTo(home.x, home.y);
-      ctx.bezierCurveTo(
-        home.x + 52 * scale, home.y - 34 * scale,
-        first.x + 22 * scale, first.y + 32 * scale,
-        fIn.x, fIn.y
-      );
+      ctx.bezierCurveTo(c1a.x, c1a.y, c1b.x, c1b.y, fIn.x, fIn.y);
       ctx.lineTo(over.x, over.y);
       ctx.stroke();
       drawArrowHead(fIn.x, fIn.y, over.x, over.y, '#22C55E', 10 * scale);
 
-      // Dashed option arrow toward 2nd if error/fumble
       ctx.strokeStyle = '#FACC15';
       ctx.lineWidth = 2.4 * scale;
       ctx.setLineDash([5 * scale, 4 * scale]);
@@ -755,7 +833,6 @@
       ctx.setLineDash([]);
       drawArrowHead(over.x, over.y, second.x + 14 * scale, second.y + 14 * scale, '#FACC15', 8 * scale);
 
-      // Inside corner dot
       ctx.fillStyle = '#4ADE80';
       ctx.beginPath();
       ctx.arc(fIn.x, fIn.y, 4.5 * scale, 0, Math.PI * 2);
@@ -764,9 +841,8 @@
       ctx.lineWidth = 1.4 * scale;
       ctx.stroke();
 
-      // Legend
-      const lx = 10 * scale, ly = 10 * scale, lw = 152 * scale, lh = 24 * scale;
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
+      const lx = 10 * scale, ly = 10 * scale, lw = 158 * scale, lh = 24 * scale;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
       ctx.beginPath();
       ctx.roundRect(lx, ly, lw, lh, 6 * scale);
       ctx.fill();
