@@ -1549,3 +1549,117 @@ html, body {
 .qr-actions .ctrl-btn {
   flex: 1;
 }
+
+/* --- 作戦盤パネル折りたたみ（アイコンのみバー） --- */
+.board-mini-bar {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  height: 100%;
+  overflow-y: auto;
+}
+
+.board-mini-btn {
+  width: 40px;
+  height: 36px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.board-mini-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.board-mini-btn:active {
+  transform: scale(0.95);
+}
+
+.board-full-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.board-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.board-panel-head .board-section-label {
+  margin-bottom: 0;
+}
+
+.board-collapse-btn {
+  display: none;
+  align-items: center;
+  gap: 3px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.board-collapse-btn:active {
+  transform: scale(0.96);
+}
+
+@media (min-width: 840px), (orientation: landscape) and (max-height: 540px) {
+  .board-collapse-btn {
+    display: inline-flex;
+  }
+
+  .board-layout.is-collapsed {
+    grid-template-columns: minmax(0, 1fr) 52px !important;
+    gap: 6px;
+  }
+
+  .board-layout.is-collapsed .board-full-controls {
+    display: none;
+  }
+
+  .board-layout.is-collapsed .board-mini-bar {
+    display: flex;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .board-full-controls {
+    gap: 6px;
+  }
+  .board-mini-bar {
+    gap: 4px;
+    padding: 4px 3px;
+  }
+  .board-mini-btn {
+    width: 38px;
+    height: 32px;
+    font-size: 0.88rem;
+  }
+}

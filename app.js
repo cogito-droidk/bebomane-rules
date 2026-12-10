@@ -2339,7 +2339,7 @@
 
   function setBoardMode(mode) {
     boardMode = mode;
-    document.querySelectorAll('.board-tool-btn[data-mode]').forEach((btn) => {
+    document.querySelectorAll('.board-tool-btn[data-mode], .board-mini-btn[data-mode]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.mode === mode);
     });
     const canvas = $('board-canvas');
@@ -2513,23 +2513,45 @@
     $('btn-board').addEventListener('click', () => openBoard(true));
     $('btn-board-back').addEventListener('click', () => closeBoard(false));
 
-    document.querySelectorAll('.board-tool-btn[data-mode]').forEach((btn) => {
+    document.querySelectorAll('.board-tool-btn[data-mode], .board-mini-btn[data-mode]').forEach((btn) => {
       btn.addEventListener('click', () => setBoardMode(btn.dataset.mode));
     });
 
-    $('btn-board-undo').addEventListener('click', () => {
+    const doBoardUndo = () => {
       if (boardStrokes.length > 0) {
         boardStrokes.pop();
         drawBoardCanvas();
       }
-    });
-
-    $('btn-board-clear-lines').addEventListener('click', () => {
+    };
+    const doBoardClearLines = () => {
       boardStrokes = [];
       boardActiveStroke = null;
       drawBoardCanvas();
       showToast('描いた線を消去しました');
-    });
+    };
+    const doBoardResetDefault = () => {
+      boardTokens = makeBoardPreset('default');
+      boardStrokes = [];
+      boardActiveStroke = null;
+      drawBoardCanvas();
+      showToast('初期配置にリセットしました');
+    };
+
+    $('btn-board-undo').addEventListener('click', doBoardUndo);
+    $('btn-mini-undo').addEventListener('click', doBoardUndo);
+    $('btn-board-clear-lines').addEventListener('click', doBoardClearLines);
+    $('btn-mini-clear').addEventListener('click', doBoardClearLines);
+    $('btn-mini-reset').addEventListener('click', doBoardResetDefault);
+
+    const toggleBoardCollapse = (collapsed) => {
+      const layout = document.querySelector('.board-layout');
+      if (!layout) return;
+      layout.classList.toggle('is-collapsed', collapsed);
+      requestAnimationFrame(drawBoardCanvas);
+      setTimeout(drawBoardCanvas, 60);
+    };
+    $('btn-board-collapse').addEventListener('click', () => toggleBoardCollapse(true));
+    $('btn-board-expand').addEventListener('click', () => toggleBoardCollapse(false));
 
     $('btn-board-umpires').addEventListener('click', () => {
       boardShowUmpires = !boardShowUmpires;

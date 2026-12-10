@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#1B5E20">
   <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
   <meta name="description" content="少年野球・初心者向けの野球ルール・実戦連係・審判メカニクスをアニメーション付き2D/3D図解でわかりやすく解説（全78項目）。">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,15 +14,8 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="icon.svg">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=16">
-  <script>
-    (function () {
-      var saved = localStorage.getItem('bebomane-theme');
-      if (saved === 'light' || saved === 'dark') {
-        document.documentElement.setAttribute('data-theme', saved);
-      }
-    })();
-  </script>
+  <link rel="stylesheet" href="style.css?v=17">
+  <script src="theme-init.js?v=17"></script>
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -197,17 +191,32 @@
           </div>
 
           <div class="board-controls-col">
-            <!-- モード・描画ツールバー -->
-            <div class="board-panel">
-              <p class="board-section-label">操作・ペンツール</p>
-              <div class="board-toolbar" role="toolbar" aria-label="作戦盤ツール">
-                <button id="btn-mode-move" class="board-tool-btn active" type="button" data-mode="move">👆 駒移動</button>
-                <button id="btn-mode-pen-yellow" class="board-tool-btn" type="button" data-mode="pen-yellow">✏️ 黄矢印</button>
-                <button id="btn-mode-pen-red" class="board-tool-btn" type="button" data-mode="pen-red">✏️ 赤矢印</button>
-                <button id="btn-board-undo" class="board-tool-btn" type="button" title="線を1つ戻す">↩ 戻す</button>
-                <button id="btn-board-clear-lines" class="board-tool-btn" type="button" title="描いた線をすべて消す">🧹 線消去</button>
-              </div>
+            <!-- 折りたたみ時のスリムアイコンバー（横向き・広幅専用） -->
+            <div class="board-mini-bar" aria-label="クイック操作バー">
+              <button id="btn-board-expand" class="board-mini-btn" type="button" title="パネルを展開" aria-label="パネルを展開">◀</button>
+              <button class="board-mini-btn active" type="button" data-mode="move" title="駒移動" aria-label="駒移動">👆</button>
+              <button class="board-mini-btn" type="button" data-mode="pen-yellow" title="黄矢印ペン" aria-label="黄矢印ペン">🟡</button>
+              <button class="board-mini-btn" type="button" data-mode="pen-red" title="赤矢印ペン" aria-label="赤矢印ペン">🔴</button>
+              <button id="btn-mini-undo" class="board-mini-btn" type="button" title="線を1つ戻す" aria-label="線を1つ戻す">↩</button>
+              <button id="btn-mini-clear" class="board-mini-btn" type="button" title="線を全消去" aria-label="線を全消去">🧹</button>
+              <button id="btn-mini-reset" class="board-mini-btn" type="button" title="定位置へリセット" aria-label="定位置へリセット">🔄</button>
             </div>
+
+            <div class="board-full-controls">
+              <!-- モード・描画ツールバー -->
+              <div class="board-panel">
+                <div class="board-panel-head">
+                  <p class="board-section-label">操作・ペンツール</p>
+                  <button id="btn-board-collapse" class="board-collapse-btn" type="button" title="アイコンのみに畳む" aria-label="アイコンのみに畳む">▶ 畳む</button>
+                </div>
+                <div class="board-toolbar" role="toolbar" aria-label="作戦盤ツール">
+                  <button id="btn-mode-move" class="board-tool-btn active" type="button" data-mode="move">👆 駒移動</button>
+                  <button id="btn-mode-pen-yellow" class="board-tool-btn" type="button" data-mode="pen-yellow">✏️ 黄矢印</button>
+                  <button id="btn-mode-pen-red" class="board-tool-btn" type="button" data-mode="pen-red">✏️ 赤矢印</button>
+                  <button id="btn-board-undo" class="board-tool-btn" type="button" title="線を1つ戻す">↩ 戻す</button>
+                  <button id="btn-board-clear-lines" class="board-tool-btn" type="button" title="描いた線をすべて消す">🧹 線消去</button>
+                </div>
+              </div>
 
             <!-- 配置プリセット -->
             <div class="board-presets-block">
@@ -223,6 +232,7 @@
             </div>
 
             <p class="board-tip">※ 「黄矢印・赤矢印」モードで送球ルートや走塁コースを指で描けます。プリセットを押すと駒を初期位置へ戻せます。</p>
+            </div>
           </div>
         </div>
       </main>
@@ -297,6 +307,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>
