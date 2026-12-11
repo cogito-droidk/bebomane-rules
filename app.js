@@ -2365,23 +2365,88 @@
     const end = toPx(pathPoints[pathPoints.length - 1]);
     const midX = (start.x + end.x) / 2;
     const midY = (start.y + end.y) / 2 - arcHeight * h;
+    const segLen = Math.hypot(end.x - start.x, end.y - start.y);
 
     let lineColor = 'transparent';
-    if (style === 'THROW') lineColor = 'rgba(255, 213, 79, 0.65)';
-    else if (style === 'FLY') lineColor = 'rgba(255, 255, 255, 0.55)';
-    else if (style === 'GROUND') lineColor = 'rgba(255, 213, 79, 0.50)';
-    else if (style === 'PITCH') lineColor = 'rgba(56, 189, 248, 0.65)';
+    let dash = [6 * scale, 5 * scale];
+    let badgeText = '';
+    let badgeBg = 'rgba(15, 23, 42, 0.78)';
+    let badgeFg = '#FFFFFF';
+    if (style === 'THROW') {
+      lineColor = 'rgba(250, 204, 21, 0.85)';
+      dash = [5 * scale, 4 * scale];
+      badgeText = '送球';
+      badgeBg = 'rgba(113, 63, 18, 0.86)';
+      badgeFg = '#FEF08A';
+    } else if (style === 'FLY') {
+      lineColor = 'rgba(255, 255, 255, 0.78)';
+      dash = [7 * scale, 5 * scale];
+      badgeText = 'フライ';
+      badgeBg = 'rgba(15, 23, 42, 0.80)';
+      badgeFg = '#FFFFFF';
+    } else if (style === 'GROUND') {
+      lineColor = 'rgba(251, 146, 60, 0.88)';
+      dash = [];
+      badgeText = '打球';
+      badgeBg = 'rgba(154, 52, 18, 0.88)';
+      badgeFg = '#FFEDD5';
+    } else if (style === 'PITCH') {
+      lineColor = 'rgba(56, 189, 248, 0.78)';
+      dash = [4 * scale, 4 * scale];
+      badgeText = '投球';
+      badgeBg = 'rgba(12, 74, 110, 0.84)';
+      badgeFg = '#BAE6FD';
+    }
 
     if (style !== 'NONE') {
       ctx.save();
+      // Batted-ball contact burst at start point so hits vs catcher throws are unmistakably clear
+      if (style === 'GROUND' || style === 'FLY') {
+        ctx.beginPath();
+        ctx.arc(start.x, start.y, 7.5 * scale, 0, Math.PI * 2);
+        ctx.strokeStyle = style === 'GROUND' ? 'rgba(251, 146, 60, 0.9)' : 'rgba(255, 255, 255, 0.9)';
+        ctx.lineWidth = 2 * scale;
+        ctx.stroke();
+      }
+
       ctx.beginPath();
       ctx.moveTo(start.x, start.y);
       if (arcHeight > 0) ctx.quadraticCurveTo(midX, midY, end.x, end.y);
       else ctx.lineTo(end.x, end.y);
       ctx.strokeStyle = lineColor;
-      ctx.lineWidth = 2 * scale;
-      ctx.setLineDash([6 * scale, 5 * scale]);
+      ctx.lineWidth = (style === 'GROUND' ? 2.4 : 2.1) * scale;
+      ctx.setLineDash(dash);
       ctx.stroke();
+
+      // Arrowhead for THROW so throw direction is instantly readable
+      if (style === 'THROW' && segLen > 24 * scale) {
+        const ang = Math.atan2(end.y - (arcHeight > 0 ? midY : start.y), end.x - (arcHeight > 0 ? midX : start.x));
+        const headLen = 7.5 * scale;
+        ctx.setLineDash([]);
+        ctx.fillStyle = lineColor;
+        ctx.beginPath();
+        ctx.moveTo(end.x, end.y);
+        ctx.lineTo(end.x - headLen * Math.cos(ang - 0.45), end.y - headLen * Math.sin(ang - 0.45));
+        ctx.lineTo(end.x - headLen * Math.cos(ang + 0.45), end.y - headLen * Math.sin(ang + 0.45));
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Compact trajectory label pill ('打球' / 'フライ' / '送球' / '投球') when path is long enough
+      if (badgeText && segLen > 42 * scale) {
+        const lx = 0.25 * start.x + 0.5 * midX + 0.25 * end.x;
+        const ly = 0.25 * start.y + 0.5 * midY + 0.25 * end.y - 10 * scale;
+        ctx.font = `700 ${8.5 * scale}px sans-serif`;
+        const tw = ctx.measureText(badgeText).width;
+        const bw = tw + 10 * scale;
+        const bh = 14 * scale;
+        ctx.fillStyle = badgeBg;
+        roundRect(ctx, lx - bw / 2, ly - bh / 2, bw, bh, 7 * scale, true, false);
+        ctx.fillStyle = badgeFg;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(badgeText, lx, ly + 0.5 * scale);
+      }
       ctx.restore();
     }
 

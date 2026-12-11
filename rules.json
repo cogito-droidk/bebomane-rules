@@ -1702,6 +1702,17 @@
                     "x": 0.76,
                     "y": 0.58
                   }
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ]
             },
@@ -12309,6 +12320,28 @@
                     "x": 0.5,
                     "y": 0.34
                   }
+                },
+                {
+                  "id": "3b",
+                  "label": "5三",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.24,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r3",
+                  "label": "走3",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.24,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ]
             },
@@ -14880,6 +14913,17 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "r3",
+                  "label": "走3",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.24,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ],
               "ballPath": [],
@@ -14891,7 +14935,7 @@
               "bso": null
             },
             {
-              "title": "① 内野4人がベースラインより前へ",
+              "title": "② 内野4人がベースラインより前へ",
               "description": "1B・2B・SS・3Bが定位置より5〜8m前へ出ます。ゴロを捕ったら即座に本塁へ送球する準備をします。",
               "statusBadge": "前進守備",
               "statusTone": "WARNING",
@@ -15068,6 +15112,17 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "r3",
+                  "label": "走3",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.24,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ],
               "ballPath": [],
@@ -15079,7 +15134,7 @@
               "bso": null
             },
             {
-              "title": "① 定位置と前進の中間に構える",
+              "title": "② 定位置と前進の中間に構える",
               "description": "強い正面のゴロなら本塁へ、三遊間・二遊間の深い打球なら一塁で確実にアウトを取ります。",
               "statusBadge": "中間守備",
               "statusTone": "INFO",
@@ -15256,6 +15311,17 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ],
               "ballPath": [],
@@ -15267,7 +15333,7 @@
               "bso": null
             },
             {
-              "title": "① 二遊間が二塁ベース寄りに絞る",
+              "title": "② 二遊間が二塁ベース寄りに絞る",
               "description": "二塁手と遊撃手が定位置より二塁ベース寄り・2〜3歩前に構え、一塁手は走者ケアでベースにつきます。",
               "statusBadge": "ゲッツー隊形",
               "statusTone": "GOOD",
