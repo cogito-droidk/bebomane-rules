@@ -1503,7 +1503,7 @@
           "label": "ボールデッドの主な種類",
           "verdict": "試合が止まる代表的な場面を覚えよう！",
           "verdictTone": "WARNING",
-          "summary": "ファウル・死球・タイム・打撃妨害・フェンス越え・ベンチ入り・ボーク・球審の防具挟まり等でボールデッドになります。",
+          "summary": "ファウル・死球・タイム・フェンス越え・ベンチ入り・守備妨害・球審の防具挟まり等で即ボールデッドになります（※打撃妨害やボークはプレーの結果を見て適用する遅延ボールデッド）。",
           "steps": [
             {
               "statusBadge": "打撃・投球の停止",
@@ -1527,8 +1527,8 @@
               "calloutText": "ファウル/死球/防具挟まり",
               "highlight": "NONE",
               "bso": null,
-              "title": "① 打撃・投球系（ファウル・死球・打撃妨害）",
-              "description": "ファウルボール、デッドボール（死球）、捕手ミットへの打撃妨害、球審のマスクや防具にボールが挟まったときは即停止！",
+              "title": "① 打撃・投球系（ファウル・死球・防具挟まり）",
+              "description": "ファウルボール、デッドボール（死球）、球審のマスクや防具にボールが挟まったときは即ボールデッドで停止！（※捕手への打撃妨害はプレー終了後に適用する遅延ボールデッドです）",
               "actors": [
                 {
                   "highlighted": false,
@@ -1627,8 +1627,8 @@
               "calloutText": "審判の「タイム！」",
               "highlight": "NONE",
               "bso": null,
-              "title": "③ 審判宣告系（タイム・ボーク・守備妨害）",
-              "description": "審判が「タイム！」をかけたとき、ボークや守備妨害が起きたときもボールデッドになります。",
+              "title": "③ 審判宣告系（タイム・守備妨害・ボーク等）",
+              "description": "審判が「タイム！」をかけたときや守備妨害が起きたときは即ボールデッド。ボークも投球が止まればボールデッドになります（※投球が続いて全員進塁した場合はプレーが生きる遅延ボールデッド）。",
               "actors": [
                 {
                   "highlighted": true,
@@ -7142,7 +7142,7 @@
               "highlight": "NONE",
               "bso": null,
               "title": "② 審判が「ボーク！」を宣告",
-              "description": "走者を騙す反則動作と判定され、審判がボークを宣告します（ボールデッド）。",
+              "description": "走者を騙す反則動作と判定され、審判が「ボーク！」を宣告します。投球が止まればボールデッドです（※そのまま投げて打者・全走者が1個以上進塁した場合はプレーの結果がそのまま生きる遅延ボールデッド）。",
               "actors": [
                 {
                   "highlighted": true,
@@ -11566,8 +11566,8 @@
                   "y": 0.18
                 }
               ],
-              "ballStyle": "FLY",
-              "ballArcHeight": 0.14,
+              "ballStyle": "GROUND",
+              "ballArcHeight": 0.04,
               "calloutPoint": null,
               "calloutText": null,
               "highlight": "NONE",
@@ -11628,11 +11628,11 @@
                   "label": "打",
                   "role": "RUNNER",
                   "position": {
-                    "x": 0.62,
-                    "y": 0.72
+                    "x": 0.76,
+                    "y": 0.58
                   },
                   "highlighted": false,
-                  "isOut": true
+                  "isOut": false
                 }
               ],
               "ballPath": [],
@@ -11692,6 +11692,17 @@
                   "position": {
                     "x": 0.38,
                     "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.64,
+                    "y": 0.46
                   },
                   "highlighted": false,
                   "isOut": false
@@ -11763,6 +11774,17 @@
                   },
                   "highlighted": false,
                   "isOut": true
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ],
               "ballPath": [
@@ -21701,7 +21723,7 @@
             },
             {
               "title": "② 走者1塁のみ＋3審ゴーアウト → 球審が三塁へ",
-              "description": "「サード行くぞ！」と声を出して三塁ベースへ移動。本塁が空くため、一塁審が状況を見て本塁カバーへ動きます。",
+              "description": "打球が落ちて長打になり、1塁走者が三塁を狙います。球審は「サード行くぞ！」と声を出して三塁ベースへ移動し、空いた本塁は一塁審が状況を見てカバーします。",
               "statusBadge": "球審が三塁カバー",
               "statusTone": "GOOD",
               "actors": [
@@ -21797,11 +21819,11 @@
                   "label": "打",
                   "role": "RUNNER",
                   "position": {
-                    "x": 0.62,
-                    "y": 0.72
+                    "x": 0.76,
+                    "y": 0.58
                   },
                   "highlighted": false,
-                  "isOut": true
+                  "isOut": false
                 }
               ],
               "ballPath": [],
@@ -22178,7 +22200,7 @@
                     "x": 0.5,
                     "y": 0.87
                   },
-                  "highlighted": false,
+                  "highlighted": true,
                   "isOut": false
                 },
                 {
@@ -22215,17 +22237,8 @@
                   "isOut": false
                 }
               ],
-              "ballPath": [
-                {
-                  "x": 0.5,
-                  "y": 0.87
-                },
-                {
-                  "x": 0.82,
-                  "y": 0.53
-                }
-              ],
-              "ballStyle": "THROW",
+              "ballPath": [],
+              "ballStyle": "NONE",
               "ballArcHeight": 0.0,
               "calloutPoint": {
                 "x": 0.82,
@@ -22362,17 +22375,8 @@
                   "isOut": false
                 }
               ],
-              "ballPath": [
-                {
-                  "x": 0.5,
-                  "y": 0.87
-                },
-                {
-                  "x": 0.18,
-                  "y": 0.53
-                }
-              ],
-              "ballStyle": "THROW",
+              "ballPath": [],
+              "ballStyle": "NONE",
               "ballArcHeight": 0.0,
               "calloutPoint": {
                 "x": 0.18,
@@ -23147,7 +23151,7 @@
           "label": "球審の基本アクション一覧",
           "verdict": "大きく・ハッキリ・迷いなく提示するのが鉄則",
           "verdictTone": "INFO",
-          "summary": "審判のジェスチャーは選手・ベンチ・スコアラー全員へのメッセージです。特に「マスクは左手」「カウントは左がB・右がS」は最初に覚えておきたい基本です。",
+          "summary": "審判のジェスチャーは選手・ベンチ・スコアラー全員へのメッセージです。特に「マスクは左手」「カウントは球審の左手がB・右手がS」は最初に覚えておきたい基本です。",
           "steps": [
             {
               "title": "① プレイ／タイム・ファウル",
@@ -23227,7 +23231,7 @@
             },
             {
               "title": "④ カウント提示（左手＝ボール、右手＝ストライク）",
-              "description": "カウントを示すときは、球場全体から見て「左がB・右がS」になるよう左手でボール数・右手でストライク数を高く掲げます（例：2ボール1ストライク）。",
+              "description": "カウントを示すときは、球審自身の左手でボール数（B）・右手でストライク数（S）を高く掲げます（例：2ボール1ストライク）。投手やスタンド正面から見ると左がS・右がBになります。",
               "statusBadge": "左＝B ／ 右＝S",
               "statusTone": "INFO",
               "actors": [],
