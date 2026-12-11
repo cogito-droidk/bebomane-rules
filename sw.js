@@ -1,10 +1,10 @@
-const CACHE_NAME = 'bebomane-rules-v40';
+const CACHE_NAME = 'bebomane-rules-v41';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=40',
-  './theme-init.js?v=40',
-  './app.js?v=40',
+  './style.css?v=41',
+  './theme-init.js?v=41',
+  './app.js?v=41',
   './rules.json',
   './manifest.json',
   './icon.svg'

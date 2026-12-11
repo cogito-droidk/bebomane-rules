@@ -833,10 +833,10 @@
                   "isOut": false,
                   "id": "b",
                   "label": "打",
-                  "role": "RUNNER",
+                  "role": "BATTER",
                   "position": {
-                    "x": 0.64,
-                    "y": 0.7
+                    "x": 0.44,
+                    "y": 0.84
                   }
                 },
                 {
@@ -4381,6 +4381,17 @@
                     "x": 0.44,
                     "y": 0.42
                   }
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ]
             },
@@ -4429,6 +4440,17 @@
                     "x": 0.44,
                     "y": 0.42
                   }
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": true
                 }
               ]
             },
@@ -4569,23 +4591,36 @@
                     "x": 0.5,
                     "y": 0.18
                   }
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.9
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ]
             },
             {
               "statusBadge": "捕球→スタート！",
               "statusTone": "GOOD",
-              "ballPath": [
-                {
-                  "x": 0.5,
-                  "y": 0.18
-                },
-                {
-                  "x": 0.5,
-                  "y": 0.91
-                }
-              ],
-              "ballStyle": "THROW",
+              "ballPath": [],
+              "ballStyle": "NONE",
               "ballArcHeight": 0.08,
               "calloutPoint": null,
               "calloutText": null,
@@ -4601,8 +4636,8 @@
                   "label": "走3",
                   "role": "RUNNER",
                   "position": {
-                    "x": 0.37,
-                    "y": 0.71
+                    "x": 0.44,
+                    "y": 0.78
                   }
                 },
                 {
@@ -4624,17 +4659,37 @@
                   "role": "FIELDER",
                   "position": {
                     "x": 0.5,
-                    "y": 0.91
+                    "y": 0.9
                   }
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": true
                 }
               ]
             },
             {
               "statusBadge": "+1点 犠牲フライ！",
               "statusTone": "GOOD",
-              "ballPath": [],
-              "ballStyle": "NONE",
-              "ballArcHeight": 0.0,
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.18
+                },
+                {
+                  "x": 0.5,
+                  "y": 0.9
+                }
+              ],
+              "ballStyle": "THROW",
+              "ballArcHeight": 0.06,
               "calloutPoint": null,
               "calloutText": null,
               "highlight": "NONE",
@@ -4672,7 +4727,7 @@
                   "role": "FIELDER",
                   "position": {
                     "x": 0.5,
-                    "y": 0.91
+                    "y": 0.9
                   }
                 }
               ]
@@ -4742,6 +4797,17 @@
                     "x": 0.76,
                     "y": 0.58
                   }
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ]
             },
@@ -4799,6 +4865,17 @@
                     "x": 0.76,
                     "y": 0.58
                   }
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.58,
+                    "y": 0.76
+                  },
+                  "highlighted": false,
+                  "isOut": true
                 }
               ]
             },
@@ -5325,10 +5402,10 @@
                   "isOut": false,
                   "id": "b",
                   "label": "打",
-                  "role": "RUNNER",
+                  "role": "BATTER",
                   "position": {
-                    "x": 0.6,
-                    "y": 0.74
+                    "x": 0.44,
+                    "y": 0.84
                   }
                 },
                 {
@@ -6076,6 +6153,17 @@
                     "x": 0.5,
                     "y": 0.18
                   }
+                },
+                {
+                  "id": "batter_home",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ]
             },
@@ -6127,6 +6215,17 @@
                     "x": 0.5,
                     "y": 0.18
                   }
+                },
+                {
+                  "id": "batter_home",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ]
             },
@@ -7128,10 +7227,10 @@
                   "isOut": false,
                   "id": "b",
                   "label": "打",
-                  "role": "RUNNER",
+                  "role": "BATTER",
                   "position": {
-                    "x": 0.62,
-                    "y": 0.72
+                    "x": 0.44,
+                    "y": 0.84
                   }
                 },
                 {
@@ -7531,6 +7630,17 @@
                     "x": 0.34,
                     "y": 0.48
                   }
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ]
             },
@@ -7571,6 +7681,17 @@
                     "x": 0.34,
                     "y": 0.48
                   }
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ]
             },
@@ -7676,6 +7797,17 @@
                     "x": 0.5,
                     "y": 0.18
                   }
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ]
             },
@@ -7727,6 +7859,17 @@
                     "x": 0.5,
                     "y": 0.18
                   }
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ]
             },
@@ -7839,10 +7982,10 @@
                   "isOut": false,
                   "id": "b",
                   "label": "打",
-                  "role": "RUNNER",
+                  "role": "BATTER",
                   "position": {
-                    "x": 0.58,
-                    "y": 0.76
+                    "x": 0.44,
+                    "y": 0.84
                   }
                 },
                 {
@@ -8058,10 +8201,12 @@
           "label": "野選（フィールダーズチョイス）",
           "verdict": "打者は出塁するが「ヒットではない」（凡打扱い）",
           "verdictTone": "INFO",
-          "summary": "一塁に投げれば打者をアウトにできた場面で、野手が前の走者をアウトにしようと別塁へ投げた結果、打者が出塁することを野選といいます。",
+          "summary": "打球を処理した野手が、一塁へ投げれば打者をアウトにできる場面で前の走者（本塁など）のアウトを選択し、結果として打者が一塁へ生きた記録です（前の走者がアウトでもセーフでも野選）。",
           "steps": [
             {
-              "statusBadge": "前の走者を選択",
+              "title": "① 3塁走者ありで打者がサードゴロ！",
+              "description": "打者が三塁手へゴロを打ち、一塁へ向かって走り出します。一塁へ投げれば打者をアウトにできる打球です。",
+              "statusBadge": "サードゴロ発生！",
               "statusTone": "INFO",
               "ballPath": [
                 {
@@ -8074,63 +8219,77 @@
                 }
               ],
               "ballStyle": "GROUND",
-              "ballArcHeight": 0.04,
-              "calloutPoint": null,
-              "calloutText": null,
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.29,
+                "y": 0.51
+              },
+              "calloutText": "一塁へ投げればアウトにできる打球",
               "highlight": "NONE",
               "bso": null,
-              "title": "① 3塁走者ありで内野ゴロ",
-              "description": "サードがゴロを捕球。一塁へ投げれば打者をアウトにできますが、得点を防ぐため本塁へ投げます。",
               "actors": [
                 {
-                  "highlighted": true,
-                  "isOut": false,
                   "id": "b",
                   "label": "打",
-                  "role": "RUNNER",
+                  "role": "BATTER",
                   "position": {
-                    "x": 0.62,
-                    "y": 0.72
-                  }
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": true,
+                  "isOut": false
                 },
                 {
-                  "highlighted": true,
-                  "isOut": false,
                   "id": "r3",
                   "label": "走3",
                   "role": "RUNNER",
                   "position": {
-                    "x": 0.38,
-                    "y": 0.72
-                  }
+                    "x": 0.28,
+                    "y": 0.62
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 },
                 {
-                  "highlighted": true,
-                  "isOut": false,
                   "id": "3b",
                   "label": "5三",
                   "role": "FIELDER",
                   "position": {
                     "x": 0.29,
                     "y": 0.51
-                  }
+                  },
+                  "highlighted": true,
+                  "isOut": false
                 },
                 {
+                  "id": "fb",
+                  "label": "3一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
                   "highlighted": false,
-                  "isOut": false,
+                  "isOut": false
+                },
+                {
                   "id": "c",
                   "label": "2捕",
                   "role": "FIELDER",
                   "position": {
                     "x": 0.5,
-                    "y": 0.91
-                  }
+                    "y": 0.9
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ]
             },
             {
-              "statusBadge": "打者は一塁到達",
-              "statusTone": "INFO",
+              "title": "② 一塁ではなく本塁へ送球→3塁走者をアウト！",
+              "description": "三塁手は失点を防ぐため一塁へ投げず本塁を選択し、3塁走者を本塁でアウト（✕）にしました。その間に打者は一塁へ到達します。",
+              "statusBadge": "本塁アウト／打者は一塁へ",
+              "statusTone": "WARNING",
               "ballPath": [
                 {
                   "x": 0.29,
@@ -8138,67 +8297,81 @@
                 },
                 {
                   "x": 0.5,
-                  "y": 0.91
+                  "y": 0.88
                 }
               ],
               "ballStyle": "THROW",
               "ballArcHeight": 0.0,
-              "calloutPoint": null,
-              "calloutText": null,
+              "calloutPoint": {
+                "x": 0.5,
+                "y": 0.88
+              },
+              "calloutText": "前の走者（3塁走者）をアウトに選択！",
               "highlight": "NONE",
               "bso": null,
-              "title": "② 本塁へ送球（その間に打者は一塁へ）",
-              "description": "本塁でのクロスプレイの間に、打者走者は悠々と一塁へ到達します。",
               "actors": [
                 {
-                  "highlighted": true,
-                  "isOut": false,
                   "id": "b",
                   "label": "打",
                   "role": "RUNNER",
                   "position": {
                     "x": 0.76,
                     "y": 0.58
-                  }
+                  },
+                  "highlighted": true,
+                  "isOut": false
                 },
                 {
-                  "highlighted": false,
-                  "isOut": true,
                   "id": "r3",
                   "label": "走3",
                   "role": "RUNNER",
                   "position": {
-                    "x": 0.47,
-                    "y": 0.81
-                  }
+                    "x": 0.46,
+                    "y": 0.8
+                  },
+                  "highlighted": false,
+                  "isOut": true
                 },
                 {
-                  "highlighted": false,
-                  "isOut": false,
                   "id": "3b",
                   "label": "5三",
                   "role": "FIELDER",
                   "position": {
                     "x": 0.29,
                     "y": 0.51
-                  }
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 },
                 {
-                  "highlighted": true,
-                  "isOut": false,
+                  "id": "fb",
+                  "label": "3一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
                   "id": "c",
                   "label": "2捕",
                   "role": "FIELDER",
                   "position": {
                     "x": 0.5,
-                    "y": 0.91
-                  }
+                    "y": 0.88
+                  },
+                  "highlighted": true,
+                  "isOut": false
                 }
               ]
             },
             {
+              "title": "③ 記録は「野選（FC）」・ヒットにはならない",
+              "description": "守備側が別の走者を選んだおかげで一塁へ生きたため、ヒットではなく「野選（FC）」となり打率は下がります（※本塁がセーフで全員生きても同じく野選です）。",
               "statusBadge": "野選（FC・非安打）",
-              "statusTone": "WARNING",
+              "statusTone": "NEUTRAL",
               "ballPath": [],
               "ballStyle": "NONE",
               "ballArcHeight": 0.0,
@@ -8206,44 +8379,53 @@
                 "x": 0.76,
                 "y": 0.58
               },
-              "calloutText": "ヒットではない",
+              "calloutText": "出塁しても記録は野選（FC）",
               "highlight": "NONE",
               "bso": null,
-              "title": "③ 記録は「野選（FC）」・打率は下がる",
-              "description": "打者は出塁できましたが「野手が別の塁を選んだ（Choice）おかげ」なので、安打（ヒット）ではなく野選（FC）になります。",
               "actors": [
                 {
-                  "highlighted": true,
-                  "isOut": false,
                   "id": "b",
                   "label": "打",
                   "role": "RUNNER",
                   "position": {
                     "x": 0.76,
                     "y": 0.58
-                  }
+                  },
+                  "highlighted": true,
+                  "isOut": false
                 },
                 {
-                  "highlighted": false,
-                  "isOut": false,
-                  "id": "c",
-                  "label": "2捕",
-                  "role": "FIELDER",
-                  "position": {
-                    "x": 0.5,
-                    "y": 0.91
-                  }
-                },
-                {
-                  "highlighted": false,
-                  "isOut": false,
                   "id": "3b",
                   "label": "5三",
                   "role": "FIELDER",
                   "position": {
                     "x": 0.29,
                     "y": 0.51
-                  }
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "fb",
+                  "label": "3一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "2捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.88
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ]
             }
@@ -9374,10 +9556,10 @@
                   "isOut": false,
                   "id": "b",
                   "label": "打",
-                  "role": "RUNNER",
+                  "role": "BATTER",
                   "position": {
-                    "x": 0.62,
-                    "y": 0.72
+                    "x": 0.44,
+                    "y": 0.84
                   }
                 },
                 {
@@ -9506,6 +9688,17 @@
                     "x": 0.78,
                     "y": 0.25
                   }
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ]
             },
@@ -9547,6 +9740,17 @@
                     "x": 0.72,
                     "y": 0.3
                   }
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ]
             }
@@ -10638,10 +10842,10 @@
                   "isOut": false,
                   "id": "b",
                   "label": "打",
-                  "role": "RUNNER",
+                  "role": "BATTER",
                   "position": {
-                    "x": 0.6,
-                    "y": 0.74
+                    "x": 0.44,
+                    "y": 0.84
                   }
                 }
               ]
@@ -11247,6 +11451,17 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ],
               "ballPath": [
@@ -11315,6 +11530,17 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": true
                 }
               ],
               "ballPath": [],
@@ -11540,10 +11766,10 @@
                   "isOut": false,
                   "id": "b",
                   "label": "打",
-                  "role": "RUNNER",
+                  "role": "BATTER",
                   "position": {
-                    "x": 0.76,
-                    "y": 0.58
+                    "x": 0.44,
+                    "y": 0.84
                   }
                 }
               ]
@@ -11637,10 +11863,10 @@
                   "isOut": false,
                   "id": "b",
                   "label": "打",
-                  "role": "RUNNER",
+                  "role": "BATTER",
                   "position": {
-                    "x": 0.76,
-                    "y": 0.58
+                    "x": 0.44,
+                    "y": 0.84
                   }
                 }
               ]
@@ -11745,10 +11971,10 @@
                   "isOut": false,
                   "id": "b",
                   "label": "打",
-                  "role": "RUNNER",
+                  "role": "BATTER",
                   "position": {
-                    "x": 0.76,
-                    "y": 0.58
+                    "x": 0.44,
+                    "y": 0.84
                   }
                 }
               ]
@@ -13673,10 +13899,10 @@
                 {
                   "id": "b",
                   "label": "打",
-                  "role": "RUNNER",
+                  "role": "BATTER",
                   "position": {
-                    "x": 0.62,
-                    "y": 0.72
+                    "x": 0.44,
+                    "y": 0.84
                   },
                   "highlighted": false,
                   "isOut": false
@@ -14299,6 +14525,17 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ],
               "ballPath": [
@@ -14400,6 +14637,17 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": true
                 }
               ],
               "ballPath": [
@@ -15534,10 +15782,10 @@
                 {
                   "id": "b",
                   "label": "打",
-                  "role": "RUNNER",
+                  "role": "BATTER",
                   "position": {
-                    "x": 0.73,
-                    "y": 0.55
+                    "x": 0.44,
+                    "y": 0.84
                   },
                   "highlighted": false,
                   "isOut": false
@@ -16620,6 +16868,17 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ],
               "ballPath": [
@@ -16688,6 +16947,17 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ],
               "ballPath": [],
@@ -16748,6 +17018,17 @@
                   "position": {
                     "x": 0.38,
                     "y": 0.4
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
                   },
                   "highlighted": false,
                   "isOut": false
@@ -17221,10 +17502,10 @@
                 {
                   "id": "b",
                   "label": "打",
-                  "role": "RUNNER",
+                  "role": "BATTER",
                   "position": {
-                    "x": 0.62,
-                    "y": 0.72
+                    "x": 0.44,
+                    "y": 0.84
                   },
                   "highlighted": false,
                   "isOut": false
@@ -17350,10 +17631,10 @@
                 {
                   "id": "b",
                   "label": "打",
-                  "role": "RUNNER",
+                  "role": "BATTER",
                   "position": {
-                    "x": 0.6,
-                    "y": 0.74
+                    "x": 0.44,
+                    "y": 0.84
                   },
                   "highlighted": false,
                   "isOut": false
@@ -18577,10 +18858,10 @@
                 {
                   "id": "b",
                   "label": "打",
-                  "role": "RUNNER",
+                  "role": "BATTER",
                   "position": {
-                    "x": 0.6,
-                    "y": 0.74
+                    "x": 0.44,
+                    "y": 0.84
                   },
                   "highlighted": false,
                   "isOut": false
@@ -18732,10 +19013,10 @@
                 {
                   "id": "b",
                   "label": "打",
-                  "role": "RUNNER",
+                  "role": "BATTER",
                   "position": {
-                    "x": 0.6,
-                    "y": 0.74
+                    "x": 0.44,
+                    "y": 0.84
                   },
                   "highlighted": false,
                   "isOut": false
@@ -18908,6 +19189,17 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ],
               "ballPath": [
@@ -18962,6 +19254,17 @@
                   "position": {
                     "x": 0.32,
                     "y": 0.63
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.72
                   },
                   "highlighted": false,
                   "isOut": false
@@ -19028,6 +19331,17 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ],
               "ballPath": [
@@ -19082,6 +19396,17 @@
                   "position": {
                     "x": 0.86,
                     "y": 0.36
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.72
                   },
                   "highlighted": false,
                   "isOut": false
@@ -19935,6 +20260,17 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ],
               "ballPath": [
@@ -20019,6 +20355,17 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": true
                 }
               ],
               "ballPath": [
@@ -20384,6 +20731,17 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ],
               "ballPath": [
@@ -20474,6 +20832,17 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": true
                 }
               ],
               "ballPath": [],
@@ -20570,6 +20939,17 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ],
               "ballPath": [
@@ -20657,6 +21037,17 @@
                   "position": {
                     "x": 0.5,
                     "y": 0.34
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.72
                   },
                   "highlighted": false,
                   "isOut": false
@@ -20758,10 +21149,10 @@
                 {
                   "id": "b",
                   "label": "打",
-                  "role": "RUNNER",
+                  "role": "BATTER",
                   "position": {
-                    "x": 0.62,
-                    "y": 0.72
+                    "x": 0.44,
+                    "y": 0.84
                   },
                   "highlighted": false,
                   "isOut": false
@@ -21032,6 +21423,17 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ],
               "ballPath": [
@@ -21111,6 +21513,17 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": true
                 }
               ],
               "ballPath": [],
@@ -23799,10 +24212,10 @@
                 {
                   "id": "b",
                   "label": "打",
-                  "role": "RUNNER",
+                  "role": "BATTER",
                   "position": {
-                    "x": 0.76,
-                    "y": 0.58
+                    "x": 0.44,
+                    "y": 0.84
                   },
                   "highlighted": true,
                   "isOut": false
@@ -26575,10 +26988,10 @@
                 {
                   "id": "b",
                   "label": "打",
-                  "role": "RUNNER",
+                  "role": "BATTER",
                   "position": {
-                    "x": 0.64,
-                    "y": 0.7
+                    "x": 0.44,
+                    "y": 0.84
                   },
                   "highlighted": false,
                   "isOut": false
@@ -26737,10 +27150,10 @@
                 {
                   "id": "b",
                   "label": "打",
-                  "role": "RUNNER",
+                  "role": "BATTER",
                   "position": {
-                    "x": 0.62,
-                    "y": 0.72
+                    "x": 0.44,
+                    "y": 0.84
                   },
                   "highlighted": false,
                   "isOut": false
@@ -27278,10 +27691,10 @@
                 {
                   "id": "b",
                   "label": "打",
-                  "role": "RUNNER",
+                  "role": "BATTER",
                   "position": {
-                    "x": 0.64,
-                    "y": 0.7
+                    "x": 0.44,
+                    "y": 0.84
                   },
                   "highlighted": false,
                   "isOut": false
