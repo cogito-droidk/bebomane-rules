@@ -3683,21 +3683,21 @@ function generateQrMatrix(text) {
         answer: 'UP', pitch: '見えづらい外角低め', catcherShadow: true,
         reason: '打者の逆側（アウトロー）は捕手の肩の陰で死角になりがち！でもゾーン角にかすりストライク！',
         p0: {x: 0.92, y: 0.14, z: -1.3}, pCross: {x: 0.98, y: 0.04, z: 0.38}, pMitt: {x: 0.98, y: 0.02, z: 1.38},
-        crossLabel: '捕手の陰でもゾーン角にかすり！'
+        crossLabel: '捕手の陰でアウトローが見えづらい…！'
       },
       {
         name: '捕手の陰で死角！外角低めボール半個外れ',
         answer: 'LEFT', pitch: '死角のアウトロー外れ', catcherShadow: true,
         reason: '捕手の頭と肩で隠れて見えますが、よく見るとベースの外へ半個外れてボール！',
         p0: {x: 1.24, y: 0.10, z: -1.3}, pCross: {x: 1.28, y: -0.02, z: 0.42}, pMitt: {x: 1.05, y: 0.05, z: 1.38},
-        crossLabel: '陰で見えにくいが半個外れ！'
+        crossLabel: '捕手の陰でアウトローが見えづらい…！'
       },
       {
         name: '捕手の陰＋フレーミング罠（外角低め）',
         answer: 'LEFT', pitch: '死角×フレーミング罠', catcherShadow: true, framing: true,
         reason: 'ベース通過時は枠の外（外角低め）！捕球後にミットを内へ動かしてもボール！',
         p0: {x: 1.46, y: -0.14, z: -1.3}, pCross: {x: 1.48, y: -0.16, z: 0.45}, pCatch: {x: 1.48, y: -0.16, z: 1.32}, pMitt: {x: 0.86, y: 0.06, z: 1.42},
-        crossLabel: '通過は完全に枠外！'
+        crossLabel: '捕手の陰×フレーミング…通過位置は？'
       },
       {
         name: '上から捕手寄り後端ギリギリかすめ（ドロップ）',
@@ -3868,7 +3868,7 @@ function generateQrMatrix(text) {
         const base = STRIKE_SCENARIOS[Math.floor(Math.random() * STRIKE_SCENARIOS.length)];
         const mirror = Math.random() < 0.5;
         const mx = (x) => (mirror ? -x : x);
-        const batSide = base.catcherShadow ? (mirror ? 'L' : 'R') : (Math.random() < 0.5 ? 'R' : 'L');
+        const batSide = mirror ? 'L' : 'R';
         const rawCatch = base.pCatch || { x: base.pCross.x, y: base.pCross.y, z: 1.32 };
         sgQ = {
           ...base,
@@ -4171,27 +4171,33 @@ function generateQrMatrix(text) {
       sgCtx.fillStyle = bgGrad;
       sgCtx.fillRect(0, 0, w, h);
 
-      // 3/4 oblique 3D projection: x in [-1,1], y in [0,1] (zone), z in [-1.3, 1.4] (0=front, 1=rear apex)
+      // Slot-position 3D projection: camera angle flips with batter box (R=left slot, L=right slot)
+      const isRightBat = !sgQ || sgQ.batterSide === 'R';
+      const slotSign = isRightBat ? 1 : -1;
+      const outSign = isRightBat ? 1 : -1;
       const proj = (x, y, z) => {
         const depth = 3.2 - z * 0.65;
         const f = (165 * scale) / depth;
-        // Slight camera offset to right/above so depth of pentagonal prism is super clear
-        const camX = x + (z - 0.4) * 0.24;
+        const camX = x + (z - 0.4) * 0.30 * slotSign;
         const camY = y - 0.42 - (z - 0.4) * 0.14;
         return {
-          x: w * 0.47 + camX * f,
+          x: w * (isRightBat ? 0.48 : 0.52) + camX * f,
           y: h * 0.56 - camY * f,
           rScale: (1.0 / depth) * 3.1
         };
       };
 
-      // Batter silhouette
+      // Batter silhouette + batter box label
       if (sgQ) {
-        const bx = sgQ.batterSide === 'R' ? w * 0.15 : w * 0.85;
+        const bx = isRightBat ? w * 0.14 : w * 0.86;
         sgCtx.save();
-        sgCtx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+        sgCtx.fillStyle = 'rgba(148, 163, 184, 0.24)';
         sgCtx.beginPath(); sgCtx.arc(bx, h * 0.26, 14 * scale, 0, Math.PI * 2); sgCtx.fill();
         roundRect(sgCtx, bx - 15 * scale, h * 0.32, 30 * scale, h * 0.43, 9 * scale, true, false);
+        sgCtx.fillStyle = 'rgba(203, 213, 225, 0.68)';
+        sgCtx.font = `bold ${8.5 * scale}px sans-serif`;
+        sgCtx.textAlign = 'center';
+        sgCtx.fillText(isRightBat ? '右打者' : '左打者', bx, h * 0.81);
         sgCtx.restore();
       }
 
@@ -4257,7 +4263,7 @@ function generateQrMatrix(text) {
       sgCtx.fillStyle = '#FDE047';
       sgCtx.font = `bold ${8.5 * scale}px sans-serif`;
       sgCtx.textAlign = 'center';
-      sgCtx.fillText('捕手側後端', platePts[3].x + 12 * scale, platePts[3].y + 13 * scale);
+      sgCtx.fillText('捕手側後端', platePts[3].x + 12 * scale * slotSign, platePts[3].y + 13 * scale);
       sgCtx.restore();
 
       if (!sgQ) return;
@@ -4424,22 +4430,23 @@ function generateQrMatrix(text) {
       const ballR = Math.max(4.5 * scale, Math.min(13.5 * scale, 10.5 * scale * ball2.rScale));
       drawBaseballIcon(sgCtx, ball2.x, ball2.y, ballR);
 
-      // Catcher silhouette drawn OVER ball/zone when catcherShadow is active — genuine umpire blindspot!
+      // Catcher silhouette anchored strictly over the batter's outside-low corner (slot-position blindspot!)
       if (sgQ.catcherShadow) {
-        const cx = sgQ.pCross.x >= 0 ? w * 0.61 : w * 0.36;
-        const cy = h * 0.60;
+        const outLow = proj(outSign * 1.06, 0.04, 0.88);
+        const cx = outLow.x + outSign * 6 * scale;
+        const cy = outLow.y + 10 * scale;
         sgCtx.save();
-        sgCtx.fillStyle = 'rgba(15, 23, 42, 0.96)';
-        sgCtx.strokeStyle = 'rgba(148, 163, 184, 0.68)';
-        sgCtx.lineWidth = 1.8 * scale;
-        // Helmet / Mask
+        sgCtx.fillStyle = 'rgba(12, 18, 32, 0.97)';
+        sgCtx.strokeStyle = 'rgba(148, 163, 184, 0.72)';
+        sgCtx.lineWidth = 1.6 * scale;
+        // Catcher helmet / mask blocking the outside-low corner
         sgCtx.beginPath();
-        sgCtx.arc(cx, cy - 26 * scale, 17 * scale, 0, Math.PI * 2);
+        sgCtx.arc(cx - outSign * 6 * scale, cy - 20 * scale, 13.5 * scale, 0, Math.PI * 2);
         sgCtx.fill(); sgCtx.stroke();
-        // Broad Shoulders & Chest Protector obscuring out-low!
-        roundRect(sgCtx, cx - 28 * scale, cy - 10 * scale, 56 * scale, 52 * scale, 14 * scale, true, true);
-        sgCtx.fillStyle = 'rgba(248, 113, 113, 0.92)';
-        sgCtx.font = `bold ${8 * scale}px sans-serif`;
+        // Shoulder & chest protector obscuring outside-low & catcher mitt only
+        roundRect(sgCtx, cx - 24 * scale, cy - 8 * scale, 48 * scale, 40 * scale, 12 * scale, true, true);
+        sgCtx.fillStyle = 'rgba(248, 113, 113, 0.94)';
+        sgCtx.font = `bold ${7.8 * scale}px sans-serif`;
         sgCtx.textAlign = 'center';
         sgCtx.fillText('捕手の陰！', cx, cy + 12 * scale);
         sgCtx.restore();
