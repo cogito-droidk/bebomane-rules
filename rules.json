@@ -6105,12 +6105,14 @@
           "showDeadBallLines": false,
           "showPositionNumbers": false,
           "id": "runner_passes_ahead",
-          "label": "前の走者を追い越した",
+          "label": "1・2塁で前の走者を追い越した",
           "verdict": "追い越した「後ろの走者」が即アウト！",
           "verdictTone": "DANGER",
-          "summary": "前の走者がフライの行方を見て止まっている間に後ろの走者が追い越してしまうと、その瞬間に後ろの走者がアウトになります。",
+          "summary": "1・2塁の場面で、前の走者（2塁走者）がフライの行方を見て二・三塁間で止まっている間に、後ろの走者（1塁走者）が二塁を回って追い越してしまうと、その瞬間に後ろの走者がアウトになります。",
           "steps": [
             {
+              "title": "① 1・2塁で微妙な外野フライ！前の走者（2塁走者）が止まる",
+              "description": "外野への微妙なフライで、2塁走者（前走）が二・三塁間のハーフウェイで立ち止まって打球を見ています。1塁走者（後走）は勢いよく二塁へ向かいます。",
               "statusBadge": "前の走者が停止",
               "statusTone": "INFO",
               "ballPath": [
@@ -6125,48 +6127,38 @@
               ],
               "ballStyle": "FLY",
               "ballArcHeight": 0.14,
-              "calloutPoint": null,
-              "calloutText": null,
+              "calloutPoint": {
+                "x": 0.38,
+                "y": 0.44
+              },
+              "calloutText": "2塁走者（前走）が途中で停止",
               "highlight": "NONE",
               "bso": null,
-              "title": "① 前の走者がハーフウェイで止まる",
-              "description": "外野への微妙なフライで、1塁走者が二塁手前で立ち止まって打球を見ています。",
               "actors": [
                 {
-                  "highlighted": true,
-                  "isOut": false,
-                  "id": "r1",
+                  "id": "r2",
                   "label": "前走",
                   "role": "RUNNER",
                   "position": {
-                    "x": 0.66,
-                    "y": 0.48
-                  }
+                    "x": 0.38,
+                    "y": 0.44
+                  },
+                  "highlighted": true,
+                  "isOut": false
                 },
                 {
-                  "highlighted": true,
-                  "isOut": false,
-                  "id": "b",
+                  "id": "r1",
                   "label": "後走",
                   "role": "RUNNER",
                   "position": {
-                    "x": 0.76,
-                    "y": 0.58
-                  }
+                    "x": 0.64,
+                    "y": 0.46
+                  },
+                  "highlighted": true,
+                  "isOut": false
                 },
                 {
-                  "highlighted": false,
-                  "isOut": false,
-                  "id": "cf",
-                  "label": "中",
-                  "role": "FIELDER",
-                  "position": {
-                    "x": 0.5,
-                    "y": 0.18
-                  }
-                },
-                {
-                  "id": "batter_home",
+                  "id": "b",
                   "label": "打",
                   "role": "BATTER",
                   "position": {
@@ -6175,65 +6167,14 @@
                   },
                   "highlighted": false,
                   "isOut": false
-                }
-              ]
-            },
-            {
-              "statusBadge": "追い越し発生！",
-              "statusTone": "DANGER",
-              "ballPath": [],
-              "ballStyle": "NONE",
-              "ballArcHeight": 0.0,
-              "calloutPoint": {
-                "x": 0.58,
-                "y": 0.4
-              },
-              "calloutText": "抜いた瞬間にアウト！",
-              "highlight": "NONE",
-              "bso": null,
-              "title": "② 後ろの走者が勢いで追い越す！",
-              "description": "打球ばかり見て全力疾走してきた打者走者が、立ち止まっていた前の走者を追い抜いてしまいました。",
-              "actors": [
-                {
-                  "highlighted": false,
-                  "isOut": false,
-                  "id": "r1",
-                  "label": "前走",
-                  "role": "RUNNER",
-                  "position": {
-                    "x": 0.66,
-                    "y": 0.48
-                  }
                 },
                 {
-                  "highlighted": true,
-                  "isOut": true,
-                  "id": "b",
-                  "label": "後走",
-                  "role": "RUNNER",
-                  "position": {
-                    "x": 0.58,
-                    "y": 0.4
-                  }
-                },
-                {
-                  "highlighted": false,
-                  "isOut": false,
                   "id": "cf",
                   "label": "中",
                   "role": "FIELDER",
                   "position": {
                     "x": 0.5,
                     "y": 0.18
-                  }
-                },
-                {
-                  "id": "batter_home",
-                  "label": "打",
-                  "role": "RUNNER",
-                  "position": {
-                    "x": 0.62,
-                    "y": 0.72
                   },
                   "highlighted": false,
                   "isOut": false
@@ -6241,6 +6182,91 @@
               ]
             },
             {
+              "title": "② 1塁走者（後走）が二塁を回り、前の走者を追い越す！",
+              "description": "打球ばかり見て全力疾走してきた1塁走者（後走）が、二塁を回って立ち止まっていた2塁走者（前走）を追い抜いてしまいました。",
+              "statusBadge": "追い越し発生！",
+              "statusTone": "DANGER",
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.31,
+                "y": 0.51
+              },
+              "calloutText": "抜いた瞬間に後ろの走者がアウト！",
+              "highlight": "NONE",
+              "bso": null,
+              "actors": [
+                {
+                  "id": "r2",
+                  "label": "前走",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.38,
+                    "y": 0.44
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "後走",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.31,
+                    "y": 0.51
+                  },
+                  "curvePath": [
+                    {
+                      "type": "cubic",
+                      "p0": {
+                        "x": 0.64,
+                        "y": 0.46
+                      },
+                      "p1": {
+                        "x": 0.56,
+                        "y": 0.33
+                      },
+                      "p2": {
+                        "x": 0.48,
+                        "y": 0.33
+                      },
+                      "p3": {
+                        "x": 0.31,
+                        "y": 0.51
+                      }
+                    }
+                  ],
+                  "highlighted": true,
+                  "isOut": true
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "cf",
+                  "label": "中",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.18
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ]
+            },
+            {
+              "title": "③ 追い越した後ろの走者のみアウト・インプレー続行",
+              "description": "ボールデッドにはなりません。前の走者（2塁走者）と打者走者はそのままプレー続行なので、状況を見て進塁または帰塁します。",
               "statusBadge": "後ろアウト・続行",
               "statusTone": "DANGER",
               "ballPath": [],
@@ -6250,41 +6276,50 @@
               "calloutText": null,
               "highlight": "NONE",
               "bso": null,
-              "title": "③ 後ろの走者のみアウト・インプレー続行",
-              "description": "ボールデッドにはなりません。前の走者はそのままプレー続行なので、状況を見て進塁または帰塁します。",
               "actors": [
                 {
-                  "highlighted": true,
-                  "isOut": false,
-                  "id": "r1",
+                  "id": "r2",
                   "label": "前走",
                   "role": "RUNNER",
                   "position": {
-                    "x": 0.5,
-                    "y": 0.34
-                  }
+                    "x": 0.24,
+                    "y": 0.58
+                  },
+                  "highlighted": true,
+                  "isOut": false
                 },
                 {
-                  "highlighted": false,
-                  "isOut": true,
-                  "id": "b",
+                  "id": "r1",
                   "label": "後走",
                   "role": "RUNNER",
                   "position": {
-                    "x": 0.58,
-                    "y": 0.4
-                  }
+                    "x": 0.31,
+                    "y": 0.51
+                  },
+                  "highlighted": false,
+                  "isOut": true
                 },
                 {
+                  "id": "b",
+                  "label": "打",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
                   "highlighted": false,
-                  "isOut": false,
+                  "isOut": false
+                },
+                {
                   "id": "cf",
                   "label": "中",
                   "role": "FIELDER",
                   "position": {
                     "x": 0.5,
                     "y": 0.18
-                  }
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ]
             }
@@ -6295,7 +6330,21 @@
         "アウトになるのは必ず「追い越した後ろの走者」です（前の走者はアウトになりません）。",
         "ホームラン（ボールデッド）でも前の走者を追い越すとアウトになるので、前の走者の動きを必ず確認しましょう。"
       ],
-      "subcategory": "走塁禁止・特殊ルール"
+      "subcategory": "走塁禁止・特殊ルール",
+      "situation": {
+        "bases": [
+          1,
+          2
+        ],
+        "outsDots": null,
+        "outsLabel": null,
+        "baseLabel": "1・2塁",
+        "filterTags": [
+          "1b",
+          "2b",
+          "12b"
+        ]
+      }
     },
     {
       "scoreTip": null,
@@ -9538,8 +9587,8 @@
               "ballStyle": "FLY",
               "ballArcHeight": 0.14,
               "calloutPoint": {
-                "x": 0.35,
-                "y": 0.46
+                "x": 0.32,
+                "y": 0.38
               },
               "calloutText": "即スタート！",
               "highlight": "NONE",
@@ -9558,8 +9607,8 @@
                   "label": "走2",
                   "role": "RUNNER",
                   "position": {
-                    "x": 0.35,
-                    "y": 0.46
+                    "x": 0.32,
+                    "y": 0.38
                   }
                 },
                 {
@@ -9612,7 +9661,39 @@
                   "position": {
                     "x": 0.5,
                     "y": 0.84
-                  }
+                  },
+                  "curvePath": [
+                    {
+                      "type": "cubic",
+                      "p0": {
+                        "x": 0.32,
+                        "y": 0.38
+                      },
+                      "p1": {
+                        "x": 0.26,
+                        "y": 0.47
+                      },
+                      "p2": {
+                        "x": 0.2,
+                        "y": 0.54
+                      },
+                      "p3": {
+                        "x": 0.25,
+                        "y": 0.58
+                      }
+                    },
+                    {
+                      "type": "line",
+                      "p0": {
+                        "x": 0.25,
+                        "y": 0.58
+                      },
+                      "p1": {
+                        "x": 0.5,
+                        "y": 0.84
+                      }
+                    }
+                  ]
                 },
                 {
                   "highlighted": false,
@@ -14061,7 +14142,39 @@
                     "y": 0.41
                   },
                   "highlighted": false,
-                  "isOut": false
+                  "isOut": false,
+                  "curvePath": [
+                    {
+                      "type": "cubic",
+                      "p0": {
+                        "x": 0.44,
+                        "y": 0.84
+                      },
+                      "p1": {
+                        "x": 0.66,
+                        "y": 0.72
+                      },
+                      "p2": {
+                        "x": 0.81,
+                        "y": 0.64
+                      },
+                      "p3": {
+                        "x": 0.75,
+                        "y": 0.58
+                      }
+                    },
+                    {
+                      "type": "line",
+                      "p0": {
+                        "x": 0.75,
+                        "y": 0.58
+                      },
+                      "p1": {
+                        "x": 0.58,
+                        "y": 0.41
+                      }
+                    }
+                  ]
                 }
               ],
               "ballPath": [
@@ -15944,7 +16057,39 @@
                     "y": 0.47
                   },
                   "highlighted": true,
-                  "isOut": false
+                  "isOut": false,
+                  "curvePath": [
+                    {
+                      "type": "cubic",
+                      "p0": {
+                        "x": 0.44,
+                        "y": 0.84
+                      },
+                      "p1": {
+                        "x": 0.66,
+                        "y": 0.72
+                      },
+                      "p2": {
+                        "x": 0.81,
+                        "y": 0.64
+                      },
+                      "p3": {
+                        "x": 0.75,
+                        "y": 0.58
+                      }
+                    },
+                    {
+                      "type": "line",
+                      "p0": {
+                        "x": 0.75,
+                        "y": 0.58
+                      },
+                      "p1": {
+                        "x": 0.66,
+                        "y": 0.47
+                      }
+                    }
+                  ]
                 },
                 {
                   "id": "ss",
@@ -21305,7 +21450,39 @@
                     "y": 0.34
                   },
                   "highlighted": false,
-                  "isOut": false
+                  "isOut": false,
+                  "curvePath": [
+                    {
+                      "type": "cubic",
+                      "p0": {
+                        "x": 0.44,
+                        "y": 0.84
+                      },
+                      "p1": {
+                        "x": 0.66,
+                        "y": 0.72
+                      },
+                      "p2": {
+                        "x": 0.81,
+                        "y": 0.64
+                      },
+                      "p3": {
+                        "x": 0.75,
+                        "y": 0.58
+                      }
+                    },
+                    {
+                      "type": "line",
+                      "p0": {
+                        "x": 0.75,
+                        "y": 0.58
+                      },
+                      "p1": {
+                        "x": 0.5,
+                        "y": 0.34
+                      }
+                    }
+                  ]
                 }
               ],
               "ballPath": [],
@@ -21581,7 +21758,39 @@
                     "y": 0.45
                   },
                   "highlighted": false,
-                  "isOut": false
+                  "isOut": false,
+                  "curvePath": [
+                    {
+                      "type": "cubic",
+                      "p0": {
+                        "x": 0.76,
+                        "y": 0.58
+                      },
+                      "p1": {
+                        "x": 0.64,
+                        "y": 0.44
+                      },
+                      "p2": {
+                        "x": 0.56,
+                        "y": 0.32
+                      },
+                      "p3": {
+                        "x": 0.5,
+                        "y": 0.35
+                      }
+                    },
+                    {
+                      "type": "line",
+                      "p0": {
+                        "x": 0.5,
+                        "y": 0.35
+                      },
+                      "p1": {
+                        "x": 0.38,
+                        "y": 0.45
+                      }
+                    }
+                  ]
                 },
                 {
                   "id": "b",
