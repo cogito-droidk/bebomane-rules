@@ -2329,17 +2329,86 @@
 
   // --- Events ---
   function bindEvents() {
-    $('search-input').addEventListener('input', (e) => {
+    const listTopBarInner = $('list-top-bar-inner');
+    const btnOpenSearch = $('btn-open-search');
+    const searchInputEl = $('search-input');
+    const btnClearSearch = $('btn-clear-search');
+    const activeSearchBar = $('active-search-bar');
+    const activeSearchText = $('active-search-text');
+    const btnClearActive = $('btn-clear-active');
+    let searchOpen = false;
+
+    function updateSearchUi() {
+      const trimmed = searchQuery.trim();
+      if (btnOpenSearch) btnOpenSearch.classList.toggle('has-query', !!trimmed);
+      if (activeSearchBar) {
+        const showBanner = !searchOpen && !!trimmed;
+        activeSearchBar.classList.toggle('hidden', !showBanner);
+        if (showBanner && activeSearchText) {
+          activeSearchText.textContent = `🔍 「${trimmed}」で絞り込み中`;
+        }
+      }
+    }
+
+    function openSearchBar() {
+      searchOpen = true;
+      if (listTopBarInner) listTopBarInner.classList.add('search-open');
+      updateSearchUi();
+      setTimeout(() => {
+        if (searchInputEl) searchInputEl.focus();
+      }, 140);
+    }
+
+    function closeSearchBar() {
+      if (!searchOpen) return;
+      searchOpen = false;
+      if (listTopBarInner) listTopBarInner.classList.remove('search-open');
+      if (searchInputEl) searchInputEl.blur();
+      updateSearchUi();
+    }
+
+    if (btnOpenSearch) {
+      btnOpenSearch.addEventListener('click', openSearchBar);
+    }
+
+    searchInputEl.addEventListener('input', (e) => {
       searchQuery = e.target.value;
-      $('btn-clear-search').classList.toggle('hidden', !searchQuery);
+      updateSearchUi();
       renderTopicList();
     });
 
-    $('btn-clear-search').addEventListener('click', () => {
-      searchQuery = '';
-      $('search-input').value = '';
-      $('btn-clear-search').classList.add('hidden');
-      renderTopicList();
+    searchInputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' || e.key === 'Enter') {
+        closeSearchBar();
+      }
+    });
+
+    btnClearSearch.addEventListener('click', () => {
+      if (searchQuery.trim()) {
+        searchQuery = '';
+        searchInputEl.value = '';
+        updateSearchUi();
+        renderTopicList();
+        searchInputEl.focus();
+      } else {
+        closeSearchBar();
+      }
+    });
+
+    if (btnClearActive) {
+      btnClearActive.addEventListener('click', () => {
+        searchQuery = '';
+        searchInputEl.value = '';
+        updateSearchUi();
+        renderTopicList();
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!searchOpen || !listTopBarInner) return;
+      if (!listTopBarInner.contains(e.target)) {
+        closeSearchBar();
+      }
     });
 
     $('btn-back').addEventListener('click', () => closeDetail(false));

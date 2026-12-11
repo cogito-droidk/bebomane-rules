@@ -12,17 +12,17 @@
   <meta name="apple-mobile-web-app-title" content="野球ルール図解">
   <title>野球ルール図解｜ベボマネ</title>
   <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=35">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=36">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=35">
-  <script src="theme-init.js?v=35"></script>
+  <link rel="stylesheet" href="style.css?v=36">
+  <script src="theme-init.js?v=36"></script>
 </head>
 <body>
   <div id="app" class="app-shell">
     <!-- 一覧画面 -->
     <section id="list-view" class="view">
       <header class="top-bar">
-        <div class="top-bar-inner">
+        <div id="list-top-bar-inner" class="top-bar-inner">
           <div class="brand-row">
             <img id="brand-secret-icon" src="icon.svg" alt="野球ルール図解" class="brand-icon secret-trigger" width="28" height="28">
             <div class="title-block">
@@ -41,7 +41,21 @@
             <button id="btn-install-help" class="icon-btn" type="button" title="ホーム画面に追加" aria-label="ホーム画面に追加">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
             </button>
+            <button id="btn-open-search" class="icon-btn search-trigger-btn" type="button" title="キーワード検索" aria-label="キーワード検索">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/></svg>
+            </button>
           </div>
+          <div id="expandable-search" class="expandable-search" role="search">
+            <span class="search-icon-inner" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input id="search-input" type="search" placeholder="検索（例：インフィールド、バント、3BX）" autocomplete="off">
+            <button id="btn-clear-search" class="search-close-btn" type="button" aria-label="検索を閉じる">✕</button>
+          </div>
+        </div>
+        <div id="active-search-bar" class="active-search-bar hidden">
+          <span id="active-search-text"></span>
+          <button id="btn-clear-active" type="button">解除 ✕</button>
         </div>
         <div class="quick-actions-row">
           <button id="btn-board" class="quick-action-btn quick-board" type="button" title="簡易作戦盤を開く" aria-label="簡易作戦盤">
@@ -52,13 +66,6 @@
             <span>🎯</span>
             <span>ルールクイズ</span>
           </button>
-        </div>
-        <div class="search-wrap">
-          <div class="search-box">
-            <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="search-input" type="search" placeholder="キーワード検索（例：インフィールド、バント、スロット、3BX）" autocomplete="off">
-            <button id="btn-clear-search" class="clear-btn hidden" type="button" aria-label="検索をクリア">✕</button>
-          </div>
         </div>
         <div id="category-chips" class="chips-bar" role="tablist" aria-label="カテゴリ絞り込み"></div>
         <div id="situation-chips" class="chips-bar situation-chips-bar" role="tablist" aria-label="場面絞り込み"></div>
@@ -395,6 +402,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=35"></script>
+  <script src="app.js?v=36"></script>
 </body>
 </html>
