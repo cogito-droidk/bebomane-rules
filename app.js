@@ -27,6 +27,10 @@
   let catalog = { categories: [], topics: [] };
   let selectedCategory = null;
   let selectedSituation = null;
+  const selectedBases = new Set();
+  let selectedOut = null;
+  let sitDrawerOpen = false;
+  const openSubcategories = new Set();
   let searchQuery = '';
   let currentTopic = null;
   let currentCaseIdx = 0;
@@ -147,14 +151,57 @@
   }
 
   // --- List View ---
+  function hasSituationFilter() {
+    return selectedBases.size > 0 || selectedOut !== null;
+  }
+
+  function formatSelectedBases() {
+    const arr = Array.from(selectedBases).sort((a, b) => a - b);
+    if (arr.length === 0) return 'すべて';
+    if (arr.length === 3) return '満塁';
+    return arr.join('・') + '塁';
+  }
+
+  function formatSituationSummary() {
+    const parts = [];
+    if (selectedBases.size > 0) parts.push(formatSelectedBases());
+    if (selectedOut !== null) parts.push(selectedOut + '死');
+    return parts.length ? parts.join('・') : '場面で絞る';
+  }
+
+  function matchesSituationFilter(topic) {
+    const hasBases = selectedBases.size > 0;
+    const hasOut = selectedOut !== null;
+    if (!hasBases && !hasOut) return true;
+    const sit = topic.situation;
+    if (!sit) return false;
+    if (hasBases) {
+      const tBases = Array.isArray(sit.bases) ? sit.bases : [];
+      for (const b of selectedBases) {
+        if (!tBases.includes(b)) return false;
+      }
+    }
+    if (hasOut) {
+      const lbl = sit.outsLabel || '';
+      const tags = Array.isArray(sit.filterTags) ? sit.filterTags : [];
+      if (selectedOut === 0) {
+        if (!(lbl.includes('0') || sit.outsDots === 0)) return false;
+      } else if (selectedOut === 1) {
+        if (!(lbl.includes('1アウト') || lbl.includes('0・1'))) return false;
+      } else if (selectedOut === 2) {
+        if (!(lbl.includes('2アウト') || sit.outsDots === 2 || tags.includes('2out'))) return false;
+      }
+    }
+    return true;
+  }
+
   function getFilteredTopics() {
     const q = searchQuery.trim().toLowerCase();
     return catalog.topics.filter((t) => {
       const matchCat = selectedCategory === '__FAV__'
         ? favorites.has(t.id)
         : (!selectedCategory || t.category === selectedCategory);
-      const matchSit = !selectedSituation ||
-        (t.situation && Array.isArray(t.situation.filterTags) && t.situation.filterTags.includes(selectedSituation));
+      const matchSit = matchesSituationFilter(t);
       const matchQ = !q ||
         t.title.toLowerCase().includes(q) ||
         t.shortSummary.toLowerCase().includes(q) ||
@@ -163,33 +210,65 @@
     });
   }
 
-
-  const SITUATION_FILTERS = [
-    { id: null, label: '場面：すべて' },
-    { id: 'full', label: '満塁' },
-    { id: '3b', label: '3塁' },
-    { id: '2b', label: '2塁' },
-    { id: '1b', label: '1塁' },
-    { id: '12b', label: '1・2塁' },
-    { id: '13b', label: '1・3塁' },
-    { id: '2out', label: '2アウト' }
-  ];
-
+  let sitFilterBound = false;
   function renderSituationChips() {
-    const bar = $('situation-chips');
-    if (!bar) return;
-    bar.innerHTML = '';
-    SITUATION_FILTERS.forEach((f) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'chip' + (selectedSituation === f.id ? ' active' : '');
-      btn.textContent = f.label;
-      btn.onclick = () => {
-        selectedSituation = (selectedSituation === f.id && f.id !== null) ? null : f.id;
-        renderSituationChips();
-        renderTopicList();
-      };
-      bar.appendChild(btn);
+    const wrap = $('sit-panel-wrap');
+    const bar = $('sit-bar');
+    const runnerLabel = $('sit-runner-label');
+    const resetBtn = $('btn-sit-reset');
+    if (!wrap || !bar) return;
+
+    if (!sitFilterBound) {
+      sitFilterBound = true;
+      [1, 2, 3].forEach((b) => {
+        const el = $('sit-base-' + b);
+        if (!el) return;
+        const toggleBase = () => {
+          if (selectedBases.has(b)) selectedBases.delete(b);
+          else selectedBases.add(b);
+          renderSituationChips();
+          renderTopicList();
+        };
+        el.addEventListener('click', toggleBase);
+        el.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            toggleBase();
+          }
+        });
+      });
+      bar.querySelectorAll('.out-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const o = Number(btn.dataset.out);
+          selectedOut = selectedOut === o ? null : o;
+          renderSituationChips();
+          renderTopicList();
+        });
+      });
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          selectedBases.clear();
+          selectedOut = null;
+          renderSituationChips();
+          renderTopicList();
+        });
+      }
+    }
+
+    const active = hasSituationFilter();
+    wrap.classList.toggle('collapsed', !sitDrawerOpen);
+    bar.classList.toggle('is-active', active);
+    if (resetBtn) resetBtn.classList.toggle('show', active);
+    if (runnerLabel) {
+      runnerLabel.textContent = formatSelectedBases();
+      runnerLabel.classList.toggle('filtered', selectedBases.size > 0);
+    }
+    [1, 2, 3].forEach((b) => {
+      const el = $('sit-base-' + b);
+      if (el) el.classList.toggle('on', selectedBases.has(b));
+    });
+    bar.querySelectorAll('.out-pill').forEach((btn) => {
+      btn.classList.toggle('on', selectedOut !== null && Number(btn.dataset.out) === selectedOut);
     });
   }
 
@@ -273,10 +352,72 @@
     const container = $('topic-list');
     container.innerHTML = '';
 
+    const hasSit = hasSituationFilter();
+    const autoOpen = Boolean(searchQuery.trim() || hasSit || selectedCategory === '__FAV__');
+
+    // Collect visible subcategory keys for toggle-all control
+    const visibleSubKeys = [];
+    catalog.categories.forEach((cat) => {
+      const items = filtered.filter((t) => t.category === cat.id);
+      if (items.length === 0) return;
+      const subOrder = cat.subcategories && cat.subcategories.length > 0
+        ? cat.subcategories
+        : Array.from(new Set(items.map((t) => t.subcategory || 'その他')));
+      subOrder.forEach((subName) => {
+        if (items.some((t) => (t.subcategory || 'その他') === subName)) {
+          visibleSubKeys.push(`${cat.id}::${subName}`);
+        }
+      });
+    });
+
+    const allOpen = visibleSubKeys.length > 0 && visibleSubKeys.every((k) => openSubcategories.has(k));
+
+    // Toolbar: Left = Collapsible Situation Filter button, Right = Expand/Collapse All
+    const toolbar = document.createElement('div');
+    toolbar.className = 'list-toolbar';
+
+    const leftBox = document.createElement('div');
+    leftBox.className = 'list-toolbar-left';
+    const drawerBtn = document.createElement('button');
+    drawerBtn.type = 'button';
+    drawerBtn.className = 'sit-drawer-btn' + (sitDrawerOpen ? ' is-open' : '') + (hasSit ? ' has-filter' : '');
+    drawerBtn.innerHTML = `<span>⚾ ${escapeHtml(formatSituationSummary())}</span><span class="caret">▾</span>`;
+    drawerBtn.onclick = () => {
+      sitDrawerOpen = !sitDrawerOpen;
+      renderSituationChips();
+      renderTopicList();
+    };
+    leftBox.appendChild(drawerBtn);
+    toolbar.appendChild(leftBox);
+
+    if (visibleSubKeys.length > 0) {
+      if (autoOpen) {
+        const note = document.createElement('span');
+        note.className = 'list-auto-open-note';
+        note.textContent = '自動展開中';
+        toolbar.appendChild(note);
+      } else {
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'toggle-all-btn';
+        toggleBtn.textContent = allOpen ? 'すべてたたむ ▲' : 'すべて開く ▼';
+        toggleBtn.onclick = () => {
+          if (allOpen) {
+            visibleSubKeys.forEach((k) => openSubcategories.delete(k));
+          } else {
+            visibleSubKeys.forEach((k) => openSubcategories.add(k));
+          }
+          renderTopicList();
+        };
+        toolbar.appendChild(toggleBtn);
+      }
+    }
+    container.appendChild(toolbar);
+
     if (filtered.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'empty-state';
-      empty.innerHTML = '<p><strong>該当するルールが見つかりません</strong></p><p>検索ワードを変えるか、カテゴリを「すべて」に戻してください</p>';
+      empty.innerHTML = '<p><strong>該当するルールが見つかりません</strong></p><p>検索ワードや場面フィルタを変えるか、カテゴリを「すべて」に戻してください</p>';
       container.appendChild(empty);
       return;
     }
@@ -298,12 +439,33 @@
         const subItems = items.filter((t) => (t.subcategory || 'その他') === subName);
         if (subItems.length === 0) return;
 
-        if (subOrder.length > 1) {
-          const subHdr = document.createElement('div');
-          subHdr.className = 'subcategory-header';
-          subHdr.innerHTML = `<span>${escapeHtml(subName)}</span><span>${subItems.length}件</span>`;
-          container.appendChild(subHdr);
-        }
+        const subKey = `${cat.id}::${subName}`;
+        const isOpen = autoOpen || openSubcategories.has(subKey);
+
+        const group = document.createElement('div');
+        group.className = 'sub-group' + (isOpen ? ' is-open' : '');
+
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'sub-toggle';
+        toggle.setAttribute('aria-expanded', String(isOpen));
+        toggle.innerHTML = `
+          <span class="sub-toggle-left">
+            <span class="sub-chevron">▶</span>
+            <span>${escapeHtml(subName)}</span>
+          </span>
+          <span class="sub-count-badge">${subItems.length}件</span>
+        `;
+        toggle.onclick = () => {
+          if (autoOpen) return;
+          if (openSubcategories.has(subKey)) openSubcategories.delete(subKey);
+          else openSubcategories.add(subKey);
+          renderTopicList();
+        };
+        group.appendChild(toggle);
+
+        const body = document.createElement('div');
+        body.className = 'sub-body';
 
         const grid = document.createElement('div');
         grid.className = 'topic-grid';
@@ -340,7 +502,9 @@
           card.onclick = () => openTopic(topic.id, true);
           grid.appendChild(card);
         });
-        container.appendChild(grid);
+        body.appendChild(grid);
+        group.appendChild(body);
+        container.appendChild(group);
       });
     });
   }
@@ -3571,11 +3735,11 @@ function generateQrMatrix(text) {
 
   // --- v22: Secret Mini-Games (10-tap top-left icon -> Fair/Foul & 3D Strike/Ball) ---
   function initSecretGames() {
-    const triggerIcon = $('brand-secret-icon');
+    const triggerRow = $('brand-secret-trigger') || $('brand-secret-icon');
     const modal = $('secret-game-modal');
     const stageWrap = $('sg-stage');
     const sgCanvas = $('sg-canvas');
-    if (!triggerIcon || !modal || !stageWrap || !sgCanvas) return;
+    if (!triggerRow || !modal || !stageWrap || !sgCanvas) return;
 
     const sgCtx = sgCanvas.getContext('2d');
     const stampL = $('sg-stamp-left');
@@ -3584,28 +3748,30 @@ function generateQrMatrix(text) {
     let tapCount = 0;
     let tapTimer = null;
 
-    triggerIcon.addEventListener('click', () => {
+    triggerRow.addEventListener('click', () => {
       tapCount += 1;
       clearTimeout(tapTimer);
-      tapTimer = setTimeout(() => { tapCount = 0; }, 2500);
-      const titleEl = document.querySelector('#list-view .app-title');
       const topBarEl = document.querySelector('#list-view .top-bar');
-      if (tapCount >= 7 && tapCount < 10) {
-        triggerIcon.classList.remove('shake');
-        void triggerIcon.offsetWidth;
-        triggerIcon.classList.add('shake');
-        if (titleEl) {
-          titleEl.classList.remove('sg-title-shake');
-          void titleEl.offsetWidth;
-          titleEl.classList.add('sg-title-shake');
-        }
+      tapTimer = setTimeout(() => {
+        tapCount = 0;
+        if (topBarEl) topBarEl.classList.remove('sg-bar-glow');
+      }, 2600);
+
+      triggerRow.classList.remove('sg-nudge', 'sg-shake-strong');
+      void triggerRow.offsetWidth;
+
+      if (tapCount < 7) {
+        triggerRow.classList.add('sg-nudge');
+      } else if (tapCount < 10) {
+        triggerRow.classList.add('sg-shake-strong');
         if (topBarEl) {
           topBarEl.classList.remove('sg-bar-glow');
           void topBarEl.offsetWidth;
           topBarEl.classList.add('sg-bar-glow');
         }
-      } else if (tapCount >= 10) {
+      } else {
         tapCount = 0;
+        if (topBarEl) topBarEl.classList.remove('sg-bar-glow');
         openSecretModal();
       }
     });
@@ -3679,13 +3845,6 @@ function generateQrMatrix(text) {
         reason: 'ファウル地域に落ちたフライは、落球すればファウルボール！',
         path: [{x:0.50,y:0.84},{x:0.85,y:0.63},{x:0.89,y:0.67}],
         style: 'FLY_DROP', fielder: {x:0.80, y:0.60, tx:0.85, ty:0.63, label:'一', action:'DROP', at:0.65}
-      },
-      {
-        name: 'ファウルゾーンでナイスキャッチ！（※判定はアウト＝フェアではなくファウル飛球）',
-        answer: 'LEFT',
-        reason: '捕球してアウトになっても、打球の位置自体はファウル地域（ファウルフライ）！',
-        path: [{x:0.50,y:0.84},{x:0.84,y:0.63}],
-        style: 'FLY', fielder: {x:0.78, y:0.60, tx:0.84, ty:0.63, label:'一', action:'CATCH', at:0.92}
       },
       {
         name: 'フェアゾーンでフライ落球→ファウルへ転がる',
