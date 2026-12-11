@@ -16729,16 +16729,633 @@
     {
       "id": "second_base_pickoff_sync",
       "category": "PLAY_MOVEMENT",
-      "title": "二塁牽制の連係（サインとタイミング）",
-      "shortSummary": "投手・捕手・二遊間が「タイミング」を合わせて二塁走者のリードを刺す",
+      "title": "二塁走者のケアと牽制連係（右打者・左打者）",
+      "shortSummary": "右打者は二塁手、左打者は遊撃手が二塁へ入り、投手が投げたらすぐ定位置へ戻るのが基本",
       "keywords": [
         "二塁牽制",
         "牽制球",
         "サインプレー",
         "タイミング牽制",
-        "ピックオフ"
+        "ピックオフ",
+        "右打者",
+        "左打者",
+        "二塁ケア",
+        "ショート",
+        "セカンド"
       ],
       "cases": [
+        {
+          "id": "care_2b_right_batter",
+          "label": "右打者（二塁手が入り→投球で戻る）",
+          "verdict": "右打者は二塁手が二塁ベースへ入り、投手が投げたらすぐ定位置へ戻る！",
+          "verdictTone": "INFO",
+          "summary": "右打者の強い引っ張り打球は三遊間へ飛びやすいため、遊撃手は定位置寄りで守り、二塁手が二塁ベースへ寄って走者をケアします。投手が本塁へ投げたのを確認したら、二塁手は素早く定位置へ戻って打球に備えます。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 右打者が打席へ！二塁手が二塁ベース付近へ寄ってケア",
+              "description": "右打者の引っ張り打球に備えて遊撃手は三遊間を守り、二塁手が二塁ベース近くへ寄って走者のリードを抑えます。",
+              "statusBadge": "右打者：二塁手がベースへ",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.6
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.91
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "ss",
+                  "label": "遊",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.37,
+                    "y": 0.42
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.52,
+                    "y": 0.35
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "cf",
+                  "label": "中",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.18
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r2",
+                  "label": "走2",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.4,
+                    "y": 0.34
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "右打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.52,
+                "y": 0.35
+              },
+              "calloutText": "右打者＝二塁手が二塁ケア",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② 投手が本塁へ投球！二塁手はすぐ定位置へ戻る",
+              "description": "投手が本塁へ投げたのを確認したら、ベース上に残らず素早く一二塁間の定位置へ戻ります。ベースに残ったままだと一二塁間が大きく空いてしまいます。",
+              "statusBadge": "投球と同時に定位置へ戻る",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.6
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.91
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "ss",
+                  "label": "遊",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.37,
+                    "y": 0.42
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.63,
+                    "y": 0.42
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "cf",
+                  "label": "中",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.18
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r2",
+                  "label": "走2",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.33,
+                    "y": 0.38
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "右打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.6
+                },
+                {
+                  "x": 0.5,
+                  "y": 0.91
+                }
+              ],
+              "ballStyle": "PITCH",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.63,
+                "y": 0.42
+              },
+              "calloutText": "投げたらすぐ定位置へ戻る！",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "③ 定位置で構え完了！打球に備える",
+              "description": "バットがボールに当たる瞬間に合わせて定位置でピタッと止まり、左右どちらの打球にも反応できる体勢を作ります。",
+              "statusBadge": "打球への備え完了！",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.6
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.91
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "ss",
+                  "label": "遊",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.37,
+                    "y": 0.42
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.63,
+                    "y": 0.42
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "cf",
+                  "label": "中",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.18
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r2",
+                  "label": "走2",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.33,
+                    "y": 0.38
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "右打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.63,
+                "y": 0.42
+              },
+              "calloutText": "定位置で構えて打球に備える",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        },
+        {
+          "id": "care_2b_left_batter",
+          "label": "左打者（遊撃手が入り→投球で戻る）",
+          "verdict": "左打者は遊撃手が二塁ベースへ入り、投手が投げたらすぐ定位置へ戻る！",
+          "verdictTone": "INFO",
+          "summary": "左打者の強い引っ張り打球は一二塁間へ飛びやすいため、二塁手は定位置寄りで守り、遊撃手が二塁ベースへ寄って走者をケアします。投手が本塁へ投げたのを確認したら、遊撃手は素早く定位置へ戻って打球に備えます。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 左打者が打席へ！遊撃手が二塁ベース付近へ寄ってケア",
+              "description": "左打者の引っ張り打球に備えて二塁手は一二塁間を守り、遊撃手が二塁ベース近くへ寄って走者のリードを抑えます。",
+              "statusBadge": "左打者：遊撃手がベースへ",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.6
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.91
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "ss",
+                  "label": "遊",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.47,
+                    "y": 0.35
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.63,
+                    "y": 0.42
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "cf",
+                  "label": "中",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.18
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r2",
+                  "label": "走2",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.4,
+                    "y": 0.34
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "左打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.56,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.47,
+                "y": 0.35
+              },
+              "calloutText": "左打者＝遊撃手が二塁ケア",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② 投手が本塁へ投球！遊撃手はすぐ定位置へ戻る",
+              "description": "投手が本塁へ投げたのを確認したら、遊撃手はベース上に残らず素早く三遊間の定位置へ戻ります。",
+              "statusBadge": "投球と同時に定位置へ戻る",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.6
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.91
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "ss",
+                  "label": "遊",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.37,
+                    "y": 0.42
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.63,
+                    "y": 0.42
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "cf",
+                  "label": "中",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.18
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r2",
+                  "label": "走2",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.33,
+                    "y": 0.38
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "左打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.56,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.6
+                },
+                {
+                  "x": 0.5,
+                  "y": 0.91
+                }
+              ],
+              "ballStyle": "PITCH",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.37,
+                "y": 0.42
+              },
+              "calloutText": "投げたらすぐ定位置へ戻る！",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "③ 定位置で構え完了！打球に備える",
+              "description": "バットがボールに当たる瞬間に合わせて三遊間の定位置で構えを完成させ、どんな打球にも反応できるようにします。",
+              "statusBadge": "打球への備え完了！",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.6
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.91
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "ss",
+                  "label": "遊",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.37,
+                    "y": 0.42
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.63,
+                    "y": 0.42
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "cf",
+                  "label": "中",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.18
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r2",
+                  "label": "走2",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.33,
+                    "y": 0.38
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "左打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.56,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.37,
+                "y": 0.42
+              },
+              "calloutText": "定位置で構えて打球に備える",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        },
         {
           "id": "pickoff_2b_timing",
           "label": "タイミング牽制（秒数合わせ）",
@@ -17014,9 +17631,10 @@
         }
       ],
       "keyPoints": [
+        "【基本の分担】引っ張り打球を防ぐため「右打者＝二塁手が二塁へ」「左打者＝遊撃手が二塁へ」入る（逆側が入るサインプレーもある）。",
+        "【投球後の戻り】二塁へ入っていた野手は、投手が本塁へ投げたのを確認したら必ずすぐ定位置へ戻って打球に備える。",
         "二塁牽制は「投げるふり（偽投）」をしてもボークにならないため、野手が入っていなければ投げずに止めてOK。",
-        "センターは二塁牽制のサインが出たら必ず数歩前へ詰めて悪送球に備える。",
-        "アウトにできなくても、リードを小さくさせて単打での本塁生還を防ぐ効果がある。"
+        "センターは二塁牽制のサインが出たら必ず数歩前へ詰めて悪送球に備える。"
       ],
       "scoreTip": "牽制アウトは「ケ 1-6（投手→遊撃手）」のように記録します。",
       "subcategory": "牽制・挟殺・重盗対策",
