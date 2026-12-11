@@ -4430,25 +4430,75 @@ function generateQrMatrix(text) {
       const ballR = Math.max(4.5 * scale, Math.min(13.5 * scale, 10.5 * scale * ball2.rScale));
       drawBaseballIcon(sgCtx, ball2.x, ball2.y, ballR);
 
-      // Catcher silhouette anchored strictly over the batter's outside-low corner (slot-position blindspot!)
+      // Life-size foreground catcher silhouette (umpire peering over catcher's inside shoulder from the slot!)
+      // Completely blocks the batter's outside-low corner & mitt while leaving inside/high visible over the shoulder.
       if (sgQ.catcherShadow) {
-        const outLow = proj(outSign * 1.06, 0.04, 0.88);
-        const cx = outLow.x + outSign * 6 * scale;
-        const cy = outLow.y + 10 * scale;
+        const outLow = proj(outSign * 1.02, 0.04, 0.72);
+        const hx = outLow.x + outSign * 18 * scale;
+        const hy = outLow.y - 18 * scale;
+        const headRx = 34 * scale;
+        const headRy = 37 * scale;
+        const edgeX = isRightBat ? w + 10 * scale : -10 * scale;
+        const inShoulderX = hx - outSign * 56 * scale;
+        const inShoulderY = hy + 34 * scale;
+        const outShoulderX = hx + outSign * 64 * scale;
+        const outShoulderY = hy + 28 * scale;
+
         sgCtx.save();
-        sgCtx.fillStyle = 'rgba(12, 18, 32, 0.97)';
-        sgCtx.strokeStyle = 'rgba(148, 163, 184, 0.72)';
-        sgCtx.lineWidth = 1.6 * scale;
-        // Catcher helmet / mask blocking the outside-low corner
+        // Broad foreground back & shoulders extending all the way to the bottom edge
+        sgCtx.fillStyle = 'rgba(8, 12, 22, 0.99)';
+        sgCtx.strokeStyle = 'rgba(100, 116, 139, 0.55)';
+        sgCtx.lineWidth = 2 * scale;
         sgCtx.beginPath();
-        sgCtx.arc(cx - outSign * 6 * scale, cy - 20 * scale, 13.5 * scale, 0, Math.PI * 2);
-        sgCtx.fill(); sgCtx.stroke();
-        // Shoulder & chest protector obscuring outside-low & catcher mitt only
-        roundRect(sgCtx, cx - 24 * scale, cy - 8 * scale, 48 * scale, 40 * scale, 12 * scale, true, true);
-        sgCtx.fillStyle = 'rgba(248, 113, 113, 0.94)';
-        sgCtx.font = `bold ${7.8 * scale}px sans-serif`;
+        sgCtx.moveTo(hx - outSign * 86 * scale, h + 6 * scale);
+        sgCtx.quadraticCurveTo(inShoulderX - outSign * 16 * scale, inShoulderY + 18 * scale, inShoulderX, inShoulderY);
+        sgCtx.quadraticCurveTo(hx - outSign * 22 * scale, hy + 22 * scale, hx, hy + 20 * scale);
+        sgCtx.quadraticCurveTo(hx + outSign * 36 * scale, hy + 20 * scale, outShoulderX, outShoulderY);
+        sgCtx.lineTo(edgeX, outShoulderY + 26 * scale);
+        sgCtx.lineTo(edgeX, h + 6 * scale);
+        sgCtx.closePath();
+        sgCtx.fill();
+        sgCtx.stroke();
+
+        // Subtle back harness straps (chest protector straps seen from behind)
+        sgCtx.strokeStyle = 'rgba(71, 85, 105, 0.42)';
+        sgCtx.lineWidth = 5 * scale;
+        sgCtx.beginPath();
+        sgCtx.moveTo(hx - outSign * 34 * scale, hy + 32 * scale);
+        sgCtx.lineTo(hx + outSign * 26 * scale, h);
+        sgCtx.moveTo(hx + outSign * 30 * scale, hy + 30 * scale);
+        sgCtx.lineTo(hx - outSign * 30 * scale, h);
+        sgCtx.stroke();
+
+        // Catcher helmet / mask back (life-size close to umpire's face)
+        const hGrad = sgCtx.createRadialGradient(
+          hx - outSign * 10 * scale, hy - 14 * scale, 5 * scale,
+          hx, hy, headRy * 1.1
+        );
+        hGrad.addColorStop(0, '#334155');
+        hGrad.addColorStop(0.55, '#0f172a');
+        hGrad.addColorStop(1, '#020617');
+        sgCtx.fillStyle = hGrad;
+        sgCtx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+        sgCtx.lineWidth = 2 * scale;
+        sgCtx.beginPath();
+        sgCtx.ellipse(hx, hy, headRx, headRy, 0, 0, Math.PI * 2);
+        sgCtx.fill();
+        sgCtx.stroke();
+
+        // Mask strap across back of helmet
+        sgCtx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        sgCtx.lineWidth = 4.5 * scale;
+        sgCtx.beginPath();
+        sgCtx.moveTo(hx - headRx * 0.92, hy + 4 * scale);
+        sgCtx.quadraticCurveTo(hx, hy + 12 * scale, hx + headRx * 0.92, hy + 4 * scale);
+        sgCtx.stroke();
+
+        // Label on catcher's back
+        sgCtx.fillStyle = 'rgba(248, 113, 113, 0.92)';
+        sgCtx.font = `bold ${9.5 * scale}px sans-serif`;
         sgCtx.textAlign = 'center';
-        sgCtx.fillText('捕手の陰！', cx, cy + 12 * scale);
+        sgCtx.fillText('捕手の陰（死角！）', hx, hy + 58 * scale);
         sgCtx.restore();
       }
     }
