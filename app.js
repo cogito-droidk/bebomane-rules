@@ -926,12 +926,12 @@
         ctx.stroke();
       });
 
-      const lx = 10 * scale, ly = 10 * scale, lw = 154 * scale, lh = 36 * scale;
+      const lw = 148 * scale, lh = 34 * scale, lx = 8 * scale, ly = h - lh - 8 * scale;
       ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
       ctx.beginPath();
       ctx.roundRect(lx, ly, lw, lh, 6 * scale);
       ctx.fill();
-      ctx.font = `bold ${9 * scale}px sans-serif`;
+      ctx.font = `bold ${8.5 * scale}px sans-serif`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
 
@@ -964,7 +964,7 @@
       ctx.stroke();
       drawArrowHead(home.x, home.y, endPt.x, endPt.y, '#38BDF8', 10 * scale);
 
-      const lx = 10 * scale, ly = 10 * scale, lw = 148 * scale, lh = 24 * scale;
+      const lw = 148 * scale, lh = 22 * scale, lx = 8 * scale, ly = h - lh - 8 * scale;
       ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
       ctx.beginPath();
       ctx.roundRect(lx, ly, lw, lh, 6 * scale);
@@ -973,7 +973,7 @@
       ctx.fillStyle = '#BAE6FD';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText('内野ゴロ：一直線に駆け抜け', lx + 8 * scale, ly + 12 * scale);
+      ctx.fillText('内野ゴロ：一直線に駆け抜け', lx + 8 * scale, ly + lh / 2);
     } else if (mode === 'FIRST_OVERRUN') {
       const c1a = toPx({ x: 0.644, y: 0.745 });
       const c1b = toPx({ x: 0.822, y: 0.668 });
@@ -1006,7 +1006,7 @@
       ctx.lineWidth = 1.4 * scale;
       ctx.stroke();
 
-      const lx = 10 * scale, ly = 10 * scale, lw = 158 * scale, lh = 24 * scale;
+      const lw = 158 * scale, lh = 22 * scale, lx = 8 * scale, ly = h - lh - 8 * scale;
       ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
       ctx.beginPath();
       ctx.roundRect(lx, ly, lw, lh, 6 * scale);
@@ -1015,7 +1015,7 @@
       ctx.fillStyle = '#BBF7D0';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText('ヒット時：膨らんで二塁をうかがう', lx + 8 * scale, ly + 12 * scale);
+      ctx.fillText('ヒット時：膨らんで二塁をうかがう', lx + 8 * scale, ly + lh / 2);
     }
 
     ctx.restore();
@@ -2738,9 +2738,9 @@
     },
     {
       q: '無死1塁のバント処理で、一塁手と三塁手が前へダッシュしました。一塁ベースカバーに入るのは誰？',
-      options: ['投手（P）', '二塁手（2B）', '遊撃手（SS）'],
+      options: ['投手', '二塁手', '遊撃手'],
       ans: 1,
-      explain: '無死1塁のバント処理では1B・3Bが前へ出るため、二塁手が一塁カバー、遊撃手が二塁カバーに入るのが基本フォーメーションです。',
+      explain: '無死1塁のバント処理では一塁手・三塁手が前へ出るため、二塁手が一塁カバー、遊撃手が二塁カバーに入るのが基本フォーメーションです。',
       topicId: 'bunt_defense_1st',
     },
     {
@@ -2836,9 +2836,9 @@
     },
     {
       q: '左中間への長打（二塁打・三塁打コース）でダブルカットを使うとき、外野からの返球を受ける最初の中継役（1stカット）は？',
-      options: ['遊撃手（SS）', '二塁手（2B）', '三塁手（3B）'],
+      options: ['遊撃手', '二塁手', '三塁手'],
       ans: 0,
-      explain: 'レフト・左中間の深い打球では、遊撃手（SS）が1stカット（前）、二塁手（2B）が2ndカット（後ろ・内野側）に入って縦に並びます。',
+      explain: 'レフト・左中間の深い打球では、遊撃手が1stカット（前）、二塁手が2ndカット（後ろ・内野側）に入って縦に並びます。',
       topicId: 'double_cutoff_relay',
     },
     {
@@ -2850,9 +2850,9 @@
     },
     {
       q: '無死1・3塁で一塁走者が二塁へ盗塁（重盗）しました。このとき三塁走者の動きを警戒して二塁ベース手前で送球をカットしやすいのは？',
-      options: ['投手（P）またはショート／セカンドの中継役', '一塁手（1B）', '三塁手（3B）'],
+      options: ['投手または遊撃手／二塁手の中継役', '一塁手', '三塁手'],
       ans: 0,
-      explain: '1・3塁の重盗対策では、三塁走者の本塁突入を防ぐため、二塁へ送球する際もカット役（PやSS/2B）が本塁を見据えて素早く返球できる体制をとります。',
+      explain: '1・3塁の重盗対策では、三塁走者の本塁突入を防ぐため、二塁へ送球する際もカット役（投手や遊撃手・二塁手）が本塁を見据えて素早く返球できる体制をとります。',
       topicId: 'first_third_double_steal',
     },
     {
