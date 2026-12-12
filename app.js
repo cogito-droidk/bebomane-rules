@@ -3982,7 +3982,7 @@ function generateQrMatrix(text) {
         name: '捕手の陰で死角！外角低めボール半個外れ',
         answer: 'LEFT', pitch: '死角のアウトロー外れ', catcherShadow: true,
         reason: '捕手の頭と肩で隠れて見えますが、よく見るとベースの外へ半個外れてボール！',
-        p0: {x: 1.24, y: 0.10, z: -1.3}, pCross: {x: 1.28, y: -0.02, z: 0.42}, pMitt: {x: 1.05, y: 0.05, z: 1.38},
+        p0: {x: 1.32, y: 0.08, z: -1.3}, pCross: {x: 1.38, y: -0.04, z: 0.42}, pMitt: {x: 1.15, y: 0.02, z: 1.38},
         crossLabel: '捕手の陰でアウトローが見えづらい…！'
       },
       {
@@ -4003,7 +4003,7 @@ function generateQrMatrix(text) {
         name: '捕手寄り後端をわずかに外れて落ちるカーブ',
         answer: 'LEFT', pitch: 'カーブ（後端外れ）',
         reason: '上から落ちても、ホーム後端を通り過ぎてから下がったので立体ゾーンを通過せずボール！',
-        p0: {x: 0.05, y: 1.65, z: -1.3}, pCross: {x: 0.05, y: 1.18, z: 0.95}, pMitt: {x: 0.05, y: 0.85, z: 1.42},
+        p0: {x: 0.05, y: 1.75, z: -1.3}, pCross: {x: 0.05, y: 1.30, z: 0.95}, pMitt: {x: 0.05, y: 0.96, z: 1.42},
         crossLabel: '後端の上を通過（ボール）'
       },
       {
@@ -4017,7 +4017,7 @@ function generateQrMatrix(text) {
         name: 'ホーム手前で落ちすぎるフォーク',
         answer: 'LEFT', pitch: '落ちすぎフォーク',
         reason: 'ホームベース前端に届く前に膝下へ落ちてしまったためボール！',
-        p0: {x: -0.05, y: 0.35, z: -1.3}, pCross: {x: -0.05, y: -0.20, z: 0.05}, pMitt: {x: -0.05, y: -0.40, z: 1.38},
+        p0: {x: -0.05, y: 0.28, z: -1.3}, pCross: {x: -0.05, y: -0.28, z: 0.04}, pMitt: {x: -0.05, y: -0.45, z: 1.38},
         crossLabel: '手前で膝下へ落下'
       },
       {
@@ -4062,13 +4062,13 @@ function generateQrMatrix(text) {
         name: '高めのつり球（胸より上）',
         answer: 'LEFT', pitch: '高めつり球',
         reason: 'ゾーンの上限より高く抜けてボール！',
-        p0: {x: 0.0, y: 1.30, z: -1.3}, pCross: {x: 0.0, y: 1.28, z: 0.45}, pMitt: {x: 0.0, y: 1.26, z: 1.38}
+        p0: {x: 0.0, y: 1.34, z: -1.3}, pCross: {x: 0.0, y: 1.32, z: 0.45}, pMitt: {x: 0.0, y: 1.30, z: 1.38}
       },
       {
         name: '外へ逃げるスライダー',
         answer: 'LEFT', pitch: 'スライダー',
         reason: '真ん中付近から曲がりすぎてベース通過時は外角へ外れてボール！',
-        p0: {x: 0.35, y: 0.48, z: -1.3}, pCross: {x: 1.45, y: 0.40, z: 0.45}, pMitt: {x: 1.78, y: 0.35, z: 1.38}
+        p0: {x: 0.65, y: 0.48, z: -1.3}, pCross: {x: 1.52, y: 0.40, z: 0.45}, pMitt: {x: 1.82, y: 0.35, z: 1.38}
       },
       {
         name: '少年野球あるある！ふんわり山なり手前低めギリギリ',
@@ -4088,21 +4088,21 @@ function generateQrMatrix(text) {
         name: 'ふんわり山なり・奥高めでわずかに上を通過',
         answer: 'LEFT', pitch: '山なり（奥高め外れ）', lobArc: 0.74,
         reason: '捕手は胸の高さで捕りますが、ホーム後端（奥）を通った時点ではまだゾーン上限より上！ボール！',
-        p0: {x: 0.0, y: 1.02, z: -1.3}, pCross: {x: 0.0, y: 1.18, z: 0.94}, pMitt: {x: 0.0, y: 0.78, z: 1.38},
+        p0: {x: 0.0, y: 1.12, z: -1.3}, pCross: {x: 0.0, y: 1.30, z: 0.94}, pMitt: {x: 0.0, y: 0.92, z: 1.38},
         crossLabel: '後端の上を通過してボール！'
       },
       {
         name: 'ふんわり山なり・手前で落ちすぎ',
         answer: 'LEFT', pitch: '山なり（手前落ちすぎ）', lobArc: 0.66,
         reason: 'ホームベース前端に届く前に膝下へ落ちてしまい、立体ゾーンにかからずボール！',
-        p0: {x: 0.0, y: 0.58, z: -1.3}, pCross: {x: 0.0, y: -0.18, z: 0.05}, pMitt: {x: 0.0, y: -0.42, z: 1.38},
+        p0: {x: 0.0, y: 0.48, z: -1.3}, pCross: {x: 0.0, y: -0.28, z: 0.04}, pMitt: {x: 0.0, y: -0.45, z: 1.38},
         crossLabel: '手前で膝下へ落ちてボール！'
       },
       {
         name: '捕手のフレーミング罠（低めボール）',
         answer: 'LEFT', pitch: 'フレーミング罠', framing: true,
         reason: 'ベース通過時は膝下（枠の外）！捕ってからミットを上げてもボール！',
-        p0: {x: -0.05, y: -0.18, z: -1.3}, pCross: {x: -0.05, y: -0.26, z: 0.45}, pCatch: {x: -0.05, y: -0.28, z: 1.32}, pMitt: {x: -0.05, y: 0.16, z: 1.42},
+        p0: {x: -0.05, y: -0.22, z: -1.3}, pCross: {x: -0.05, y: -0.28, z: 0.45}, pCatch: {x: -0.05, y: -0.30, z: 1.32}, pMitt: {x: -0.05, y: 0.16, z: 1.42},
         crossLabel: '通過は膝下の枠外！'
       }
     ];
@@ -4749,8 +4749,8 @@ function generateQrMatrix(text) {
       // Plate crossing cyan ring once ball reaches plate
       if (t >= 0.58) {
         sgCtx.save();
-        sgCtx.strokeStyle = '#38BDF8'; sgCtx.lineWidth = 2.4 * scale;
-        sgCtx.beginPath(); sgCtx.arc(cross2.x, cross2.y, 12.5 * scale, 0, Math.PI * 2); sgCtx.stroke();
+        sgCtx.strokeStyle = '#38BDF8'; sgCtx.lineWidth = 2.0 * scale;
+        sgCtx.beginPath(); sgCtx.arc(cross2.x, cross2.y, 8.2 * scale, 0, Math.PI * 2); sgCtx.stroke();
         if (sgQ.crossLabel) {
           sgCtx.fillStyle = '#BAE6FD'; sgCtx.font = `bold ${9.5 * scale}px sans-serif`;
           sgCtx.textAlign = 'center';
