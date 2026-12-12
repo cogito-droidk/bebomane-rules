@@ -4071,6 +4071,34 @@ function generateQrMatrix(text) {
         p0: {x: 0.35, y: 0.48, z: -1.3}, pCross: {x: 1.45, y: 0.40, z: 0.45}, pMitt: {x: 1.78, y: 0.35, z: 1.38}
       },
       {
+        name: '少年野球あるある！ふんわり山なり手前低めギリギリ',
+        answer: 'UP', pitch: '山なり（手前低め）', lobArc: 0.72,
+        reason: '上から大きく山なりに落ちてきて、ホーム前端（投手寄り）の低めギリギリを通過！捕球が低くても立体ゾーンを通っておりストライク！',
+        p0: {x: 0.0, y: 0.68, z: -1.3}, pCross: {x: 0.0, y: 0.05, z: 0.06}, pMitt: {x: 0.0, y: -0.35, z: 1.38},
+        crossLabel: '手前（前端）の低めギリギリ通過！'
+      },
+      {
+        name: '少年野球あるある！ふんわり山なり奥高めギリギリ',
+        answer: 'UP', pitch: '山なり（奥高め）', lobArc: 0.74,
+        reason: '手前では高く見えても、ふんわり落ちて捕手寄り後端（奥）の高めギリギリに入ればストライク！',
+        p0: {x: 0.0, y: 0.92, z: -1.3}, pCross: {x: 0.0, y: 0.94, z: 0.92}, pMitt: {x: 0.0, y: 0.56, z: 1.38},
+        crossLabel: '奥（捕手寄り後端）の高めギリギリ！'
+      },
+      {
+        name: 'ふんわり山なり・奥高めでわずかに上を通過',
+        answer: 'LEFT', pitch: '山なり（奥高め外れ）', lobArc: 0.74,
+        reason: '捕手は胸の高さで捕りますが、ホーム後端（奥）を通った時点ではまだゾーン上限より上！ボール！',
+        p0: {x: 0.0, y: 1.02, z: -1.3}, pCross: {x: 0.0, y: 1.18, z: 0.94}, pMitt: {x: 0.0, y: 0.78, z: 1.38},
+        crossLabel: '後端の上を通過してボール！'
+      },
+      {
+        name: 'ふんわり山なり・手前で落ちすぎ',
+        answer: 'LEFT', pitch: '山なり（手前落ちすぎ）', lobArc: 0.66,
+        reason: 'ホームベース前端に届く前に膝下へ落ちてしまい、立体ゾーンにかからずボール！',
+        p0: {x: 0.0, y: 0.58, z: -1.3}, pCross: {x: 0.0, y: -0.18, z: 0.05}, pMitt: {x: 0.0, y: -0.42, z: 1.38},
+        crossLabel: '手前で膝下へ落ちてボール！'
+      },
+      {
         name: '捕手のフレーミング罠（低めボール）',
         answer: 'LEFT', pitch: 'フレーミング罠', framing: true,
         reason: 'ベース通過時は膝下（枠の外）！捕ってからミットを上げてもボール！',
@@ -4564,11 +4592,13 @@ function generateQrMatrix(text) {
       // Pitch type badge top-left
       sgCtx.save();
       sgCtx.fillStyle = 'rgba(15, 23, 42, 0.86)';
-      roundRect(sgCtx, 10 * scale, 10 * scale, 122 * scale, 24 * scale, 6 * scale, true, false);
+      sgCtx.font = `bold ${9.2 * scale}px sans-serif`;
+      const pitchTxt = '球種：' + sgQ.pitch;
+      const badgeW = Math.max(122 * scale, sgCtx.measureText(pitchTxt).width + 16 * scale);
+      roundRect(sgCtx, 10 * scale, 10 * scale, badgeW, 24 * scale, 6 * scale, true, false);
       sgCtx.fillStyle = '#FDE047';
-      sgCtx.font = `bold ${9.5 * scale}px sans-serif`;
       sgCtx.textAlign = 'left'; sgCtx.textBaseline = 'middle';
-      sgCtx.fillText('球種：' + sgQ.pitch, 16 * scale, 22 * scale);
+      sgCtx.fillText(pitchTxt, 16 * scale, 22 * scale);
       sgCtx.restore();
 
       // Mini Side-View Inset top-right (shows height y vs depth z: pitcher front -> catcher rear!)
@@ -4580,10 +4610,11 @@ function generateQrMatrix(text) {
       sgCtx.lineWidth = 1 * scale;
       roundRect(sgCtx, sx, sy, sw, sh, 7 * scale, false, true);
 
-      // Map (z in [-0.6, 1.4], y in [-0.4, 1.5]) into inset
+      // Map (z in [-0.7, 1.4], y in [-0.45, 1.80]) into inset (supports high lobArc)
+      const sideYMax = sgQ.lobArc ? 1.82 : 1.50;
       const toSide = (z, y) => ({
-        x: sx + 10 * scale + ((z + 0.6) / 2.0) * (sw - 20 * scale),
-        y: sy + sh - 14 * scale - ((y + 0.4) / 1.9) * (sh - 24 * scale)
+        x: sx + 10 * scale + ((z + 0.7) / 2.1) * (sw - 20 * scale),
+        y: sy + sh - 12 * scale - ((y + 0.45) / (sideYMax + 0.45)) * (sh - 22 * scale)
       });
       // Side-view strike zone rectangle (z: 0..1, y: 0..1)
       const szTL = toSide(0, 1), szBR = toSide(1, 0);
@@ -4601,11 +4632,21 @@ function generateQrMatrix(text) {
       // Side-view ball arc
       const sidePts = [];
       const pEndSide = sgQ.framing ? sgQ.pCatch : sgQ.pMitt;
-      for (let i = 0; i <= 16; i++) {
-        const u = i / 16;
-        const bx3 = (1 - u) * (1 - u) * sgQ.p0.x + 2 * (1 - u) * u * sgQ.pCross.x + u * u * pEndSide.x;
-        const by3 = (1 - u) * (1 - u) * sgQ.p0.y + 2 * (1 - u) * u * sgQ.pCross.y + u * u * pEndSide.y;
-        const bz3 = (1 - u) * (1 - u) * sgQ.p0.z + 2 * (1 - u) * u * sgQ.pCross.z + u * u * pEndSide.z;
+      const sideArc = sgQ.lobArc || 0.06;
+      for (let i = 0; i <= 24; i++) {
+        const u = i / 24;
+        let bx3, by3, bz3;
+        if (u <= 0.62) {
+          const k = u / 0.62;
+          bx3 = lerp(sgQ.p0.x, sgQ.pCross.x, k);
+          by3 = lerp(sgQ.p0.y, sgQ.pCross.y, k) + Math.sin(k * Math.PI) * sideArc;
+          bz3 = lerp(sgQ.p0.z, sgQ.pCross.z, k);
+        } else {
+          const k = (u - 0.62) / 0.38;
+          bx3 = lerp(sgQ.pCross.x, pEndSide.x, k);
+          by3 = lerp(sgQ.pCross.y, pEndSide.y, k);
+          bz3 = lerp(sgQ.pCross.z, pEndSide.z, k);
+        }
         sidePts.push({ p3: { x: bx3, y: by3, z: bz3 }, sp: toSide(bz3, by3) });
       }
       sgCtx.strokeStyle = 'rgba(250, 204, 21, 0.85)'; sgCtx.lineWidth = 1.5 * scale;
@@ -4627,7 +4668,7 @@ function generateQrMatrix(text) {
           const k = u / 0.58;
           return {
             x: lerp(sgQ.p0.x, sgQ.pCross.x, k),
-            y: lerp(sgQ.p0.y, sgQ.pCross.y, k) + Math.sin(k * Math.PI) * 0.06,
+            y: lerp(sgQ.p0.y, sgQ.pCross.y, k) + Math.sin(k * Math.PI) * (sgQ.lobArc || 0.06),
             z: lerp(sgQ.p0.z, sgQ.pCross.z, k)
           };
         }
