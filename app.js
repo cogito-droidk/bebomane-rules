@@ -2192,9 +2192,7 @@
       const pw = ctx.measureText(txt).width + 12 * scale;
       const ph = 17 * scale;
       ctx.fillStyle = bg;
-      ctx.beginPath();
-      ctx.roundRect(px - pw / 2, ppy - ph / 2, pw, ph, 8.5 * scale);
-      ctx.fill();
+      roundRect(ctx, px - pw / 2, ppy - ph / 2, pw, ph, 8.5 * scale, true, false);
       ctx.fillStyle = '#FFFFFF';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -2746,9 +2744,7 @@
         const pw = ctx.measureText(txt).width + 12 * scale;
         const ph = 18 * scale;
         ctx.fillStyle = bg;
-        ctx.beginPath();
-        ctx.roundRect(px - pw / 2, py - ph / 2, pw, ph, 9 * scale);
-        ctx.fill();
+        roundRect(ctx, px - pw / 2, py - ph / 2, pw, ph, 9 * scale, true, false);
         ctx.fillStyle = '#FFFFFF';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
