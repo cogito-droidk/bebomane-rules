@@ -1528,7 +1528,7 @@
               "highlight": "NONE",
               "bso": null,
               "title": "① 打撃・投球系（ファウル・死球・防具挟まり）",
-              "description": "ファウルボール、デッドボール（死球）、球審のマスクや防具にボールが挟まったときは即ボールデッドで停止！（※捕手への打撃妨害はプレー終了後に適用する遅延ボールデッドです）",
+              "description": "ファウルボール、デッドボール（死球）、球審のマスクや防具にボールが挟まったときは即ボールデッドで停止！（※捕手による打撃妨害はプレー終了後に適用する遅延ボールデッドです）",
               "actors": [
                 {
                   "highlighted": false,
@@ -1819,7 +1819,7 @@
         }
       ],
       "keyPoints": [
-        "ボールデッドの代表例：ファウル、死球、フェンス越え（本塁打・エンタイトル2塁打）、ベンチ等への悪送球、打撃妨害、ボーク、守備妨害、防具挟まり、審判のタイム。",
+        "ボールデッドの代表例：ファウル、死球、フェンス越え（本塁打・エンタイトル2塁打）、ベンチ等への悪送球、打撃妨害・ボーク（※遅延ボールデッド）、守備妨害、防具挟まり、審判のタイム。",
         "ボールデッド後は、投手がプレートについて球審が「プレイ！」と宣告するまでベースから離れて進塁できません。",
         "「ファウルゾーン＝即ボールデッド」ではありません。ラインの内側（ベンチやフェンス手前）ならインプレーです。"
       ],
@@ -3362,6 +3362,46 @@
               ]
             }
           ]
+        },
+        {
+          "id": "side_bunt_pull",
+          "label": "横視点：バント構えと「引く」動作",
+          "verdict": "高めのボール球はバットを引けば「ボール」！当ててファウルは三振",
+          "verdictTone": "INFO",
+          "summary": "バント構えのまま高めのボール球を追いかけず、しっかりバットを引けばストライクになりません。2ストライク後に当ててファウルにすると三振です。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "SIDE_VIEW",
+          "steps": [
+            {
+              "title": "① OK：高めのボール球はバットをしっかり引く → ボール",
+              "description": "バントを構えていても、投球に合わせてバットを引けばスイングとみなされず「ボール」になります。",
+              "statusBadge": "引けばボール！",
+              "statusTone": "GOOD",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "sideView": {
+                "mode": "BUNT_STANCE",
+                "phase": 0
+              }
+            },
+            {
+              "title": "② NG：2ストライクから当ててファウル → スリーバント失敗",
+              "description": "2ストライク後にバントした打球がファウルになると、通常のファウルと違い即・三振アウト（ボールデッド）になります。",
+              "statusBadge": "2S後ファウル＝三振",
+              "statusTone": "DANGER",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "sideView": {
+                "mode": "BUNT_STANCE",
+                "phase": 1
+              }
+            }
+          ]
         }
       ],
       "keyPoints": [
@@ -3996,7 +4036,7 @@
                 "outs": 2
               },
               "title": "② 打者は自動的に三振アウト",
-              "description": "1死1塁のため振り逃げは不成立。打者はそのままアウトです（1塁走者は暴投扱いで二塁を狙える）。",
+              "description": "1死1塁のため振り逃げは不成立。打者はそのままアウトです（1塁走者は暴投・捕逸などで二塁を狙える）。",
               "actors": [
                 {
                   "highlighted": false,
@@ -4111,7 +4151,12 @@
           "1b",
           "2out"
         ]
-      }
+      },
+      "relatedIds": [
+        "dropped_third_strike_catcher",
+        "wild_pitch_passed_ball",
+        "three_foot_lane_first"
+      ]
     },
     {
       "scoreTip": "スコア上は通常の内野フライアウト（例：6F・IF付記）として記録します。",
@@ -4939,13 +4984,58 @@
               ]
             }
           ]
+        },
+        {
+          "id": "side_tagup_moment",
+          "label": "横視点：グラブに触れた瞬間（OK vs NG）",
+          "verdict": "完全捕球を待たず「最初にグラブに触れた瞬間」に足が離れてOK！",
+          "verdictTone": "GOOD",
+          "summary": "外野手のグラブ接触と走者の足離れのタイミングを横から確認できます。最初に触れた瞬間以降なら離塁OK、触れる前に離れるとアピールアウト対象です。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "SIDE_VIEW",
+          "steps": [
+            {
+              "title": "① OK：グラブに最初に触れた瞬間にベースから足が離れる",
+              "description": "お手玉しても最初の接触から離塁OK。三塁ベースに後ろ足を残して構え、接触と同時にスタートを切ります。",
+              "statusBadge": "OK：接触と同時に離塁",
+              "statusTone": "GOOD",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "sideView": {
+                "mode": "TAGUP_MOMENT",
+                "phase": 0
+              }
+            },
+            {
+              "title": "② NG：グラブに触れる前に足が離れる（早い離塁）",
+              "description": "まだボールが空中にあるうちにベースから足が離れると早い離塁。元のベースを踏み直す前にアピールされるとアウトになります。",
+              "statusBadge": "NG：離塁が早すぎ",
+              "statusTone": "DANGER",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "sideView": {
+                "mode": "TAGUP_MOMENT",
+                "phase": 1
+              }
+            }
+          ]
         }
       ],
       "keyPoints": [
         "スタートしてよいのは「野手が完全に握った瞬間」ではなく「最初にグラブに触れた瞬間」です（お手玉対策）。",
         "ファウルフライを捕球された場合でも、タッチアップして進塁できます。"
       ],
-      "subcategory": "走塁・リード・帰塁"
+      "subcategory": "走塁・リード・帰塁",
+      "relatedIds": [
+        "tag_up_cutoff_choice",
+        "umpire_tag_up_position",
+        "third_base_coach_basics"
+      ]
     },
     {
       "scoreTip": null,
@@ -6084,7 +6174,11 @@
         "実はフェア側へ少し入っても「二塁へ行く意思がなければ」セーフですが、誤解を避けるためファウル側へ抜けるのがセオリーです。",
         "駆け抜けが認められるのは「一塁」と「本塁」だけ。二塁・三塁はベースから足が離れた瞬間にタッチアウトになります。"
       ],
-      "subcategory": "走塁・リード・帰塁"
+      "subcategory": "走塁・リード・帰塁",
+      "relatedIds": [
+        "base_running_speed",
+        "first_base_coach_basics"
+      ]
     },
     {
       "scoreTip": null,
@@ -7047,6 +7141,46 @@
               ]
             }
           ]
+        },
+        {
+          "id": "side_plate_step_off",
+          "label": "横視点：軸足を後ろへ外す（OK vs NG）",
+          "verdict": "軸足をプレートの「後ろ」へ外せば野手扱い！前・横はボーク",
+          "verdictTone": "WARNING",
+          "summary": "マウンドと本塁を横から見た図です。右（本塁側）ではなく、左（外野側・後ろ）へはっきり軸足を外すことで初めて野手扱いになります。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "SIDE_VIEW",
+          "steps": [
+            {
+              "title": "① OK：軸足をプレートの後ろ（外野側）へ一歩外す",
+              "description": "本塁とは反対の「後ろ側」へ軸足を外せば野手扱いになり、一塁・三塁への偽投もボークになりません（悪送球はテイク2）。",
+              "statusBadge": "OK：後ろへ外す",
+              "statusTone": "GOOD",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "sideView": {
+                "mode": "PLATE_STEP",
+                "phase": 0
+              }
+            },
+            {
+              "title": "② NG：軸足を前（本塁側）や横へずらすとボーク！",
+              "description": "プレートの前や横へ足を動かしただけでは外したことにならず、そのまま偽投などを行うとボークになります。",
+              "statusBadge": "NG：前へずらすとボーク",
+              "statusTone": "DANGER",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "sideView": {
+                "mode": "PLATE_STEP",
+                "phase": 1
+              }
+            }
+          ]
         }
       ],
       "keyPoints": [
@@ -7054,7 +7188,12 @@
         "プレートを外すときは、必ず軸足を「プレートの後ろ側」へ外す必要があります（前や横はボーク）。",
         "投球がそのまま暴投（ワイルドピッチ）でベンチ等に入った場合も、プレート上からの投球なので「テイク1」です。"
       ],
-      "subcategory": "投球・プレート・ボーク"
+      "subcategory": "投球・プレート・ボーク",
+      "relatedIds": [
+        "balk",
+        "pickoff_rules",
+        "wild_throw_dead_ball"
+      ]
     },
     {
       "scoreTip": null,
@@ -7234,7 +7373,12 @@
         "よくあるボーク：セットで静止しない／プレート上で一塁へ偽投する／踏み出した足と違う方向へ投げる／ボールを落とす。",
         "プレートを後ろに外せば野手扱いになるため、一塁への偽投をしてもボークになりません。"
       ],
-      "subcategory": "投球・プレート・ボーク"
+      "subcategory": "投球・プレート・ボーク",
+      "relatedIds": [
+        "pitcher_plate_dead_ball",
+        "windup_vs_set_position",
+        "pickoff_rules"
+      ]
     },
     {
       "scoreTip": null,
@@ -7982,13 +8126,56 @@
               ]
             }
           ]
+        },
+        {
+          "id": "zoom_obstruction_compare",
+          "label": "拡大：走路を塞ぐNG vs 開けるOK",
+          "verdict": "ボールを持たない野手は半歩ずらして走路を開ける！",
+          "verdictTone": "WARNING",
+          "summary": "ベース周りを拡大した視点です。ボールを持たずに走路を塞ぐと走塁妨害（NG）、半歩ずらして走路を開けてから捕球・タッチするのが正しい守り方（OK）です。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "BASE_RUNNING_ZOOM",
+          "steps": [
+            {
+              "title": "① NG：ボールなしでベース前・走路を塞ぐ（走塁妨害）",
+              "description": "ボールを持っていない野手が走路上に立つと、接触しなくても走者を減速させた時点で走塁妨害（オブストラクション）になります。",
+              "statusBadge": "NG：走塁妨害",
+              "statusTone": "DANGER",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "baseZoom": {
+                "mode": "OBSTRUCTION_NG"
+              }
+            },
+            {
+              "title": "② OK：半歩ずらして走路を開けて待つ",
+              "description": "走路をしっかり空けた状態で待ち、ボールを捕球してからベース手前（走者の進行方向）へグラブを置いてタッチします。",
+              "statusBadge": "OK：走路を確保",
+              "statusTone": "GOOD",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "baseZoom": {
+                "mode": "OBSTRUCTION_OK"
+              }
+            }
+          ]
         }
       ],
       "keyPoints": [
         "判断の軸は「今まさに打球を捕りに行っている野手かどうか」。捕球中は野手優先、それ以外は走者優先です。",
         "走塁妨害は「ボールを持っていない野手がベースを完全に塞ぐ（空タッチなど）」ケースでも宣告されます。"
       ],
-      "subcategory": "妨害・併殺・エラー記録"
+      "subcategory": "妨害・併殺・エラー記録",
+      "relatedIds": [
+        "three_foot_lane_first",
+        "batted_ball_hits_runner",
+        "catcher_interference"
+      ]
     },
     {
       "scoreTip": "スコア上、野選（FC）は打数にカウントされ安打にはなりません（打率は下がります）。",
@@ -9397,13 +9584,72 @@
               ]
             }
           ]
+        },
+        {
+          "id": "side_hbp_compare",
+          "label": "横視点：ワンバン死球・スイング・避けない",
+          "verdict": "避けて当たればワンバンでも死球／振ったらストライク／避けないとボール",
+          "verdictTone": "WARNING",
+          "summary": "死球になる・ならないの3パターンを横から比較します。打者のスイングと避ける姿勢が判定の分かれ目です。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "SIDE_VIEW",
+          "steps": [
+            {
+              "title": "① ワンバウンドして足に当たる → 死球（一塁へ）",
+              "description": "ホーム手前で一度地面に跳ねたボールでも、避けようとした体やユニフォームに当たれば死球で安全に一塁へ進めます。",
+              "statusBadge": "ワンバンでも死球！",
+              "statusTone": "GOOD",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "sideView": {
+                "mode": "HBP_SIDE",
+                "phase": 0
+              }
+            },
+            {
+              "title": "② スイング中に手に当たる → ストライク（2Sなら三振）",
+              "description": "バットを振りにいった手に投球が当たった場合は死球にならず、空振りと同じストライク（ボールデッド）になります。",
+              "statusBadge": "振って当たる＝ストライク",
+              "statusTone": "DANGER",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "sideView": {
+                "mode": "HBP_SIDE",
+                "phase": 1
+              }
+            },
+            {
+              "title": "③ 避けようとせず（肘を出して）当たる → ボール",
+              "description": "ストライクゾーン外の球でも、まったく避けようとせず当たったと審判が判断した場合は死球にならず「ボール」となります。",
+              "statusBadge": "避けない＝ボール",
+              "statusTone": "WARNING",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "sideView": {
+                "mode": "HBP_SIDE",
+                "phase": 2
+              }
+            }
+          ]
         }
       ],
       "keyPoints": [
         "「手はバットの一部」とよく言われますが誤解です。正しくは『振らずに当たれば死球、振って当たればストライク』です。",
-        "ストライクゾーンに入ってきた球に当たった場合も、死球ではなくストライクになります。"
+        "ストライクゾーンに入ってきた球に当たった場合も、死球ではなくストライクになります。",
+        "ストライクゾーン外の球でも、まったく避けようとせず（または肘を出して）当たった場合は死球にならず「ボール」になります。"
       ],
-      "subcategory": "打球の衝突・死球"
+      "subcategory": "打球の衝突・死球",
+      "relatedIds": [
+        "dead_ball_basics",
+        "bases_loaded_walk"
+      ]
     },
     {
       "scoreTip": null,
@@ -9536,6 +9782,46 @@
                   }
                 }
               ]
+            }
+          ]
+        },
+        {
+          "id": "side_catcher_interference",
+          "label": "横視点：ミットにバットが当たる距離感",
+          "verdict": "捕手が前に出すぎてスイング軌道にミットが入ると打撃妨害！",
+          "verdictTone": "WARNING",
+          "summary": "打者と捕手の前後距離を横から見た図です。捕手は打者のバットが届かない適正距離を保つ必要があります。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "SIDE_VIEW",
+          "steps": [
+            {
+              "title": "① NG：捕手が近すぎてバットがミットに接触（打撃妨害）",
+              "description": "捕手が前へ出すぎるとスイングしたバットがミットに当たり、打撃妨害として打者に一塁が与えられます。",
+              "statusBadge": "近すぎ＝打撃妨害",
+              "statusTone": "DANGER",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "sideView": {
+                "mode": "CATCHER_INT",
+                "phase": 0
+              }
+            },
+            {
+              "title": "② OK：バットが届かない適正距離で構える",
+              "description": "捕手は打者のスイング軌道から十分に離れた位置で構えることで、安全かつ正確に捕球できます。",
+              "statusBadge": "OK：適正距離を保つ",
+              "statusTone": "GOOD",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "sideView": {
+                "mode": "CATCHER_INT",
+                "phase": 1
+              }
             }
           ]
         }
@@ -11811,7 +12097,11 @@
         "中継役は「左（レフト・左中間）はショート、右（ライト・右中間）はセカンド」に入るのが基本です。",
         "キャッチャーや内野の仲間が「ホーム！」「セカンド！」と大きな声で指示を出すと成功率が上がります。"
       ],
-      "subcategory": "カバー・中継・カット"
+      "subcategory": "カバー・中継・カット",
+      "relatedIds": [
+        "double_cutoff_relay",
+        "outfield_single_cutoff"
+      ]
     },
     {
       "scoreTip": "このアプリのスコア記録でも、判断に迷う打球は原則「ヒット（安打）」にするのが公式ルールに沿っています。",
@@ -12588,7 +12878,12 @@
         "プレート上からの牽制で走者がいない塁（例：1塁が空いているのに1塁）へ投げるのもボークになります。",
         "プレートを外して牽制したときの悪送球ボールデッドは野手扱いになるため「テイク2」になる点に注意！"
       ],
-      "subcategory": "投球・プレート・ボーク"
+      "subcategory": "投球・プレート・ボーク",
+      "relatedIds": [
+        "pitcher_plate_dead_ball",
+        "balk",
+        "second_base_pickoff_sync"
+      ]
     },
     {
       "id": "bunt_defense_1st",
@@ -12976,13 +13271,18 @@
         "filterTags": [
           "1b"
         ]
-      }
+      },
+      "relatedIds": [
+        "bunt_defense_1st_2nd",
+        "squeeze_defense",
+        "pitcher_catcher_grounder_coverage"
+      ]
     },
     {
       "id": "bunt_defense_1st_2nd",
       "category": "PLAY_MOVEMENT",
       "title": "バントシフト",
-      "shortSummary": "三塁封殺を狙うときは三塁手がダッシュし、遊撃手が三塁ベースへカバーに入る",
+      "shortSummary": "基本は三塁手ステイ＋投手・一塁手処理。応用で三塁封殺シフト（遊撃手が三塁カバー）を使う",
       "keywords": [
         "バントシフト",
         "無死1・2塁",
@@ -12992,8 +13292,398 @@
       ],
       "cases": [
         {
+          "id": "bunt_1st_2nd_basic",
+          "label": "基本：三塁手は三塁に残り、投手・一塁手で処理",
+          "verdict": "三塁手は三塁ステイ→投手・一塁手が処理して確実に一塁で1アウト",
+          "verdictTone": "GOOD",
+          "summary": "学童野球の基本形。三塁手は三塁ベースに残って先行走者を警戒し、投手と一塁手でバントを処理。確実に一塁カバーの二塁手へ送球して1アウトを取ります。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 三塁手は三塁に残り、投手・一塁手がバントに備える",
+              "description": "無死1・2塁でバント警戒。三塁手は無理に突っ込まず三塁ベース付近に残り、一塁手が前へ、二塁手が一塁カバー、遊撃手が二塁カバーへ準備します。",
+              "statusBadge": "基本：三塁手ステイ",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.6
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.91
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.68,
+                    "y": 0.62
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.68,
+                    "y": 0.48
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "ss",
+                  "label": "遊",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.37
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "3b",
+                  "label": "三",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.27,
+                    "y": 0.58
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "r2",
+                  "label": "走2",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.41,
+                    "y": 0.32
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.71,
+                    "y": 0.53
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.6
+                },
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                }
+              ],
+              "ballStyle": "PITCH",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.27,
+                "y": 0.58
+              },
+              "calloutText": "三塁手はステイ",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② 投手が三塁側のバントを素早く捕球",
+              "description": "三塁側へ転がったバントを投手がダッシュして捕球します。三塁手は三塁ベースを守り、二塁手が一塁ベースへ、遊撃手が二塁ベースへ入ります。",
+              "statusBadge": "投手が処理・二塁手が一塁へ",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.42,
+                    "y": 0.72
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.87
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.63,
+                    "y": 0.69
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "ss",
+                  "label": "遊",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "3b",
+                  "label": "三",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.24,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r2",
+                  "label": "走2",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.31,
+                    "y": 0.48
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.6,
+                    "y": 0.43
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.61,
+                    "y": 0.73
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                },
+                {
+                  "x": 0.42,
+                  "y": 0.72
+                }
+              ],
+              "ballStyle": "GROUND",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.5,
+                "y": 0.87
+              },
+              "calloutText": "ファースト！",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "③ 無理せず一塁カバーの二塁手へ送球し確実に1アウト",
+              "description": "捕手の指示で一塁カバーに入った二塁手へ正確に送球して1アウト。強い打球で間に合うときだけ三塁手へ投げる判断にすると大崩れしません。",
+              "statusBadge": "確実に1アウト！",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.42,
+                    "y": 0.72
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.87
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.63,
+                    "y": 0.69
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "ss",
+                  "label": "遊",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "3b",
+                  "label": "三",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.24,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r2",
+                  "label": "走2",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.24,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.73,
+                    "y": 0.61
+                  },
+                  "highlighted": false,
+                  "isOut": true
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.42,
+                  "y": 0.72
+                },
+                {
+                  "x": 0.76,
+                  "y": 0.58
+                }
+              ],
+              "ballStyle": "THROW",
+              "ballArcHeight": 0.04,
+              "calloutPoint": {
+                "x": 0.76,
+                "y": 0.58
+              },
+              "calloutText": "確実に1アウト",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        },
+        {
           "id": "bunt_1st_2nd_3b_out",
-          "label": "三塁封殺シフト（遊撃手が三塁カバー）",
+          "label": "応用：三塁封殺シフト（遊撃手が三塁カバー）",
           "verdict": "三塁手ダッシュ→遊撃手が三塁ベースへ入る",
           "verdictTone": "INFO",
           "summary": "三塁手と投手が三塁線の打球に備え、遊撃手が三塁へ、二塁手が一塁へカバーに入ることで三塁封殺を狙います。",
@@ -13380,8 +14070,9 @@
         }
       ],
       "keyPoints": [
-        "三塁封殺は「勢いのあるバント」「投手・三塁手がすぐ捕れた」ときがチャンス。無理なら確実な一塁へ。",
-        "二塁ベースが空くため、中堅手が二塁カバーへ近づいておくとさらに安全。",
+        "【学童の基本】三塁手は三塁ベースに残り（または粘り）、投手と一塁手でバント処理して確実に一塁（二塁手カバー）で1アウトを取る。",
+        "【応用：三塁封殺シフト】勢いのあるバントや絶対に三塁へ進ませたくない場面では、三塁手がチャージして遊撃手が三塁ベースへカバーに入る。無理ならすぐ一塁へ切り替える。",
+        "二塁ベースが空くときは中堅手が二塁カバーへ近づいておくと安全。",
         "捕手が二塁走者のスタートを見て「サード！」「ファースト！」を即座にコールする。"
       ],
       "scoreTip": "先行走者が三塁でアウトになり打者が一塁へ生きた場合は「FC（野手選択）」、犠打失敗となります。",
@@ -13399,7 +14090,11 @@
           "1b",
           "2b"
         ]
-      }
+      },
+      "relatedIds": [
+        "bunt_defense_1st",
+        "squeeze_defense"
+      ]
     },
     {
       "id": "first_third_double_steal",
@@ -13912,7 +14607,12 @@
           "1b",
           "3b"
         ]
-      }
+      },
+      "relatedIds": [
+        "offense_first_third_double_steal",
+        "rundown_rotation",
+        "backup_covering"
+      ]
     },
     {
       "id": "double_cutoff_relay",
@@ -14589,7 +15289,11 @@
         "一塁手は投手の胸の高さに、ベース1〜2歩手前へふわっとしたアンダートスを投げる。"
       ],
       "scoreTip": "一塁手から投手への送球でアウトになった場合は「3-1（ファーストゴロ）」と記録します。",
-      "subcategory": "カバー・中継・カット"
+      "subcategory": "カバー・中継・カット",
+      "relatedIds": [
+        "pitcher_catcher_grounder_coverage",
+        "backup_covering"
+      ]
     },
     {
       "id": "tag_up_cutoff_choice",
@@ -14951,10 +15655,16 @@
       "keyPoints": [
         "外野手は「山なりの大遠投」を避け、カットマンに届く低く強い送球を意識する。",
         "カットマンは捕手の声（「そのまま！」「カット、セカンド！」）を聞いて即座に判断する。",
-        "二塁走者の三塁タッチアップ警戒時は、遊撃手（レフト・センター）または二塁手（ライト）が三塁送球のカットに入る。"
+        "二塁走者の三塁タッチアップ警戒時は、遊撃手（レフト・センター）または二塁手（ライト）が三塁送球のカットに入る。",
+        "ライトフライで1・3塁のとき、深いフライは一塁手がカット（二塁手は二塁カバー）、浅いフライは一塁手が一塁に残り二塁手や投手がケアします。"
       ],
       "scoreTip": "三塁走者が生還した外野フライは打者に「犠飛（SF）」が記録され、打数にはカウントされません。",
-      "subcategory": "カバー・中継・カット"
+      "subcategory": "カバー・中継・カット",
+      "relatedIds": [
+        "tag_up_retouch",
+        "outfield_single_cutoff",
+        "cutoff_relay"
+      ]
     },
     {
       "id": "infield_positioning",
@@ -15886,7 +16596,11 @@
         "filterTags": [
           "3b"
         ]
-      }
+      },
+      "relatedIds": [
+        "bunt_defense_1st_2nd",
+        "rundown_rotation"
+      ]
     },
     {
       "id": "outfield_single_cutoff",
@@ -15990,6 +16704,17 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.6
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ],
               "ballPath": [
@@ -16011,7 +16736,7 @@
             },
             {
               "title": "② 捕手が「カット、セカンド！」と指示",
-              "description": "二塁走者の生還が確実と見た捕手が、マウンド付近に立つカットマンへ「カット、セカンド！」と叫びます。",
+              "description": "二塁走者の生還が確実と見た捕手が、マウンド付近に立つカットマンへ「カット、セカンド！」と叫びます。 投手は本塁後方のバックアップへ回ります。",
               "statusBadge": "カット、セカンド！",
               "statusTone": "INFO",
               "actors": [
@@ -16123,6 +16848,17 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.9
+                  },
+                  "highlighted": true,
+                  "isOut": false
                 }
               ],
               "ballPath": [
@@ -16227,6 +16963,17 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.95
+                  },
+                  "highlighted": true,
+                  "isOut": false
                 }
               ],
               "ballPath": [
@@ -16258,7 +17005,12 @@
         "二塁ベースには二塁手か遊撃手のどちらかが必ずカバーに入り、カットマンに声で位置を知らせる。"
       ],
       "scoreTip": "打者走者が本塁送球の間に二塁へ進んだ場合は「単打＋送球間進塁（Tなど）」と記録し、二塁打にはしません。",
-      "subcategory": "カバー・中継・カット"
+      "subcategory": "カバー・中継・カット",
+      "relatedIds": [
+        "cutoff_relay",
+        "double_cutoff_relay",
+        "backup_covering"
+      ]
     },
     {
       "id": "rundown_rotation",
@@ -18160,8 +18912,8 @@
                   "label": "走3",
                   "role": "RUNNER",
                   "position": {
-                    "x": 0.32,
-                    "y": 0.66
+                    "x": 0.25,
+                    "y": 0.65
                   },
                   "highlighted": true,
                   "isOut": false
@@ -18300,7 +19052,11 @@
         "filterTags": [
           "3b"
         ]
-      }
+      },
+      "relatedIds": [
+        "second_third_lead_return",
+        "infield_positioning"
+      ]
     },
     {
       "id": "batted_ball_hits_base_umpire",
@@ -18812,6 +19568,46 @@
           "showDeadBallLines": false,
           "showPositionNumbers": false,
           "canvasType": "FIELD"
+        },
+        {
+          "id": "side_foul_tip_vs_fly",
+          "label": "横視点：直接ミット vs 一度上がる",
+          "verdict": "高さが出ず直接ミット＝ファウルチップ／一度上がって捕球＝ファウルフライ",
+          "verdictTone": "INFO",
+          "summary": "高さの違いを横から見ると一目で区別できます。鋭く直接ミットへ入ればインプレーのファウルチップ、一度上に上がれば即アウトのファウルフライです。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "SIDE_VIEW",
+          "steps": [
+            {
+              "title": "① ファウルチップ：バットから鋭く直接ミットへ（インプレー）",
+              "description": "高く上がらず直接ミットに収まればファウルチップ。通常のストライクと同じ扱いでボールデッドにならず、盗塁もそのまま有効です。",
+              "statusBadge": "直接ミット＝インプレー",
+              "statusTone": "GOOD",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "sideView": {
+                "mode": "FOUL_TIP_VS_FLY",
+                "phase": 0
+              }
+            },
+            {
+              "title": "② ファウルフライ：一度上に上がって捕球（カウント不問で即アウト）",
+              "description": "バットに当たった球が一度ふわっと上に上がってから捕手が捕ればファウルフライ。0ストライクでもその場で打者アウトです。",
+              "statusBadge": "一度上がる＝即アウト",
+              "statusTone": "WARNING",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "sideView": {
+                "mode": "FOUL_TIP_VS_FLY",
+                "phase": 1
+              }
+            }
+          ]
         }
       ],
       "keyPoints": [
@@ -18820,7 +19616,11 @@
         "捕手が弾いて地面に落とした場合はただの「ファウルボール（ボールデッド）」になる。"
       ],
       "scoreTip": "2ストライク後のファウルチップ捕球は「空振り三振（K）」、ファウルフライ捕球は「捕邪飛（2F）」と記録します。",
-      "subcategory": "フェア・ファウル"
+      "subcategory": "フェア・ファウル",
+      "relatedIds": [
+        "three_bunt_fail",
+        "dropped_third_strike"
+      ]
     },
     {
       "id": "three_foot_lane_first",
@@ -19436,7 +20236,12 @@
           "2b",
           "3b"
         ]
-      }
+      },
+      "relatedIds": [
+        "second_to_home_baserunning",
+        "third_base_grounder_go_stop",
+        "second_base_pickoff_sync"
+      ]
     },
     {
       "id": "windup_vs_set_position",
@@ -19639,6 +20444,46 @@
           "showDeadBallLines": false,
           "showPositionNumbers": false,
           "canvasType": "FIELD"
+        },
+        {
+          "id": "side_set_stop",
+          "label": "横視点：セットの完全静止（OK vs ボーク）",
+          "verdict": "両手を合わせて約1秒ピタッと完全静止！止まらず投げるとボーク",
+          "verdictTone": "WARNING",
+          "summary": "セットポジションで最も多い反則「静止不足」を横から比較します。走者がいる場面では必ず一度ピタッと止まってから投球します。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "SIDE_VIEW",
+          "steps": [
+            {
+              "title": "① OK：両手を胸の前で合わせて約1秒ピタッと静止",
+              "description": "両手・グラブ・体を完全に止めてから足を上げて投球します。クイックを意識しすぎて止まらないミスを防ぎましょう。",
+              "statusBadge": "OK：完全静止",
+              "statusTone": "GOOD",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "sideView": {
+                "mode": "SET_STOP",
+                "phase": 0
+              }
+            },
+            {
+              "title": "② NG：静止せずにそのまま投球動作へ → ボーク！",
+              "description": "両手を合わせた直後に止まらず投げてしまうと静止不足のボークとなり、塁上の走者全員に1個進塁が与えられます。",
+              "statusBadge": "NG：静止不足ボーク",
+              "statusTone": "DANGER",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "sideView": {
+                "mode": "SET_STOP",
+                "phase": 1
+              }
+            }
+          ]
         }
       ],
       "keyPoints": [
@@ -19647,7 +20492,11 @@
         "走者が3塁だけ、あるいは満塁のときも、セットポジションなら必ず完全静止を守る。"
       ],
       "scoreTip": "セットポジションでの静止不足が宣告された場合、走者ありなら「ボーク（BK）」で各走者が1つ進塁します。",
-      "subcategory": "投球・プレート・ボーク"
+      "subcategory": "投球・プレート・ボーク",
+      "relatedIds": [
+        "balk",
+        "pitcher_plate_dead_ball"
+      ]
     },
     {
       "id": "umpire_first_force_angle",
@@ -23528,6 +24377,46 @@
           "showDeadBallLines": false,
           "showPositionNumbers": false,
           "canvasType": "STRIKE_ZONE_FRONT"
+        },
+        {
+          "id": "side_lob_strike_zone",
+          "label": "横視点：山なり球とゾーン上下限",
+          "verdict": "ミットが低くても、ベース上で「胸〜膝下」を通過すればストライク！",
+          "verdictTone": "INFO",
+          "summary": "少年野球のふんわりした山なり球を横から見た図です。捕手のミット位置ではなく、ホームベース上の通過点（肩とベルトの中間〜膝頭の下）で判定します。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "SIDE_VIEW",
+          "steps": [
+            {
+              "title": "① 山なり球がベース上で胸〜膝下を通過 → ストライク！",
+              "description": "捕手が地面すれすれで捕っても、ホームベース上の空間（肩とベルトの中間〜膝下）を通過していればストライクです。",
+              "statusBadge": "ベース上を通過＝ストライク",
+              "statusTone": "GOOD",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "sideView": {
+                "mode": "LOB_ZONE",
+                "phase": 0
+              }
+            },
+            {
+              "title": "② ベース上で上限より高い → ボール",
+              "description": "捕手のミットが低めの位置に収まっても、ホームベースを通過した瞬間にゾーン上限より上を抜けていればボールです。",
+              "statusBadge": "ベース上で高い＝ボール",
+              "statusTone": "WARNING",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "sideView": {
+                "mode": "LOB_ZONE",
+                "phase": 1
+              }
+            }
+          ]
         }
       ],
       "keyPoints": [
@@ -23536,7 +24425,11 @@
         "ミットの位置に引っ張られず、ホームベース上（立体五角柱）の通過点だけを見る意識を持つ。"
       ],
       "scoreTip": null,
-      "subcategory": "球審専用（ゾーン・本塁）"
+      "subcategory": "球審専用（ゾーン・本塁）",
+      "relatedIds": [
+        "umpire_slot_position",
+        "umpire_pitch_tracking_rhythm"
+      ]
     },
     {
       "id": "umpire_pitch_tracking_rhythm",
@@ -24128,9 +25021,9 @@
       "title": "グラウンド寸法（Aチーム／Bチーム）",
       "shortSummary": "試合準備・ライン引きで迷わないA（高学年）・B（Jr）の塁間・投手距離・各ボックス寸法（単位：m）",
       "keyPoints": [
-        "【Aチーム（高学年）】塁間 23.00m ／ 本塁〜二塁 32.50m ／ 投手板〜本塁 16.00m",
-        "【Bチーム（Jr・低学年）】塁間 21.00m ／ 本塁〜二塁 29.69m ／ 投手板〜本塁 14.00m",
-        "【設営のコツ】まず本塁〜二塁の対角線（32.50m / 29.69m）を張り、そこから本塁・二塁それぞれから塁間（23m / 21m）で交点を取ると直角が正確に出ます。",
+        "【Aチーム（高学年）】塁間 23.00m ／ 本塁〜二塁 32.52m ／ 投手板〜本塁 16.00m",
+        "【Bチーム（Jr・低学年）】塁間 21.00m ／ 本塁〜二塁 29.70m ／ 投手板〜本塁 14.00m",
+        "【設営のコツ】まず本塁〜二塁の対角線（32.52m / 29.70m）を張り、そこから本塁・二塁それぞれから塁間（23m / 21m）で交点を取ると直角が正確に出ます。",
         "【共通ボックス】打席 1.50m（前後0.75m）×0.90m・本塁から0.13m ／ 捕手席 0.901m×2.032m ／ 投手板 0.51m×0.13m ／ ホーム円 半径3.3m ／ ネクスト 直径1.3m"
       ],
       "scoreTip": "大会や連盟によって低学年（B・Jr）の塁間や投手距離にローカル規定がある場合は、あわせて大会要項も確認してください。",
@@ -24138,7 +25031,7 @@
         {
           "id": "ground_a",
           "label": "Aチーム（高学年）",
-          "verdict": "塁間 23.00m ／ 対角 32.50m ／ 投手 16.00m",
+          "verdict": "塁間 23.00m ／ 対角 32.52m ／ 投手 16.00m",
           "verdictTone": "INFO",
           "summary": "Aチーム（高学年・通常学童）のダイヤモンド全体寸法と、一塁側スリーフットレーン・コーチボックスのライン引き寸法です（単位：m）。",
           "showDeadBallLines": false,
@@ -24147,7 +25040,7 @@
           "steps": [
             {
               "title": "① Aチーム：ダイヤモンド＆投手板の距離",
-              "description": "塁間23.00m、本塁〜二塁の対角線32.50m、投手板前端〜本塁頂点16.00m。投手板サイズは幅0.51m×奥行0.13mです。",
+              "description": "塁間23.00m、本塁〜二塁の対角線32.52m、投手板前端〜本塁頂点16.00m。投手板サイズは幅0.51m×奥行0.13mです。",
               "statusBadge": "Aチーム（高学年）単位:m",
               "statusTone": "INFO",
               "actors": [],
@@ -24176,16 +25069,16 @@
         {
           "id": "ground_b",
           "label": "Bチーム（Jr・低学年）",
-          "verdict": "塁間 21.00m ／ 対角 29.69m ／ 投手 14.00m",
+          "verdict": "塁間 21.00m ／ 対角 29.70m ／ 投手 14.00m",
           "verdictTone": "GOOD",
-          "summary": "Bチーム（ジュニア・低学年）はAチームより塁間・投手距離ともに2.00m短くなります。対角線は29.69mです（単位：m）。",
+          "summary": "Bチーム（ジュニア・低学年）はAチームより塁間・投手距離ともに2.00m短くなります。対角線は29.70mです（単位：m）。",
           "showDeadBallLines": false,
           "showPositionNumbers": false,
           "canvasType": "GROUND_DIMENSIONS",
           "steps": [
             {
               "title": "① Bチーム（Jr）：ダイヤモンド＆投手板の距離",
-              "description": "塁間21.00m、本塁〜二塁の対角線29.69m、投手板前端〜本塁頂点14.00m。Aチームからそれぞれ2mずつ手前になります。",
+              "description": "塁間21.00m、本塁〜二塁の対角線29.70m、投手板前端〜本塁頂点14.00m。Aチームからそれぞれ2mずつ手前になります。",
               "statusBadge": "Bチーム（Jr）単位:m",
               "statusTone": "GOOD",
               "actors": [],
@@ -26833,7 +27726,77 @@
               "bso": null
             }
           ]
+        },
+        {
+          "id": "br_zoom_inner_corner",
+          "label": "拡大：ベースの内角踏み（OK vs NG）",
+          "verdict": "ベースの真ん中ではなく「内側の角（インコーナー）」を蹴って加速！",
+          "verdictTone": "GOOD",
+          "summary": "ベース周りを拡大した視点です。手前から少し膨らんで緑丸の内角を蹴ることで、遠心力に負けず次の塁へ最短直線でつなげます。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "BASE_RUNNING_ZOOM",
+          "steps": [
+            {
+              "title": "① 手前で少し膨らみ、内側の角（緑丸）を狙って踏み込む",
+              "description": "ベースの内側の角（インコーナー）を狙って踏み込むことで、通過後に外へ大きく膨らむロスを防ぎます。",
+              "statusBadge": "拡大：内角踏み（OK）",
+              "statusTone": "GOOD",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "baseZoom": {
+                "mode": "FIRST"
+              }
+            }
+          ]
+        },
+        {
+          "id": "side_first_jump_ng",
+          "label": "横視点：一塁駆け抜け（ジャンプNG vs そのままOK）",
+          "verdict": "ベース直前でジャンプすると減速！普段のストライドのまま駆け抜けよう",
+          "verdictTone": "GOOD",
+          "summary": "小学生に非常に多い「一塁ベース手前でのジャンプ」を横から比較します。空中では加速できないため、普段の歩幅のままベースの先まで走り切るのが最速です。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "SIDE_VIEW",
+          "steps": [
+            {
+              "title": "① NG：一塁直前でピョンとジャンプして減速",
+              "description": "歩幅を合わせようとしてベース手前で跳ぶと、滞空時間と着地ブレーキで大きくタイムロスしてしまいます。",
+              "statusBadge": "NG：手前ジャンプは減速",
+              "statusTone": "DANGER",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "sideView": {
+                "mode": "FIRST_JUMP",
+                "phase": 0
+              }
+            },
+            {
+              "title": "② OK：普段のストライドのままベースの少し先まで全力駆け抜け",
+              "description": "ベースの手前で減速せず、そのままの歩幅で一塁ベースを駆け抜けることで際どい内野安打がセーフになります。",
+              "statusBadge": "OK：そのまま駆け抜け！",
+              "statusTone": "GOOD",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "sideView": {
+                "mode": "FIRST_JUMP",
+                "phase": 1
+              }
+            }
+          ]
         }
+      ],
+      "relatedIds": [
+        "first_base_overrun",
+        "first_base_coach_basics",
+        "second_to_home_baserunning"
       ]
     },
     {
@@ -27138,6 +28101,28 @@
                   },
                   "highlighted": false,
                   "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.6,
+                    "y": 0.42
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r2",
+                  "label": "走2",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.31,
+                    "y": 0.51
+                  },
+                  "highlighted": false,
+                  "isOut": false
                 }
               ],
               "ballPath": [],
@@ -27411,14 +28396,14 @@
           "label": "一塁手：捕手が内側→内へ入る",
           "verdict": "捕手がフェア側で拾ったら、一塁手は「内側（フェア側）」へ入って的を作る！",
           "verdictTone": "GOOD",
-          "summary": "打者走者はファウル側（スリーフイートライン）を走ります。捕手がホーム手前やフェア側でボールを拾ったときは、一塁手がベースのフェア側（内側）に入って構え、走者と被らない送球ラインを作ります。",
+          "summary": "打者走者は後半半分でファウル側（スリーフットレーン）を走ります。捕手がホーム手前やフェア側でボールを拾ったときは、一塁手がベースのフェア側（内側）に入って構え、走者と被らない送球ラインを作ります。",
           "showDeadBallLines": false,
           "showPositionNumbers": false,
           "canvasType": "FIELD",
           "steps": [
             {
               "title": "① 捕手がフェア側（ホーム前〜内側）でボールを拾う",
-              "description": "ワンバウンド球がホームベースの前・フェア寄りへ転がりました。打者走者はファウル側のスリーフイートラインに沿って走り出します。",
+              "description": "ワンバウンド球がホームベースの前・フェア寄りへ転がりました。打者走者は一塁へ向かい（後半半分はファウル側のスリーフットレーンを）走り出します。",
               "statusBadge": "捕手がフェア側で捕球",
               "statusTone": "INFO",
               "actors": [
@@ -27845,6 +28830,44 @@
               "bso": null
             }
           ]
+        },
+        {
+          "id": "zoom_dts_1b_target",
+          "label": "拡大：一塁手の「内／外」的づくり",
+          "verdict": "捕手が拾った側に合わせて一塁手が内側／外側へ大きく開く！",
+          "verdictTone": "GOOD",
+          "summary": "一塁ベース周りの拡大図です。スリーフットレーンを走る打者走者と送球線が重ならないよう、捕手の位置に合わせて一塁手が的を作ります。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "BASE_RUNNING_ZOOM",
+          "steps": [
+            {
+              "title": "① 捕手がフェア側で拾った → 一塁手は「内側（フェア側）」へ",
+              "description": "打者走者はファウル側のレーンを走るため、一塁手がベース内角を踏んでフェア側へ体を開くと安全な送球ラインができます。",
+              "statusBadge": "内側（フェア側）に的",
+              "statusTone": "INFO",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "baseZoom": {
+                "mode": "TARGET_1B_IN"
+              }
+            },
+            {
+              "title": "② 捕手がファウル側で拾った → 一塁手は「外側（ファウル側）」へ開く",
+              "description": "一塁ベンチ側へ逸れたときは、一塁手が外角を踏んでファウル側へ大きく開き、走者の外側を通るクリアなコースを作ります。",
+              "statusBadge": "外側（ファウル側）へ開く",
+              "statusTone": "GOOD",
+              "actors": [],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "baseZoom": {
+                "mode": "TARGET_1B_OUT"
+              }
+            }
+          ]
         }
       ],
       "keywords": [
@@ -27854,6 +28877,11 @@
         "スリーフイート",
         "振り逃げ",
         "フェア側"
+      ],
+      "relatedIds": [
+        "dropped_third_strike",
+        "three_foot_lane_first",
+        "third_out_scoring"
       ]
     },
     {
@@ -28586,7 +29614,12 @@
         "filterTags": [
           "2b"
         ]
-      }
+      },
+      "relatedIds": [
+        "third_base_coach_basics",
+        "first_runner_advancement",
+        "second_third_lead_return"
+      ]
     },
     {
       "id": "bench_touch_before_dead_line",
@@ -28929,6 +29962,2005 @@
             }
           ]
         }
+      ]
+    },
+    {
+      "id": "third_base_coach_basics",
+      "category": "PLAY_MOVEMENT",
+      "subcategory": "守備隊形・走塁判断",
+      "title": "三塁コーチャーの基本（立ち位置・合図・声掛け）",
+      "shortSummary": "走者が二塁を回る手前で大きく「回れ／止まれ」！走者の体に触れると肉体的援助で即アウト",
+      "keywords": [
+        "三塁コーチャー",
+        "ランナーコーチャー",
+        "回れ",
+        "止まれ",
+        "肉体的援助",
+        "タッチアップ"
+      ],
+      "keyPoints": [
+        "【早めに合図】三塁直前で止めても間に合いません。二塁走者が二塁を回る手前から、見える位置へ動いて大きく腕を回す（回れ）か両手を高く掲げる（止まれ）のが基本です。",
+        "【肉体的援助は禁止】走者の背中を押したり、止めるために腕を引っ張ったりすると「肉体的援助」で即アウトになります。必ず声とジェスチャーだけで指示します。",
+        "【タッチアップの声掛け】外野フライで三塁走者がベースに着いたら、外野手の捕球を見て「ゴー！」と大きく声をかけます（早すぎないよう捕球の瞬間を凝視）。"
+      ],
+      "scoreTip": "少年野球では控えの選手がコーチャーを務めることが多いので、「回れ＝大きく腕回し」「止まれ＝両手を高く」「体には絶対触らない」の3つを徹底しましょう。",
+      "cases": [
+        {
+          "id": "coach3_go_stop",
+          "label": "外野ヒット時の「回れ／止まれ」",
+          "verdict": "二塁を回る手前から見やすい位置へ動き、大きく合図を出す！",
+          "verdictTone": "GOOD",
+          "summary": "外野ヒットで二塁走者が本塁を狙う場面。三塁コーチャーはボックス内で走者から見えやすい位置へ動き、早めに「回れ」か「止まれ」を伝えます。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 外野へヒット！三塁コーチャーが見やすい位置へ動く",
+              "description": "ライト方向へヒット。三塁コーチャーは二塁走者の視界に入る位置（やや本塁寄り）へ素早く移動し、外野手の捕球体勢と走者の位置を同時に見ます。",
+              "statusBadge": "早めに視界に入る",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "c3",
+                  "label": "3コ",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.13,
+                    "y": 0.59
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "rf",
+                  "label": "右",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.78,
+                    "y": 0.25
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r2",
+                  "label": "走2",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.41,
+                    "y": 0.32
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                },
+                {
+                  "x": 0.78,
+                  "y": 0.25
+                }
+              ],
+              "ballStyle": "GROUND",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.13,
+                "y": 0.59
+              },
+              "calloutText": "走者から見える位置へ",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② 三塁手前で大きく腕を回して「回れ！」（または両手ストップ）",
+              "description": "外野手がまだ捕球していないのを見て、大きく腕を回して本塁突入を指示！間に合わないと判断したら両手を高く上げて早めにストップをかけます。",
+              "statusBadge": "大きく腕回し＝GO！",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "c3",
+                  "label": "3コ",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.15,
+                    "y": 0.65
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "rf",
+                  "label": "右",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.78,
+                    "y": 0.25
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r2",
+                  "label": "走2",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.27,
+                    "y": 0.62
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.78,
+                  "y": 0.25
+                },
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                }
+              ],
+              "ballStyle": "THROW",
+              "ballArcHeight": 0.05,
+              "calloutPoint": {
+                "x": 0.15,
+                "y": 0.65
+              },
+              "calloutText": "回れ！ホームへ！",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        },
+        {
+          "id": "coach3_tagup_no_touch",
+          "label": "タッチアップ声掛け（接触禁止）",
+          "verdict": "声だけで「ゴー！」を指示（背中を押すと肉体的援助で即アウト）",
+          "verdictTone": "WARNING",
+          "summary": "外野フライで三塁走者がタッチアップを待つ場面。コーチャーは捕球の瞬間を見て声でスタートを切らせますが、走者の体には絶対に触れてはいけません。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 深い外野フライ！三塁走者は帰塁、コーチャーは外野を凝視",
+              "description": "センターへ大きなフライ。三塁走者はベースに足を着けて構え、三塁コーチャーは外野手のグラブにボールが触れる瞬間を待ちます。",
+              "statusBadge": "捕球の瞬間を待つ",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "c3",
+                  "label": "3コ",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.13,
+                    "y": 0.59
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "cf",
+                  "label": "中",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.18
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r3",
+                  "label": "走3",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.24,
+                    "y": 0.58
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                },
+                {
+                  "x": 0.5,
+                  "y": 0.18
+                }
+              ],
+              "ballStyle": "FLY",
+              "ballArcHeight": 0.14,
+              "calloutPoint": {
+                "x": 0.13,
+                "y": 0.59
+              },
+              "calloutText": "体には絶対触らない！",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② グラブに触れた瞬間に声で「ゴー！」",
+              "description": "中堅手のグラブにボールが触れた瞬間に「ゴー！」と大きく叫んで送り出します。背中を押したり腕を引っ張ったりすると肉体的援助で走者アウトになります。",
+              "statusBadge": "声だけでスタート合図",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "c3",
+                  "label": "3コ",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.13,
+                    "y": 0.59
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "cf",
+                  "label": "中",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.18
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r3",
+                  "label": "走3",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.78
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": true
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.18
+                },
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                }
+              ],
+              "ballStyle": "THROW",
+              "ballArcHeight": 0.06,
+              "calloutPoint": {
+                "x": 0.44,
+                "y": 0.78
+              },
+              "calloutText": "ゴー！ホームへ！",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        }
+      ],
+      "relatedIds": [
+        "first_base_coach_basics",
+        "second_to_home_baserunning",
+        "tag_up_retouch"
+      ]
+    },
+    {
+      "id": "first_base_coach_basics",
+      "category": "PLAY_MOVEMENT",
+      "subcategory": "守備隊形・走塁判断",
+      "title": "一塁コーチャーの基本（駆け抜け指示＆牽制の声掛け）",
+      "shortSummary": "内野ゴロは「駆け抜け！」外野抜けは「大きく回れ！」、リード中は牽制に即「バック！」",
+      "keywords": [
+        "一塁コーチャー",
+        "ランナーコーチャー",
+        "駆け抜け",
+        "オーバーラン",
+        "バック",
+        "牽制"
+      ],
+      "keyPoints": [
+        "【打者走者への指示】全力疾走中の打者走者は打球の行方が見えにくいもの。内野ゴロなら「駆け抜け！」、外野へ抜けたら「回れ！大きく回れ！」とすぐ声を出します。",
+        "【悪送球の察知】一塁送球が逸れたら即座に「セカンド行け！」と背中を押す声掛けで1つ先の塁を奪えます。",
+        "【リード中のサポート】投球前に「今1アウト・外野深いよ」と共有し、投手が牽制に動いたら間髪入れず「バック！」と叫びます。"
+      ],
+      "scoreTip": "ベンチの控え選手に「一塁コーチャーは走者の『目』になる大事なポジション」と伝えると、試合への集中力が一気に上がります。",
+      "cases": [
+        {
+          "id": "coach1_run_or_turn",
+          "label": "駆け抜け vs オーバーラン指示",
+          "verdict": "外野へ抜けたら「回れ！」内野ゴロは「駆け抜け！」を即コール",
+          "verdictTone": "GOOD",
+          "summary": "打球が外野へ抜けたのを見たら、一塁コーチャーは大きく腕を回して打者走者にオーバーラン（二塁うかがい）を促します。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 外野へ抜けるヒット！一塁コーチャーが即座に「回れ！」",
+              "description": "ライト前へ抜けたのを確認した瞬間、一塁コーチャーが大きく腕を回しながら「回れ！大きく回れ！」と叫びます。",
+              "statusBadge": "打球を見て即コール",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "c1",
+                  "label": "1コ",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.87,
+                    "y": 0.59
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "rf",
+                  "label": "右",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.8,
+                    "y": 0.25
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.72,
+                    "y": 0.54
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                },
+                {
+                  "x": 0.8,
+                  "y": 0.25
+                }
+              ],
+              "ballStyle": "GROUND",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.87,
+                "y": 0.59
+              },
+              "calloutText": "抜けた！大きく回れ！",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② 内角を踏んで二塁方向へオーバーラン→隙があれば二塁へ",
+              "description": "コーチャーの声で打者走者は手前から膨らんで一塁を回り、外野手がファンブルしたらそのまま二塁へ加速できます。",
+              "statusBadge": "次の塁をうかがう姿勢",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "c1",
+                  "label": "1コ",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.87,
+                    "y": 0.59
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "rf",
+                  "label": "右",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.8,
+                    "y": 0.25
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.68,
+                    "y": 0.5
+                  },
+                  "highlighted": true,
+                  "isOut": false,
+                  "curvePath": [
+                    {
+                      "x": 0.44,
+                      "y": 0.84
+                    },
+                    {
+                      "x": 0.65,
+                      "y": 0.72
+                    },
+                    {
+                      "x": 0.76,
+                      "y": 0.58
+                    },
+                    {
+                      "x": 0.68,
+                      "y": 0.5
+                    }
+                  ]
+                }
+              ],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.68,
+                "y": 0.5
+              },
+              "calloutText": "二塁を狙える体勢！",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        },
+        {
+          "id": "coach1_pickoff_back",
+          "label": "牽制の「バック！」と情報共有",
+          "verdict": "投手が牽制に動いたら即「バック！」と叫んで帰塁を助ける",
+          "verdictTone": "WARNING",
+          "summary": "一塁走者がリードを取っている間、一塁コーチャーは投手と一塁手の動きを監視し、牽制が来たら即座に「バック！」と声を出します。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 投手が牽制モーション！コーチャーが即座に「バック！」",
+              "description": "投手がプレートから一塁へ振り向いた瞬間、一塁コーチャーが大きな声で「バック！」と叫び、一塁走者の帰塁反応を早めます。",
+              "statusBadge": "即座に「バック！」",
+              "statusTone": "WARNING",
+              "actors": [
+                {
+                  "id": "c1",
+                  "label": "1コ",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.87,
+                    "y": 0.59
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.6
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.68,
+                    "y": 0.51
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.03,
+              "calloutPoint": {
+                "x": 0.87,
+                "y": 0.59
+              },
+              "calloutText": "バック！！",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② 素早く一塁へ帰塁してセーフ！",
+              "description": "コーチャーの声とセットで反応することで、牽制アウトを防ぎつつ思い切ったリードを取れるようになります。",
+              "statusBadge": "安全に帰塁セーフ",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "c1",
+                  "label": "1コ",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.87,
+                    "y": 0.59
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.6
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.6
+                },
+                {
+                  "x": 0.76,
+                  "y": 0.58
+                }
+              ],
+              "ballStyle": "THROW",
+              "ballArcHeight": 0.03,
+              "calloutPoint": {
+                "x": 0.76,
+                "y": 0.58
+              },
+              "calloutText": "セーフ！",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        }
+      ],
+      "relatedIds": [
+        "third_base_coach_basics",
+        "base_running_speed",
+        "steal_and_pickoff"
+      ]
+    },
+    {
+      "id": "offense_first_third_double_steal",
+      "category": "PLAY_MOVEMENT",
+      "subcategory": "牽制・挟殺・重盗対策",
+      "title": "攻撃側の1・3塁重盗（二塁送球GO＆わざと挟まれ）",
+      "shortSummary": "捕手の二塁送球が頭上を越えたら三塁走者GO！一塁走者がわざと挟まれて1点奪う作戦も",
+      "keywords": [
+        "重盗",
+        "ダブルスチール",
+        "1・3塁",
+        "攻撃",
+        "ディレード",
+        "わざと挟まれ",
+        "タイムプレイ"
+      ],
+      "keyPoints": [
+        "【基本の重盗】一塁走者が二塁へスタートし、捕手の送球が投手の頭上を越えた（カットされなかった）瞬間に三塁走者が一気に本塁へ突入します。",
+        "【わざと挟まれ作戦】一塁走者が一・二塁間で大きく止まってわざと挟まれ、守備側の視線と送球が一塁側へ集まった瞬間に三塁走者がホームインします。",
+        "【2アウト時の注意点】一塁走者がタッチアウト（3アウト目）になるより「先」に三塁走者が本塁を踏めば得点（タイムプレイ）。挟まれた一塁走者は絶対にすぐアウトにならず粘ることが命です！"
+      ],
+      "scoreTip": "守備側の「重盗対策」ページとセットで見ると、捕手・カットマン・走者それぞれの狙いが立体的に分かります。",
+      "cases": [
+        {
+          "id": "off_ds_throw_go",
+          "label": "二塁送球を見て本塁突入",
+          "verdict": "捕手が二塁へ投げた（カットされない）瞬間に三塁走者GO！",
+          "verdictTone": "GOOD",
+          "summary": "一塁走者が二盗を仕掛け、捕手が二塁へ送球したのを確認した瞬間に三塁走者が本塁へ突入して1点を奪う定番の重盗です。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 一塁走者が二盗スタート！三塁走者は大きめリード",
+              "description": "投球に合わせて一塁走者が二塁へスタート。三塁走者はファウル側へ大きめにリードし、捕手が二塁へ投げるかを見極めます。",
+              "statusBadge": "一塁走者スタート",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.6
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.9
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "ss",
+                  "label": "遊",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "3b",
+                  "label": "三",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.24,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.66,
+                    "y": 0.48
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "r3",
+                  "label": "走3",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.27,
+                    "y": 0.64
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.27,
+                "y": 0.64
+              },
+              "calloutText": "送球を見極める",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② 捕手が二塁へ送球！投手の頭上を越えた瞬間に三塁走者GO",
+              "description": "捕手の送球がカットされず二塁へ抜けた瞬間に、三塁走者が一気に本塁へスタート！一塁走者も二塁へ到達します。",
+              "statusBadge": "カットされない→本塁GO！",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.6
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "ss",
+                  "label": "遊",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "3b",
+                  "label": "三",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.24,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "r3",
+                  "label": "走3",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.41,
+                    "y": 0.75
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.9
+                },
+                {
+                  "x": 0.5,
+                  "y": 0.34
+                }
+              ],
+              "ballStyle": "THROW",
+              "ballArcHeight": 0.05,
+              "calloutPoint": {
+                "x": 0.41,
+                "y": 0.75
+              },
+              "calloutText": "本塁へ全力ダッシュ！",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "③ 二塁からの返球より先に本塁生還！重盗成功",
+              "description": "遊撃手からの本塁返球より先に三塁走者がホームイン！一塁走者も二塁を奪い、一気に流れを引き寄せます。",
+              "statusBadge": "重盗で1点獲得！",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.6
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "ss",
+                  "label": "遊",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "3b",
+                  "label": "三",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.24,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "r3",
+                  "label": "走3",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.84
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.34
+                },
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                }
+              ],
+              "ballStyle": "THROW",
+              "ballArcHeight": 0.05,
+              "calloutPoint": {
+                "x": 0.5,
+                "y": 0.84
+              },
+              "calloutText": "先にホームイン！+1点",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        },
+        {
+          "id": "off_ds_rundown_score",
+          "label": "一塁走者がわざと挟まれて生還",
+          "verdict": "一・二塁間で粘って視線を奪い、その隙に三塁走者がホームイン！",
+          "verdictTone": "WARNING",
+          "summary": "一塁走者が一・二塁間でわざと立ち止まって挟殺に持ち込み、守備側が一塁走者を追った瞬間に三塁走者が本塁を陥れる作戦です。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 一塁走者が一・二塁間で止まってわざと挟まれる",
+              "description": "一塁走者は二塁へ滑り込まず手前でストップ。一塁手・二塁手が追いかけてきたのを見て、時間を稼ぎながら粘ります。",
+              "statusBadge": "わざと挟まれて時間稼ぎ",
+              "statusTone": "WARNING",
+              "actors": [
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.72,
+                    "y": 0.54
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.55,
+                    "y": 0.39
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.64,
+                    "y": 0.46
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "r3",
+                  "label": "走3",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.28,
+                    "y": 0.66
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.55,
+                  "y": 0.39
+                },
+                {
+                  "x": 0.72,
+                  "y": 0.54
+                }
+              ],
+              "ballStyle": "THROW",
+              "ballArcHeight": 0.03,
+              "calloutPoint": {
+                "x": 0.64,
+                "y": 0.46
+              },
+              "calloutText": "すぐアウトにならず粘る！",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② 守備の視線が一塁側へ集まった瞬間に三塁走者が生還！",
+              "description": "守備側が一塁走者を追って背中を向けた瞬間に三塁走者が一気に本塁へ！2アウトなら一塁走者のタッチアウトより先に踏めば得点成立です。",
+              "statusBadge": "先に踏めば得点（タイムプレイ）",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.7,
+                    "y": 0.52
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.58,
+                    "y": 0.42
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.66,
+                    "y": 0.48
+                  },
+                  "highlighted": false,
+                  "isOut": true
+                },
+                {
+                  "id": "r3",
+                  "label": "走3",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.84
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [],
+              "ballStyle": "NONE",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.5,
+                "y": 0.84
+              },
+              "calloutText": "アウトより先にホームイン！",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        }
+      ],
+      "relatedIds": [
+        "first_third_double_steal",
+        "third_out_scoring",
+        "rundown_rotation"
+      ]
+    },
+    {
+      "id": "first_runner_advancement",
+      "category": "PLAY_MOVEMENT",
+      "subcategory": "守備隊形・走塁判断",
+      "title": "一塁走者の進塁判断（ライト前で三塁狙い／フライ判断）",
+      "shortSummary": "ライト前ヒットは三塁コーチャーを見ながら一気に三塁へ！外野フライはハーフウェイが基本",
+      "keywords": [
+        "一塁走者",
+        "ライト前",
+        "三塁狙い",
+        "ハーフウェイ",
+        "走塁判断",
+        "三塁コーチャー"
+      ],
+      "keyPoints": [
+        "【ライト前・右中間は三塁の大チャンス】ライトから三塁は送球距離が一番長いため、一塁走者が一気に三塁を狙う鉄板の場面です。",
+        "【打球を見ながら走らない】二塁手前まで来たら打球を見続けず、必ず三塁コーチャーの合図（回れ／止まれ）を見てスピードを落とさず判断します。",
+        "【一塁からの外野フライ】一塁からのタッチアップは距離が短くリスクが高いため、微妙なフライは一・二塁間の真ん中（ハーフウェイ）で待つのが基本です。"
+      ],
+      "scoreTip": "「ライト前ヒットで一塁から三塁へ進める走者」が1人いるだけで、次の内野ゴロや犠牲フライで1点が取れる確率がグッと上がります。",
+      "cases": [
+        {
+          "id": "r1_rf_to_third",
+          "label": "ライト前ヒットで一気に三塁へ",
+          "verdict": "二塁手前から三塁コーチャーを見て、スピードを落とさず三塁へ！",
+          "verdictTone": "GOOD",
+          "summary": "ライト前ヒットはライトから三塁までの距離が最も長いため、一塁走者が二塁を回って一気に三塁を奪う絶好のチャンスです。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① ライト前ヒット！一塁走者がトップスピードで二塁へ",
+              "description": "打球がライト前へ抜けたのを確認して全力ダッシュ。二塁手前で少し外野側へ膨らみながら、視線を三塁コーチャーへ移します。",
+              "statusBadge": "ライト前は三塁チャンス！",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "rf",
+                  "label": "右",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.8,
+                    "y": 0.25
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "3b",
+                  "label": "三",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.24,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c3",
+                  "label": "3コ",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.14,
+                    "y": 0.6
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.71,
+                    "y": 0.53
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                },
+                {
+                  "x": 0.8,
+                  "y": 0.25
+                }
+              ],
+              "ballStyle": "GROUND",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.14,
+                "y": 0.6
+              },
+              "calloutText": "三塁コーチャーを見る！",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② 二塁の内角を蹴って加速→ライトからの送球より先に三塁へ！",
+              "description": "三塁コーチャーの「回れ！」を見て二塁をトップスピードで通過。ライトからの長い送球より先に三塁へ滑り込みます。",
+              "statusBadge": "一気に三塁到達！",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "rf",
+                  "label": "右",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.8,
+                    "y": 0.25
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "3b",
+                  "label": "三",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.24,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c3",
+                  "label": "3コ",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.14,
+                    "y": 0.6
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.24,
+                    "y": 0.58
+                  },
+                  "highlighted": true,
+                  "isOut": false,
+                  "curvePath": [
+                    {
+                      "x": 0.71,
+                      "y": 0.53
+                    },
+                    {
+                      "x": 0.62,
+                      "y": 0.4
+                    },
+                    {
+                      "x": 0.5,
+                      "y": 0.34
+                    },
+                    {
+                      "x": 0.36,
+                      "y": 0.44
+                    },
+                    {
+                      "x": 0.24,
+                      "y": 0.58
+                    }
+                  ]
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.8,
+                  "y": 0.25
+                },
+                {
+                  "x": 0.24,
+                  "y": 0.58
+                }
+              ],
+              "ballStyle": "THROW",
+              "ballArcHeight": 0.06,
+              "calloutPoint": {
+                "x": 0.24,
+                "y": 0.58
+              },
+              "calloutText": "送球より先に三塁セーフ！",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        },
+        {
+          "id": "r1_fly_halfway",
+          "label": "外野フライはハーフウェイ",
+          "verdict": "落ちるか微妙な外野フライは一・二塁間の真ん中で待つ！",
+          "verdictTone": "INFO",
+          "summary": "無死・1死の一塁走者が微妙な外野フライで大きく飛び出すと併殺になります。落ちても二塁へ行け、捕られても一塁へ戻れる中間位置で待ちます。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 微妙な外野フライ→一・二塁間の真ん中でピタッと止まる",
+              "description": "センター前方に落ちそうなフライ。一塁走者は一・二塁間の真ん中（ハーフウェイ）まで進み、両足で止まって捕球か落球かを見極めます。",
+              "statusBadge": "ハーフウェイで待機",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "cf",
+                  "label": "中",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.54,
+                    "y": 0.22
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.63,
+                    "y": 0.46
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                },
+                {
+                  "x": 0.54,
+                  "y": 0.22
+                }
+              ],
+              "ballStyle": "FLY",
+              "ballArcHeight": 0.13,
+              "calloutPoint": {
+                "x": 0.63,
+                "y": 0.46
+              },
+              "calloutText": "落ちたらGO・捕られたら戻る",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② 捕られたら即一塁へ帰塁！（落ちたら二塁へ）",
+              "description": "中堅手が捕球したら一塁へ全力で戻れば余裕でセーフ。万が一ポテンと落ちてもすぐ二塁へ進めます。",
+              "statusBadge": "併殺を防いで安全帰塁",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "cf",
+                  "label": "中",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.54,
+                    "y": 0.22
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.72
+                  },
+                  "highlighted": false,
+                  "isOut": true
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.54,
+                  "y": 0.22
+                },
+                {
+                  "x": 0.76,
+                  "y": 0.58
+                }
+              ],
+              "ballStyle": "THROW",
+              "ballArcHeight": 0.05,
+              "calloutPoint": {
+                "x": 0.76,
+                "y": 0.58
+              },
+              "calloutText": "余裕で帰塁セーフ！",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        }
+      ],
+      "relatedIds": [
+        "third_base_coach_basics",
+        "second_to_home_baserunning",
+        "two_outs_run_and_halfway"
+      ]
+    },
+    {
+      "id": "pitcher_catcher_grounder_coverage",
+      "category": "PLAY_MOVEMENT",
+      "subcategory": "カバー・中継・カット",
+      "title": "投ゴロ・捕手前ゴロの守備分担",
+      "shortSummary": "投ゴロの二塁カバーはお見合い防止の事前確認！捕手前ゴロは投手が本塁カバーへ走る",
+      "keywords": [
+        "ピッチャーゴロ",
+        "投ゴロ",
+        "キャッチャーゴロ",
+        "二塁カバー",
+        "本塁カバー",
+        "1-6-3",
+        "2-3"
+      ],
+      "keyPoints": [
+        "【投ゴロの二塁カバー】1死1塁などのピッチャーゴロでは、二遊間でお見合いしやすいのが弱点。基本は「遊撃手が二塁へ入る（1-6-3）」と決めておき、左打者や一塁寄りの打球は二塁手が入るなど事前に声で確認します。",
+        "【投手の二塁送球】投手は焦って回転しながら投げず、一度体を開いて二塁ベース上の野手の胸へ落ち着いて投げます。",
+        "【捕手前のボテボテ】捕手がホームを空けて前へ飛び出したら、三塁走者がいる場面では投手がすぐ本塁カバーへ走ります。一塁手は一塁ベースへ戻って捕手の位置に合わせた的を作ります。"
+      ],
+      "scoreTip": "投ゴロ併殺は「1-6-3」（二塁手カバーなら「1-4-3」）、捕手前ゴロの一塁アウトは「2-3」と記録します。",
+      "cases": [
+        {
+          "id": "p_grounder_2b_cover",
+          "label": "投ゴロの二塁カバー（1-6-3）",
+          "verdict": "基本は遊撃手が二塁へ！投球前に二遊間で指差し確認",
+          "verdictTone": "GOOD",
+          "summary": "1死1塁のピッチャーゴロ。遊撃手が二塁ベースへ入ってフォースアウトを取り、一塁へ転送して併殺（1-6-3）を狙います。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 投ゴロ発生！遊撃手が二塁ベースへダッシュ",
+              "description": "投手が正面のゴロを捕球。事前の確認どおり遊撃手が二塁ベースへ入り、二塁手は送球の後ろのバックアップへ動きます。",
+              "statusBadge": "遊撃手が二塁カバー",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.62
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.9
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.62,
+                    "y": 0.4
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "ss",
+                  "label": "遊",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.42,
+                    "y": 0.37
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.68,
+                    "y": 0.5
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                },
+                {
+                  "x": 0.5,
+                  "y": 0.62
+                }
+              ],
+              "ballStyle": "GROUND",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.42,
+                "y": 0.37
+              },
+              "calloutText": "遊撃手が二塁へ！",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② 投手→遊撃手へ送球して二塁アウト→一塁へ転送（1-6-3）",
+              "description": "投手は落ち着いて二塁上の遊撃手の胸へ送球。二塁アウトのあと、間に合えば一塁へ転送してダブルプレー完成です。",
+              "statusBadge": "1-6-3 併殺完成！",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.62
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.9
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "2b",
+                  "label": "二",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.58,
+                    "y": 0.36
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "ss",
+                  "label": "遊",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.34
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "r1",
+                  "label": "走1",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.54,
+                    "y": 0.38
+                  },
+                  "highlighted": false,
+                  "isOut": true
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.72,
+                    "y": 0.62
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.62
+                },
+                {
+                  "x": 0.5,
+                  "y": 0.34
+                }
+              ],
+              "ballStyle": "THROW",
+              "ballArcHeight": 0.03,
+              "calloutPoint": {
+                "x": 0.5,
+                "y": 0.34
+              },
+              "calloutText": "二塁アウト→一塁へ！",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        },
+        {
+          "id": "c_grounder_p_home_cover",
+          "label": "捕手前ゴロ（投手が本塁カバー）",
+          "verdict": "捕手が前へ飛び出したら、投手はすぐ空いた本塁ベースへ！",
+          "verdictTone": "GOOD",
+          "summary": "三塁走者ありで捕手前にボテボテのゴロ。捕手が処理して一塁へ投げる間、投手が空いた本塁ベースへカバーに入り生還を防ぎます。",
+          "showDeadBallLines": false,
+          "showPositionNumbers": false,
+          "canvasType": "FIELD",
+          "steps": [
+            {
+              "title": "① 捕手前にボテボテ！捕手が飛び出し、投手は本塁へダッシュ",
+              "description": "捕手がマスクを外して前へ飛び出し打球を捕球。この瞬間、本塁ベースが空くため、投手はすぐ本塁カバーへ走ります。",
+              "statusBadge": "投手は本塁カバーへ！",
+              "statusTone": "INFO",
+              "actors": [
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.68
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.53,
+                    "y": 0.77
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "r3",
+                  "label": "走3",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.28,
+                    "y": 0.64
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.44,
+                    "y": 0.84
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.5,
+                  "y": 0.84
+                },
+                {
+                  "x": 0.53,
+                  "y": 0.77
+                }
+              ],
+              "ballStyle": "GROUND",
+              "ballArcHeight": 0.0,
+              "calloutPoint": {
+                "x": 0.5,
+                "y": 0.68
+              },
+              "calloutText": "空いた本塁へ走る！",
+              "highlight": "NONE",
+              "bso": null
+            },
+            {
+              "title": "② 捕手→一塁へ送球アウト、投手が本塁を守って進塁阻止",
+              "description": "捕手が一塁へ送球して打者走者をアウト（2-3）。投手が本塁ベースに入っているため、三塁走者の不用意な突入も防げます。",
+              "statusBadge": "2-3 アウト＋本塁死守",
+              "statusTone": "GOOD",
+              "actors": [
+                {
+                  "id": "p",
+                  "label": "投",
+                  "role": "PITCHER",
+                  "position": {
+                    "x": 0.5,
+                    "y": 0.84
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "c",
+                  "label": "捕",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.53,
+                    "y": 0.77
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "1b",
+                  "label": "一",
+                  "role": "FIELDER",
+                  "position": {
+                    "x": 0.76,
+                    "y": 0.58
+                  },
+                  "highlighted": true,
+                  "isOut": false
+                },
+                {
+                  "id": "r3",
+                  "label": "走3",
+                  "role": "RUNNER",
+                  "position": {
+                    "x": 0.3,
+                    "y": 0.66
+                  },
+                  "highlighted": false,
+                  "isOut": false
+                },
+                {
+                  "id": "b",
+                  "label": "打",
+                  "role": "BATTER",
+                  "position": {
+                    "x": 0.73,
+                    "y": 0.61
+                  },
+                  "highlighted": false,
+                  "isOut": true
+                }
+              ],
+              "ballPath": [
+                {
+                  "x": 0.53,
+                  "y": 0.77
+                },
+                {
+                  "x": 0.76,
+                  "y": 0.58
+                }
+              ],
+              "ballStyle": "THROW",
+              "ballArcHeight": 0.04,
+              "calloutPoint": {
+                "x": 0.5,
+                "y": 0.84
+              },
+              "calloutText": "投手が本塁をカバー！",
+              "highlight": "NONE",
+              "bso": null
+            }
+          ]
+        }
+      ],
+      "relatedIds": [
+        "pitcher_cover_first",
+        "bunt_defense_1st",
+        "backup_covering"
       ]
     }
   ]

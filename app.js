@@ -603,6 +603,30 @@
     } else {
       tipCard.classList.add('hidden');
     }
+
+    const relCard = $('related-card');
+    const relChips = $('related-chips');
+    if (relCard && relChips) {
+      const relList = Array.isArray(currentTopic.relatedIds)
+        ? currentTopic.relatedIds
+            .map((rid) => catalog.topics.find((t) => t.id === rid))
+            .filter(Boolean)
+        : [];
+      if (relList.length > 0) {
+        relCard.classList.remove('hidden');
+        relChips.innerHTML = '';
+        relList.forEach((relTopic) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'related-chip';
+          btn.textContent = relTopic.title + ' ↗';
+          btn.onclick = () => openTopic(relTopic.id, true);
+          relChips.appendChild(btn);
+        });
+      } else {
+        relCard.classList.add('hidden');
+      }
+    }
   }
 
   function startCasePlayback() {
@@ -787,6 +811,8 @@
       drawGroundDimensionsCanvas(ctx, w, h, scale, step, eased);
     } else if (canvasType === 'BASE_RUNNING_ZOOM') {
       drawBaseRunningZoomCanvas(ctx, w, h, scale, step, eased);
+    } else if (canvasType === 'SIDE_VIEW') {
+      drawSideViewCanvas(ctx, w, h, scale, step, eased);
     } else {
       drawFieldCanvas(ctx, w, h, scale, toPx, ruleCase, step, prevStep, eased);
     }
@@ -1783,7 +1809,7 @@
 
     if (mode === 'DIAMOND_A' || mode === 'DIAMOND_B') {
       const baseDist = isB ? '21.00m' : '23.00m';
-      const diagDist = isB ? '29.69m' : '32.50m';
+      const diagDist = isB ? '29.70m' : '32.52m';
       const pitchDist = isB ? '14.00m' : '16.00m';
 
       const cx = w * 0.50;
@@ -2135,9 +2161,662 @@
   }
 
 
+
+  // --- 6. SIDE_VIEW Canvas (Stick-figure side cross-section, v55) ---
+  function drawSideViewCanvas(ctx, w, h, scale, step, eased) {
+    const sv = step.sideView || {};
+    const mode = sv.mode || 'PLATE_STEP';
+    const phase = sv.phase || 0;
+    const py = h * 0.77;
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    ctx.save();
+    // Sky & Ground
+    const sky = ctx.createLinearGradient(0, 0, 0, py);
+    sky.addColorStop(0, '#0F2942');
+    sky.addColorStop(1, '#1E4E79');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, py);
+    ctx.fillStyle = '#C78D53';
+    ctx.fillRect(0, py, w, h - py);
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2 * scale;
+    ctx.beginPath();
+    ctx.moveTo(0, py);
+    ctx.lineTo(w, py);
+    ctx.stroke();
+
+    const pill = (px, ppy, txt, bg = 'rgba(15,23,42,0.86)') => {
+      ctx.save();
+      ctx.font = `700 ${8.8 * scale}px sans-serif`;
+      const pw = ctx.measureText(txt).width + 12 * scale;
+      const ph = 17 * scale;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(px - pw / 2, ppy - ph / 2, pw, ph, 8.5 * scale);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(txt, px, ppy + 0.5 * scale);
+      ctx.restore();
+    };
+
+    const arrow = (x1, y1, x2, y2, color, dashed = false) => {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.8 * scale;
+      if (dashed) ctx.setLineDash([5 * scale, 4 * scale]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      const len = 7 * scale;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - len * Math.cos(ang - 0.45), y2 - len * Math.sin(ang - 0.45));
+      ctx.lineTo(x2 - len * Math.cos(ang + 0.45), y2 - len * Math.sin(ang + 0.45));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    };
+
+    const drawBall = (bx, by) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(bx, by, 5.2 * scale, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.strokeStyle = '#EF4444';
+      ctx.lineWidth = 1.4 * scale;
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const stick = (opts) => {
+      const { x, groundY, role, color, pose = 'STAND', facing = 1 } = opts;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      const head = (hx, hy, r = 9 * scale) => {
+        ctx.beginPath();
+        ctx.arc(hx, hy, r, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 1.8 * scale;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `800 ${Math.round(r * 0.95)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(role, hx, hy + 0.4 * scale);
+      };
+
+      if (pose === 'CROUCH') {
+        const hipX = x, hipY = groundY - 18 * scale;
+        const shX = x - facing * 2 * scale, shY = groundY - 35 * scale;
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 3.2 * scale;
+        ctx.beginPath();
+        ctx.moveTo(x - facing * 7 * scale, groundY - 2 * scale);
+        ctx.lineTo(x + facing * 5 * scale, groundY - 15 * scale);
+        ctx.lineTo(hipX, hipY);
+        ctx.moveTo(x + facing * 5 * scale, groundY - 2 * scale);
+        ctx.lineTo(x + facing * 9 * scale, groundY - 14 * scale);
+        ctx.lineTo(hipX, hipY);
+        ctx.moveTo(hipX, hipY);
+        ctx.lineTo(shX, shY);
+        ctx.moveTo(shX, shY + 4 * scale);
+        ctx.lineTo(shX + facing * 17 * scale, shY + 7 * scale);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(shX + facing * 20 * scale, shY + 7 * scale, 5.2 * scale, 0, Math.PI * 2);
+        ctx.fillStyle = '#92400E';
+        ctx.fill();
+        ctx.strokeStyle = '#FDE68A';
+        ctx.lineWidth = 1.4 * scale;
+        ctx.stroke();
+        head(shX, shY - 10 * scale, 8.8 * scale);
+      } else if (pose === 'BAT' || pose === 'BAT_SWING' || pose === 'BUNT_READY' || pose === 'BUNT_PULL') {
+        const hipY = groundY - 36 * scale;
+        const shY = groundY - 62 * scale;
+        const kneeY = groundY - 18 * scale;
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 3.2 * scale;
+        ctx.beginPath();
+        ctx.moveTo(x - 8 * scale, groundY - 2 * scale);
+        ctx.lineTo(x - 5 * scale, kneeY);
+        ctx.lineTo(x, hipY);
+        ctx.moveTo(x + 8 * scale, groundY - 2 * scale);
+        ctx.lineTo(x + 5 * scale, kneeY);
+        ctx.lineTo(x, hipY);
+        ctx.moveTo(x, hipY);
+        ctx.lineTo(x, shY);
+        if (pose === 'BAT') {
+          ctx.moveTo(x, shY + 5 * scale);
+          ctx.lineTo(x + facing * 10 * scale, shY + 8 * scale);
+          ctx.stroke();
+          ctx.strokeStyle = '#FDE047';
+          ctx.lineWidth = 2.8 * scale;
+          ctx.beginPath();
+          ctx.moveTo(x + facing * 9 * scale, shY + 9 * scale);
+          ctx.lineTo(x + facing * 16 * scale, shY - 20 * scale);
+          ctx.stroke();
+        } else if (pose === 'BAT_SWING') {
+          ctx.moveTo(x, shY + 5 * scale);
+          ctx.lineTo(x - facing * 14 * scale, shY + 10 * scale);
+          ctx.stroke();
+          ctx.strokeStyle = '#FDE047';
+          ctx.lineWidth = 2.8 * scale;
+          ctx.beginPath();
+          ctx.moveTo(x - facing * 12 * scale, shY + 10 * scale);
+          ctx.lineTo(x - facing * 34 * scale, shY + 14 * scale);
+          ctx.stroke();
+        } else if (pose === 'BUNT_READY') {
+          ctx.moveTo(x, shY + 5 * scale);
+          ctx.lineTo(x - facing * 14 * scale, shY + 6 * scale);
+          ctx.stroke();
+          ctx.strokeStyle = '#FDE047';
+          ctx.lineWidth = 2.8 * scale;
+          ctx.beginPath();
+          ctx.moveTo(x - facing * 14 * scale, shY + 6 * scale);
+          ctx.lineTo(x - facing * 28 * scale, shY + 3 * scale);
+          ctx.stroke();
+        } else if (pose === 'BUNT_PULL') {
+          ctx.moveTo(x, shY + 5 * scale);
+          ctx.lineTo(x + facing * 10 * scale, shY + 10 * scale);
+          ctx.stroke();
+          ctx.strokeStyle = '#4ADE80';
+          ctx.lineWidth = 2.8 * scale;
+          ctx.beginPath();
+          ctx.moveTo(x + facing * 10 * scale, shY + 10 * scale);
+          ctx.lineTo(x + facing * 16 * scale, shY - 12 * scale);
+          ctx.stroke();
+        }
+        head(x, shY - 10 * scale, 9 * scale);
+      } else if (pose === 'PITCH_STANCE') {
+        const { pivotX, strideX, pivotColor } = opts;
+        const bodyX = (pivotX + strideX) / 2;
+        const hipY = groundY - 35 * scale;
+        const shY = groundY - 60 * scale;
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 3.2 * scale;
+        ctx.beginPath();
+        ctx.moveTo(strideX, groundY - 3 * scale);
+        ctx.lineTo((strideX + bodyX) / 2 + 2 * scale, groundY - 19 * scale);
+        ctx.lineTo(bodyX + 2 * scale, hipY);
+        ctx.moveTo(bodyX, hipY);
+        ctx.lineTo(bodyX, shY);
+        ctx.moveTo(bodyX, shY + 5 * scale);
+        ctx.lineTo(bodyX + 10 * scale, shY + 14 * scale);
+        ctx.lineTo(bodyX + 4 * scale, shY + 16 * scale);
+        ctx.stroke();
+
+        ctx.strokeStyle = pivotColor;
+        ctx.lineWidth = 4 * scale;
+        ctx.beginPath();
+        ctx.moveTo(pivotX, groundY - 3 * scale);
+        ctx.lineTo((pivotX + bodyX) / 2 - 2 * scale, groundY - 19 * scale);
+        ctx.lineTo(bodyX - 2 * scale, hipY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(pivotX, groundY - 3 * scale, 4.2 * scale, 0, Math.PI * 2);
+        ctx.fillStyle = pivotColor;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(strideX, groundY - 3 * scale, 3.4 * scale, 0, Math.PI * 2);
+        ctx.fillStyle = '#E2E8F0';
+        ctx.fill();
+        head(bodyX, shY - 10 * scale, 9 * scale);
+      } else if (pose === 'PITCH_THROW') {
+        const hipY = groundY - 34 * scale;
+        const shY = groundY - 58 * scale;
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 3.2 * scale;
+        ctx.beginPath();
+        ctx.moveTo(x - 10 * scale, groundY - 2 * scale);
+        ctx.lineTo(x - 2 * scale, hipY);
+        ctx.moveTo(x + 13 * scale, groundY - 2 * scale);
+        ctx.lineTo(x + 4 * scale, hipY);
+        ctx.moveTo(x, hipY);
+        ctx.lineTo(x + 5 * scale, shY);
+        ctx.moveTo(x + 5 * scale, shY + 4 * scale);
+        ctx.lineTo(x + 21 * scale, shY - 2 * scale);
+        ctx.stroke();
+        head(x + 6 * scale, shY - 10 * scale, 8.8 * scale);
+      } else if (pose === 'RUN_READY') {
+        const backX = x, frontX = x + 17 * scale;
+        const hipX = x + 10 * scale, hipY = groundY - 28 * scale;
+        const shX = x + 19 * scale, shY = groundY - 47 * scale;
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 3.2 * scale;
+        ctx.beginPath();
+        ctx.moveTo(frontX, groundY - 2 * scale);
+        ctx.lineTo(frontX + 2 * scale, groundY - 14 * scale);
+        ctx.lineTo(hipX, hipY);
+        ctx.moveTo(hipX, hipY);
+        ctx.lineTo(shX, shY);
+        ctx.moveTo(shX, shY + 4 * scale);
+        ctx.lineTo(shX + 10 * scale, shY + 11 * scale);
+        ctx.moveTo(shX, shY + 4 * scale);
+        ctx.lineTo(shX - 7 * scale, shY + 12 * scale);
+        ctx.stroke();
+        ctx.strokeStyle = '#4ADE80';
+        ctx.lineWidth = 4 * scale;
+        ctx.beginPath();
+        ctx.moveTo(backX, groundY - 3 * scale);
+        ctx.lineTo(backX + 5 * scale, groundY - 14 * scale);
+        ctx.lineTo(hipX, hipY);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(backX, groundY - 3 * scale, 4 * scale, 0, Math.PI * 2);
+        ctx.fillStyle = '#4ADE80';
+        ctx.fill();
+        head(shX + 3 * scale, shY - 10 * scale, 8.8 * scale);
+      } else if (pose === 'RUN_GO' || pose === 'RUN_JUMP') {
+        const lift = pose === 'RUN_JUMP' ? 22 * scale : 0;
+        const gy = groundY - lift;
+        const hipX = x, hipY = gy - 30 * scale;
+        const shX = x + 10 * scale, shY = gy - 50 * scale;
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 3.2 * scale;
+        ctx.beginPath();
+        ctx.moveTo(x - 11 * scale, gy - 6 * scale);
+        ctx.lineTo(x - 3 * scale, gy - 18 * scale);
+        ctx.lineTo(hipX, hipY);
+        ctx.moveTo(x + 13 * scale, gy - 3 * scale);
+        ctx.lineTo(x + 10 * scale, gy - 17 * scale);
+        ctx.lineTo(hipX, hipY);
+        ctx.moveTo(hipX, hipY);
+        ctx.lineTo(shX, shY);
+        ctx.moveTo(shX, shY + 4 * scale);
+        ctx.lineTo(shX + 11 * scale, shY + 8 * scale);
+        ctx.moveTo(shX, shY + 4 * scale);
+        ctx.lineTo(shX - 10 * scale, shY + 10 * scale);
+        ctx.stroke();
+        head(shX + 3 * scale, shY - 10 * scale, 8.8 * scale);
+      } else if (pose === 'CATCH') {
+        const hipY = groundY - 34 * scale;
+        const shY = groundY - 58 * scale;
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 3.2 * scale;
+        ctx.beginPath();
+        ctx.moveTo(x - 8 * scale, groundY - 2 * scale);
+        ctx.lineTo(x - 2 * scale, hipY);
+        ctx.moveTo(x + 8 * scale, groundY - 2 * scale);
+        ctx.lineTo(x + 2 * scale, hipY);
+        ctx.moveTo(x, hipY);
+        ctx.lineTo(x, shY);
+        ctx.moveTo(x, shY + 4 * scale);
+        ctx.lineTo(x - 11 * scale, shY - 14 * scale);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x - 12 * scale, shY - 16 * scale, 5.5 * scale, 0, Math.PI * 2);
+        ctx.fillStyle = '#92400E';
+        ctx.fill();
+        ctx.strokeStyle = '#FDE68A';
+        ctx.lineWidth = 1.4 * scale;
+        ctx.stroke();
+        head(x, shY - 10 * scale, 8.8 * scale);
+      }
+      ctx.restore();
+    };
+
+    if (mode === 'PLATE_STEP') {
+      const px = w * 0.36, hx = w * 0.75;
+      ctx.fillStyle = '#B87A42';
+      ctx.beginPath();
+      ctx.moveTo(px - 52 * scale, py);
+      ctx.quadraticCurveTo(px, py - 14 * scale, px + 52 * scale, py);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(px - 12 * scale, py - 8 * scale, 24 * scale, 5 * scale);
+      pill(px, py + 22 * scale, '投手板（プレート）', '#1E293B');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(hx - 10 * scale, py - 3 * scale, 20 * scale, 4 * scale);
+      pill(hx, py + 22 * scale, '本塁（前）', '#1E293B');
+      ctx.fillStyle = '#E2E8F0';
+      ctx.font = `700 ${8.2 * scale}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('← 後ろ（外野側）', w * 0.14, py + 22 * scale);
+
+      stick({ x: hx, groundY: py, role: '打', color: '#F59E0B', pose: 'BAT', facing: 1 });
+      stick({ x: w * 0.89, groundY: py, role: '捕', color: '#1D4ED8', pose: 'CROUCH', facing: -1 });
+
+      const isOk = phase === 0;
+      const pivotX = isOk ? lerp(px, px - 36 * scale, eased) : lerp(px, px + 32 * scale, eased);
+      const strideX = isOk ? lerp(px + 15 * scale, px - 12 * scale, eased) : lerp(px + 15 * scale, px + 46 * scale, eased);
+      const bodyX = (pivotX + strideX) / 2;
+      stick({ x: bodyX, groundY: py - 4 * scale, role: '投', color: isOk ? '#15803D' : '#DC2626', pose: 'PITCH_STANCE', pivotX, strideX, pivotColor: isOk ? '#4ADE80' : '#F87171' });
+      arrow(px, py - 21 * scale, pivotX, py - 21 * scale, isOk ? '#4ADE80' : '#F87171');
+      pill(bodyX, py - 98 * scale, isOk ? 'OK: 軸足をプレートの後ろへ外す' : 'NG: 軸足を前へずらすとボーク！', isOk ? '#15803D' : '#B91C1C');
+      pill(pivotX, py + 6 * scale, '軸足', isOk ? '#15803D' : '#B91C1C');
+    } else if (mode === 'LOB_ZONE') {
+      const hx = w * 0.68;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(hx - 13 * scale, py - 3 * scale, 26 * scale, 4.5 * scale);
+      pill(hx, py + 21 * scale, '本塁ベース', '#1E293B');
+      stick({ x: hx + 2 * scale, groundY: py, role: '打', color: '#F59E0B', pose: 'BAT', facing: 1 });
+      stick({ x: w * 0.88, groundY: py, role: '捕', color: '#1D4ED8', pose: 'CROUCH', facing: -1 });
+      stick({ x: w * 0.13, groundY: py, role: '投', color: '#1D4ED8', pose: 'PITCH_THROW', facing: 1 });
+
+      const zTop = py - 52 * scale, zBot = py - 17 * scale;
+      ctx.fillStyle = 'rgba(74, 222, 128, 0.28)';
+      ctx.strokeStyle = '#4ADE80';
+      ctx.lineWidth = 2 * scale;
+      ctx.fillRect(hx - 13 * scale, zTop, 26 * scale, zBot - zTop);
+      ctx.strokeRect(hx - 13 * scale, zTop, 26 * scale, zBot - zTop);
+      ctx.fillStyle = '#BBF7D0';
+      ctx.font = `700 ${7.5 * scale}px sans-serif`;
+      ctx.textAlign = 'right';
+      ctx.fillText('上限(肩とベルト中間) →', hx - 16 * scale, zTop + 3 * scale);
+      ctx.fillText('下限(膝頭の下) →', hx - 16 * scale, zBot + 3 * scale);
+
+      const peakY = phase === 0 ? h * 0.27 : h * 0.10;
+      const endY = phase === 0 ? py - 18 * scale : py - 28 * scale;
+      const x0 = w * 0.18, y0 = py - 58 * scale, cx = w * 0.46, cy = peakY, x2 = w * 0.83, y2 = endY;
+      ctx.save();
+      ctx.strokeStyle = phase === 0 ? '#FDE047' : '#F87171';
+      ctx.lineWidth = 2.5 * scale;
+      ctx.setLineDash([5 * scale, 4 * scale]);
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo(cx, cy, x2, y2);
+      ctx.stroke();
+      ctx.restore();
+      const bx = (1 - eased) * (1 - eased) * x0 + 2 * (1 - eased) * eased * cx + eased * eased * x2;
+      const by = (1 - eased) * (1 - eased) * y0 + 2 * (1 - eased) * eased * cy + eased * eased * y2;
+      drawBall(bx, by);
+      pill(w * 0.48, h * 0.16, phase === 0 ? 'ベース上で胸〜膝下を通過 → ストライク！' : 'ベース上で上限より高い → ボール', phase === 0 ? '#15803D' : '#B45309');
+    } else if (mode === 'TAGUP_MOMENT') {
+      const bx = w * 0.20, fx = w * 0.78;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(bx - 12 * scale, py - 3.5 * scale, 24 * scale, 4.5 * scale);
+      pill(bx, py + 21 * scale, '三塁ベース', '#1E293B');
+      stick({ x: fx, groundY: py, role: '外', color: '#1D4ED8', pose: 'CATCH', facing: -1 });
+      const gx = fx - 12 * scale, gy = py - 74 * scale;
+      if (phase === 0) {
+        const ballY = lerp(h * 0.14, gy, Math.min(1, eased / 0.75));
+        drawBall(gx, ballY);
+        if (eased < 0.75) {
+          stick({ x: bx, groundY: py, role: '走', color: '#F59E0B', pose: 'RUN_READY', facing: 1 });
+        } else {
+          const rx = lerp(bx + 10 * scale, bx + 42 * scale, (eased - 0.75) / 0.25);
+          stick({ x: rx, groundY: py, role: '走', color: '#F59E0B', pose: 'RUN_GO', facing: 1 });
+          ctx.beginPath();
+          ctx.arc(gx, gy, 12 * scale, 0, Math.PI * 2);
+          ctx.strokeStyle = '#4ADE80';
+          ctx.lineWidth = 2.2 * scale;
+          ctx.stroke();
+        }
+        pill(w * 0.50, h * 0.18, 'グラブに触れた瞬間に離塁 → OK！', '#15803D');
+      } else {
+        const ballY = lerp(h * 0.12, gy - 34 * scale, eased);
+        drawBall(gx, ballY);
+        const rx = lerp(bx + 16 * scale, bx + 64 * scale, eased);
+        stick({ x: rx, groundY: py, role: '走', color: '#DC2626', pose: 'RUN_GO', facing: 1 });
+        pill(bx + 4 * scale, py - 12 * scale, '足が離れた(早すぎ)', '#B91C1C');
+        pill(w * 0.50, h * 0.18, '触れる前に離塁 → アピールでアウト！', '#B91C1C');
+      }
+    } else if (mode === 'FOUL_TIP_VS_FLY') {
+      const hx = w * 0.44, cx = w * 0.68;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(hx - 12 * scale, py - 3.5 * scale, 24 * scale, 4.5 * scale);
+      stick({ x: hx, groundY: py, role: '打', color: '#F59E0B', pose: 'BAT_SWING', facing: 1 });
+      stick({ x: cx, groundY: py, role: '捕', color: '#1D4ED8', pose: phase === 0 ? 'CROUCH' : 'CATCH', facing: -1 });
+      const batX = hx - 18 * scale, batY = py - 50 * scale;
+      if (phase === 0) {
+        const mx = cx - 22 * scale, my = py - 28 * scale;
+        arrow(w * 0.14, py - 48 * scale, batX, batY, '#93C5FD', true);
+        arrow(batX, batY, mx, my, '#4ADE80', false);
+        drawBall(lerp(batX, mx, eased), lerp(batY, my, eased));
+        pill(w * 0.52, h * 0.18, '鋭く直接ミットへ＝ファウルチップ（インプレー）', '#15803D');
+      } else {
+        const gx = cx - 12 * scale, gy = py - 74 * scale;
+        const cpx = (batX + gx) / 2, cpy = h * 0.14;
+        ctx.save();
+        ctx.strokeStyle = '#FDE047';
+        ctx.lineWidth = 2.5 * scale;
+        ctx.setLineDash([5 * scale, 4 * scale]);
+        ctx.beginPath();
+        ctx.moveTo(batX, batY);
+        ctx.quadraticCurveTo(cpx, cpy, gx, gy);
+        ctx.stroke();
+        ctx.restore();
+        const bx = (1 - eased) * (1 - eased) * batX + 2 * (1 - eased) * eased * cpx + eased * eased * gx;
+        const by = (1 - eased) * (1 - eased) * batY + 2 * (1 - eased) * eased * cpy + eased * eased * gy;
+        drawBall(bx, by);
+        pill(w * 0.52, h * 0.18, '一度高く上がって捕球＝ファウルフライ（即アウト）', '#B45309');
+      }
+    } else if (mode === 'HBP_SIDE') {
+      const hx = w * 0.64;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(hx - 12 * scale, py - 3.5 * scale, 24 * scale, 4.5 * scale);
+      stick({ x: w * 0.14, groundY: py, role: '投', color: '#1D4ED8', pose: 'PITCH_THROW', facing: 1 });
+      stick({ x: w * 0.86, groundY: py, role: '捕', color: '#1D4ED8', pose: 'CROUCH', facing: -1 });
+      if (phase === 0) {
+        stick({ x: hx, groundY: py, role: '打', color: '#15803D', pose: 'BAT', facing: 1 });
+        // Bounce before batter and hit shin
+        const midX = w * 0.48, midY = py - 4 * scale;
+        const bx = eased < 0.6 ? lerp(w * 0.20, midX, eased / 0.6) : lerp(midX, hx - 8 * scale, (eased - 0.6) / 0.4);
+        const by = eased < 0.6 ? lerp(py - 56 * scale, midY, eased / 0.6) : lerp(midY, py - 20 * scale, (eased - 0.6) / 0.4);
+        drawBall(bx, by);
+        pill(w * 0.50, h * 0.18, 'ワンバウンドでも避けて当たれば「死球（一塁へ）」', '#15803D');
+      } else if (phase === 1) {
+        stick({ x: hx, groundY: py, role: '打', color: '#DC2626', pose: 'BAT_SWING', facing: 1 });
+        drawBall(lerp(w * 0.20, hx - 16 * scale, eased), lerp(py - 54 * scale, py - 50 * scale, eased));
+        pill(w * 0.50, h * 0.18, 'スイング中に手に当たる → 死球ではなく「ストライク！」', '#B91C1C');
+      } else {
+        stick({ x: hx, groundY: py, role: '打', color: '#B45309', pose: 'BAT', facing: 1 });
+        drawBall(lerp(w * 0.20, hx - 6 * scale, eased), lerp(py - 48 * scale, py - 46 * scale, eased));
+        pill(w * 0.50, h * 0.18, '避けようとせず（肘を出して）当たる → 「ボール」', '#B45309');
+      }
+    } else if (mode === 'CATCHER_INT') {
+      const hx = w * 0.46;
+      const cx = phase === 0 ? w * 0.62 : w * 0.74;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(hx - 12 * scale, py - 3.5 * scale, 24 * scale, 4.5 * scale);
+      stick({ x: hx, groundY: py, role: '打', color: '#F59E0B', pose: 'BAT_SWING', facing: -1 });
+      stick({ x: cx, groundY: py, role: '捕', color: phase === 0 ? '#DC2626' : '#15803D', pose: 'CROUCH', facing: -1 });
+      if (phase === 0) {
+        const hitX = cx - 18 * scale, hitY = py - 30 * scale;
+        ctx.beginPath();
+        ctx.arc(hitX, hitY, (8 + 4 * eased) * scale, 0, Math.PI * 2);
+        ctx.strokeStyle = '#F87171';
+        ctx.lineWidth = 2.5 * scale;
+        ctx.stroke();
+        pill(w * 0.52, h * 0.18, '捕手が近すぎてバットがミットに接触 → 打撃妨害（一塁へ）', '#B91C1C');
+      } else {
+        pill(w * 0.52, h * 0.18, 'OK：バットが届かない適正距離を保つ', '#15803D');
+      }
+    } else if (mode === 'BUNT_STANCE') {
+      const hx = w * 0.64;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(hx - 12 * scale, py - 3.5 * scale, 24 * scale, 4.5 * scale);
+      stick({ x: w * 0.14, groundY: py, role: '投', color: '#1D4ED8', pose: 'PITCH_THROW', facing: 1 });
+      stick({ x: w * 0.86, groundY: py, role: '捕', color: '#1D4ED8', pose: 'CROUCH', facing: -1 });
+      if (phase === 0) {
+        stick({ x: hx, groundY: py, role: '打', color: '#15803D', pose: eased < 0.45 ? 'BUNT_READY' : 'BUNT_PULL', facing: 1 });
+        drawBall(lerp(w * 0.20, w * 0.78, eased), lerp(py - 64 * scale, py - 74 * scale, eased));
+        pill(w * 0.50, h * 0.18, '高めのボール球はバットを引けば「ボール」！', '#15803D');
+      } else {
+        stick({ x: hx, groundY: py, role: '打', color: '#DC2626', pose: 'BUNT_READY', facing: 1 });
+        drawBall(lerp(w * 0.20, hx - 20 * scale, eased), lerp(py - 56 * scale, py - 58 * scale, eased));
+        pill(w * 0.50, h * 0.18, '2ストライクから当ててファウル → スリーバント失敗（三振）', '#B91C1C');
+      }
+    } else if (mode === 'SET_STOP') {
+      const px = w * 0.36, hx = w * 0.78;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(px - 12 * scale, py - 4 * scale, 24 * scale, 5 * scale);
+      ctx.fillRect(hx - 10 * scale, py - 3 * scale, 20 * scale, 4 * scale);
+      stick({ x: hx, groundY: py, role: '打', color: '#F59E0B', pose: 'BAT', facing: 1 });
+      stick({ x: w * 0.90, groundY: py, role: '捕', color: '#1D4ED8', pose: 'CROUCH', facing: -1 });
+      if (phase === 0) {
+        stick({ x: px + 8 * scale, groundY: py, role: '投', color: '#15803D', pose: 'PITCH_STANCE', pivotX: px, strideX: px + 16 * scale, pivotColor: '#4ADE80' });
+        pill(px + 8 * scale, py - 94 * scale, '両手を合わせて約1秒ピタッと完全静止（OK）', '#15803D');
+      } else {
+        const tx = lerp(px + 6 * scale, px + 26 * scale, eased);
+        stick({ x: tx, groundY: py, role: '投', color: '#DC2626', pose: 'PITCH_THROW', facing: 1 });
+        pill(px + 20 * scale, py - 94 * scale, '止まらず一気に投げる → 静止不足でボーク！', '#B91C1C');
+      }
+    } else if (mode === 'FIRST_JUMP') {
+      const bx = w * 0.62;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(bx - 14 * scale, py - 4 * scale, 28 * scale, 5 * scale);
+      pill(bx, py + 21 * scale, '一塁ベース', '#1E293B');
+      if (phase === 0) {
+        const rx = lerp(w * 0.20, bx - 10 * scale, eased);
+        stick({ x: rx, groundY: py, role: '打', color: '#DC2626', pose: eased > 0.35 ? 'RUN_JUMP' : 'RUN_GO', facing: 1 });
+        pill(w * 0.48, h * 0.18, 'NG：ベース手前でジャンプすると減速して遅くなる！', '#B91C1C');
+      } else {
+        const rx = lerp(w * 0.20, bx + 48 * scale, eased);
+        stick({ x: rx, groundY: py, role: '打', color: '#15803D', pose: 'RUN_GO', facing: 1 });
+        pill(w * 0.48, h * 0.18, 'OK：ストライドのまま一塁の少し先まで全力駆け抜け！', '#15803D');
+      }
+    }
+
+    ctx.restore();
+  }
+
   // --- 5. BASE_RUNNING_ZOOM Canvas (1st/2nd/3rd Base Corner Touch Close-up) ---
   function drawBaseRunningZoomCanvas(ctx, w, h, scale, step, eased) {
     const mode = (step.baseZoom && step.baseZoom.mode) || 'FIRST';
+
+    if (mode === 'OBSTRUCTION_NG' || mode === 'OBSTRUCTION_OK' || mode === 'TARGET_1B_IN' || mode === 'TARGET_1B_OUT') {
+      ctx.save();
+      ctx.fillStyle = '#2E7D32';
+      ctx.fillRect(0, 0, w, h);
+
+      // Dirt L-corner around 1st base
+      ctx.fillStyle = '#C78D53';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.14, h);
+      ctx.lineTo(w * 0.52, h);
+      ctx.lineTo(w * 0.68, h * 0.48);
+      ctx.lineTo(w * 0.36, 0);
+      ctx.lineTo(w * 0.08, 0);
+      ctx.lineTo(w * 0.34, h * 0.48);
+      ctx.closePath();
+      ctx.fill();
+
+      // Foul line
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.5 * scale;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.35, h);
+      ctx.lineTo(w * 0.54, h * 0.48);
+      ctx.lineTo(w * 0.69, 0);
+      ctx.stroke();
+
+      const bx = w * 0.49, by = h * 0.48, bs = 34 * scale;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 2 * scale;
+      ctx.fillRect(bx - bs / 2, by - bs / 2, bs, bs);
+      ctx.strokeRect(bx - bs / 2, by - bs / 2, bs, bs);
+      ctx.fillStyle = '#334155';
+      ctx.font = `800 ${10 * scale}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('1塁', bx, by);
+
+      const drawZoomActor = (ax, ay, lbl, bg, r = 13 * scale) => {
+        ctx.beginPath();
+        ctx.arc(ax, ay, r, 0, Math.PI * 2);
+        ctx.fillStyle = bg;
+        ctx.fill();
+        ctx.lineWidth = 2 * scale;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `800 ${9.5 * scale}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(lbl, ax, ay + 0.5 * scale);
+      };
+
+      const drawZoomPill = (px, py, txt, bg) => {
+        ctx.font = `700 ${9 * scale}px sans-serif`;
+        const pw = ctx.measureText(txt).width + 12 * scale;
+        const ph = 18 * scale;
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.roundRect(px - pw / 2, py - ph / 2, pw, ph, 9 * scale);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(txt, px, py + 0.5 * scale);
+      };
+
+      const drawZoomArrow = (x1, y1, x2, y2, color) => {
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 3 * scale;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        const len = 8 * scale;
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - len * Math.cos(ang - 0.45), y2 - len * Math.sin(ang - 0.45));
+        ctx.lineTo(x2 - len * Math.cos(ang + 0.45), y2 - len * Math.sin(ang + 0.45));
+        ctx.closePath();
+        ctx.fill();
+      };
+
+      if (mode === 'OBSTRUCTION_NG') {
+        drawZoomActor(bx - 22 * scale, by + 18 * scale, '一', '#DC2626', 14 * scale);
+        drawZoomPill(bx - 22 * scale, by + 44 * scale, 'ボールなしで走路を塞ぐ(NG)', '#B91C1C');
+        const rx = w * 0.24 + (bx - 48 * scale - w * 0.24) * eased;
+        const ry = h * 0.86 + (by + 36 * scale - h * 0.86) * eased;
+        drawZoomActor(rx, ry, '走', '#F59E0B', 13 * scale);
+      } else if (mode === 'OBSTRUCTION_OK') {
+        drawZoomActor(bx - 28 * scale, by - 28 * scale, '一', '#1D4ED8', 14 * scale);
+        drawZoomPill(bx - 28 * scale, by - 52 * scale, '半歩開けて走路を確保(OK)', '#15803D');
+        const rx = w * 0.28 + (bx - 6 * scale - w * 0.28) * eased;
+        const ry = h * 0.86 + (by + 10 * scale - h * 0.86) * eased;
+        drawZoomActor(rx, ry, '走', '#F59E0B', 13 * scale);
+      } else {
+        // 3-foot lane
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.35, h);
+        ctx.lineTo(w * 0.46, h);
+        ctx.lineTo(w * 0.65, h * 0.48);
+        ctx.lineTo(w * 0.54, h * 0.48);
+        ctx.closePath();
+        ctx.fill();
+        drawZoomPill(w * 0.72, h * 0.82, 'スリーフットレーン', 'rgba(15,23,42,0.78)');
+
+        const rx = w * 0.44 + (w * 0.56 - w * 0.44) * eased;
+        const ry = h * 0.86 + (h * 0.56 - h * 0.86) * eased;
+        drawZoomActor(rx, ry, '打', '#F59E0B', 12 * scale);
+
+        if (mode === 'TARGET_1B_IN') {
+          const fx = bx - 25 * scale * eased;
+          drawZoomActor(fx, by - 2 * scale, '一', '#1D4ED8', 14 * scale);
+          drawZoomArrow(w * 0.22, h * 0.90, fx - 2 * scale, by + 12 * scale, '#60A5FA');
+          drawZoomPill(w * 0.27, h * 0.32, 'フェア側（内側）に的！', '#1D4ED8');
+        } else {
+          const fx = bx + 36 * scale * eased;
+          drawZoomActor(fx, by + 3 * scale, '一', '#15803D', 14 * scale);
+          drawZoomArrow(w * 0.74, h * 0.92, fx + 2 * scale, by + 16 * scale, '#4ADE80');
+          drawZoomPill(w * 0.73, h * 0.32, 'ファウル側（外側）へ開く！', '#15803D');
+        }
+      }
+
+      ctx.restore();
+      return;
+    }
 
     ctx.save();
     // Dirt & grass background
