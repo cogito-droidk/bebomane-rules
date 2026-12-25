@@ -32513,12 +32513,12 @@
             },
             {
               "title": "③ 内野安打（丸囲み）",
-              "description": "内野ゴロがセーフになったら、1塁辺を赤線にし、守備番号や送球経路（例：5-3）を丸で囲みます。",
+              "description": "内野ゴロがセーフになったら、右下の1塁辺に赤斜線と半円弧を描いて「5-3」をその中に収めます。",
               "statusBadge": "内野安打：丸囲み",
               "statusTone": "SAFE",
               "scoreCell": {
                 "layout": "SINGLE",
-                "caption": "投げずにセーフは「5」を丸囲み、送球間セーフは「5-3」丸囲み",
+                "caption": "1塁辺の赤斜線から円弧を描いて文字を囲む（投げずは「5」）",
                 "cells": [
                   {
                     "hl": "r1",
@@ -32527,10 +32527,10 @@
                     ],
                     "r1": {
                       "t": "5-3",
-                      "circle": true
+                      "small": true
                     },
                     "edges": {
-                      "e1": "red"
+                      "e1": "infieldHit"
                     }
                   }
                 ]
@@ -32565,7 +32565,8 @@
       "relatedIds": [
         "run_and_lob",
         "outs_and_change",
-        "score_runner_advance"
+        "score_runner_advance",
+        "score_pitch_count"
       ],
       "cases": [
         {
@@ -32699,7 +32700,7 @@
                       "small": true
                     },
                     "rh": {
-                      "t": "③",
+                      "t": "3",
                       "small": true,
                       "circle": true
                     },
@@ -32755,7 +32756,7 @@
               "scoreCell": {
                 "layout": "MINI_SHEET",
                 "header": "1回表（終了）",
-                "caption": "2塁の3番に残塁「ℓ」、5番の右下角に「//」",
+                "caption": "2塁の3番に残塁「ℓ」、5番右下に「//」、回計10球",
                 "cells": [
                   {
                     "order": "1番 佐",
@@ -32773,7 +32774,7 @@
                       "small": true
                     },
                     "rh": {
-                      "t": "③",
+                      "t": "3",
                       "small": true,
                       "circle": true
                     },
@@ -32829,7 +32830,8 @@
                   {
                     "order": "5番 小",
                     "pitches": [
-                      "○"
+                      "○",
+                      "●"
                     ],
                     "r1": {
                       "t": "6-3",
@@ -32839,7 +32841,8 @@
                     "change": true,
                     "hl": "change"
                   }
-                ]
+                ],
+                "pitchSummary": "1回計: 10球 / 累計: 10球"
               }
             }
           ]
@@ -32905,7 +32908,7 @@
                       "t": "↓"
                     },
                     "rh": {
-                      "t": "③",
+                      "t": "3",
                       "circle": true
                     },
                     "edges": {
@@ -32926,7 +32929,7 @@
               "statusTone": "INFO",
               "scoreCell": {
                 "layout": "SINGLE",
-                "caption": "4番で盗塁→5番打撃でさらに進塁",
+                "caption": "2塁小部屋 (4)S から 3塁小部屋 (5) へ矢印で連結",
                 "cells": [
                   {
                     "hl": "r3",
@@ -32938,7 +32941,7 @@
                       "small": true
                     },
                     "r3": {
-                      "t": "→(5)",
+                      "t": "(5)",
                       "small": true
                     },
                     "edges": {
@@ -32947,7 +32950,11 @@
                       "e3": "black"
                     }
                   }
-                ]
+                ],
+                "linkArrow": {
+                  "from": "r2",
+                  "to": "r3"
+                }
               }
             }
           ]
@@ -33019,10 +33026,147 @@
       ]
     },
     {
+      "id": "score_pitch_count",
+      "category": "SCOREBOOK",
+      "subcategory": "Step 2：試合の流れで書く",
+      "title": "⑥ 球数（投球数）の数え方とメモの残し方",
+      "shortSummary": "左欄の記号1つ＝1球（＋打撃完了の1球）。イニングごとに「回計 / 累計」をメモ",
+      "keywords": [
+        "球数",
+        "投球数",
+        "投球制限",
+        "70球",
+        "累計",
+        "数え方",
+        "スコア"
+      ],
+      "keyPoints": [
+        "左縦欄の記号（○・×・●・△・◎・◬）は1つ＝1球。2ストライク後のファウルもすべて数えます。",
+        "ヒットやゴロになった「最後の1球」は左欄に書かない場合、数えるときに＋1を忘れないようにします。",
+        "牽制球・ボーク（送球のみ）・タイム後の投球は球数に含めません。",
+        "各イニングの下余白に「回計 ○球 / 累計 ○球」を書いておくと、監督・審判に聞かれてすぐ答えられます。"
+      ],
+      "scoreTip": "少年野球の投球制限（学童は1日70球など）の確認用に、投手交代時はその時点で合計を丸で囲んでおくと安心です。",
+      "relatedIds": [
+        "score_count_walk_k",
+        "score_inning_flow",
+        "score_substitution"
+      ],
+      "cases": [
+        {
+          "id": "pitch_count_basics",
+          "label": "球数の数え方とメモ",
+          "canvasType": "SCORE_CELL",
+          "verdict": "左欄の記号 ＋ 打撃完了の1球",
+          "verdictTone": "INFO",
+          "summary": "投球制限の確認で一番よく聞かれる「今何球目？」に即答するためのルールとメモのコツです。",
+          "steps": [
+            {
+              "title": "① 左欄の記号を数える（＋打撃結果の1球）",
+              "description": "「● ○ △ △」の後にレフト前ヒットなら、左欄4つ＋打撃の1球＝計5球。2ストライク後のファウルも全部カウントします。",
+              "statusBadge": "この打席：5球",
+              "statusTone": "INFO",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "左欄4球 ＋ ヒットの1球 ＝ この打者 5球",
+                "pitchSummary": "この打席：5球（牽制・ボークは含めない）",
+                "cells": [
+                  {
+                    "hl": "count",
+                    "pitches": [
+                      "●",
+                      "○",
+                      "△",
+                      "△"
+                    ],
+                    "r1": {
+                      "t": "7"
+                    },
+                    "edges": {
+                      "e1": "red"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "title": "② イニングごとに「回計 / 累計」を下余白にメモ",
+              "description": "毎回の終了時に「回計 ○球 / 累計 ○球」を余白へ残しておけば、試合途中で聞かれても足し算1回ですぐ答えられます。",
+              "statusBadge": "回計 / 累計メモ",
+              "statusTone": "SAFE",
+              "scoreCell": {
+                "layout": "MINI_SHEET",
+                "header": "イニング下メモ例",
+                "caption": "各イニング終了時に足し算して下に書く",
+                "pitchSummary": "1回計: 10球 ／ 2回計: 14球 ／ 累計: 24球",
+                "cells": [
+                  {
+                    "order": "1番",
+                    "pitches": [
+                      "●",
+                      "○",
+                      "△",
+                      "×"
+                    ],
+                    "r1": {
+                      "t": "SO",
+                      "small": true
+                    },
+                    "center": "Ⅰ"
+                  },
+                  {
+                    "order": "2番",
+                    "pitches": [
+                      "●",
+                      "●",
+                      "●",
+                      "●"
+                    ],
+                    "r1": {
+                      "t": "B"
+                    },
+                    "edges": {
+                      "e1": "black"
+                    }
+                  },
+                  {
+                    "order": "3番",
+                    "pitches": [
+                      "○",
+                      "●",
+                      "×"
+                    ],
+                    "r1": {
+                      "t": "6-3",
+                      "small": true
+                    },
+                    "center": "Ⅱ"
+                  },
+                  {
+                    "order": "4番",
+                    "pitches": [
+                      "●",
+                      "○"
+                    ],
+                    "r1": {
+                      "t": "7",
+                      "arc": true
+                    },
+                    "center": "Ⅲ",
+                    "change": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "score_steal_pickoff",
       "category": "SCOREBOOK",
       "subcategory": "Step 3：よく出る実戦プレー",
-      "title": "⑥ 盗塁・重盗・牽制の書き方",
+      "title": "⑦ 盗塁・重盗・牽制の書き方",
       "shortSummary": "(2)S、(2)CS 2-6、中括弧 } ＋ DS、牽制死 ケ1-3 T.O",
       "keywords": [
         "盗塁",
@@ -33228,7 +33372,7 @@
       "id": "score_bunt_sf_dts",
       "category": "SCOREBOOK",
       "subcategory": "Step 3：よく出る実戦プレー",
-      "title": "⑦ バント・犠飛・振り逃げ",
+      "title": "⑧ バント・犠飛・振り逃げ",
       "shortSummary": "◇1-3、◆1-4、◆K、◇8＋③、BH5、反転 K / K'",
       "keywords": [
         "バント",
@@ -33291,17 +33435,16 @@
               "statusTone": "SAFE",
               "scoreCell": {
                 "layout": "SINGLE",
-                "caption": "BH＋処理した守備番号を丸囲み",
+                "caption": "1塁辺の赤斜線から半円弧で BH5 を囲む",
                 "cells": [
                   {
                     "hl": "r1",
                     "r1": {
                       "t": "BH5",
-                      "small": true,
-                      "circle": true
+                      "small": true
                     },
                     "edges": {
-                      "e1": "red"
+                      "e1": "infieldHit"
                     }
                   }
                 ]
@@ -33403,7 +33546,7 @@
       "id": "score_wp_pb_balk",
       "category": "SCOREBOOK",
       "subcategory": "Step 3：よく出る実戦プレー",
-      "title": "⑧ 暴投（WP）・捕逸（PB）・ボーク（BK）",
+      "title": "⑨ 暴投（WP）・捕逸（PB）・ボーク（BK）",
       "shortSummary": "ワンバウンド＝WP、ノーバウンド＝PB、反則投球＝BK を進塁先へ",
       "keywords": [
         "暴投",
@@ -33499,7 +33642,7 @@
       "id": "score_substitution",
       "category": "SCOREBOOK",
       "subcategory": "Step 3：よく出る実戦プレー",
-      "title": "⑨ 選手交代（縦波線と横波線）",
+      "title": "⑩ 選手交代（縦波線と横波線）",
       "shortSummary": "攻撃側の交代（PH/PR）は縦波線、守備側（P/野手）は横波線",
       "keywords": [
         "選手交代",
@@ -33616,7 +33759,7 @@
       "id": "score_error_dp_advanced",
       "category": "SCOREBOOK",
       "subcategory": "Step 4：迷いやすい応用記録",
-      "title": "⑩ エラー・併殺・野選・上級記号",
+      "title": "⑪ エラー・併殺・野選・上級記号",
       "shortSummary": "6E / 6E-3 / 6-3E、安打＋エラー（赤＋黒）、DP/TP、1FC4、挟殺・妨害",
       "keywords": [
         "エラー",
@@ -33698,7 +33841,7 @@
                       "t": "9"
                     },
                     "r2": {
-                      "t": "↓"
+                      "t": "←"
                     },
                     "r3": {
                       "t": "E9",

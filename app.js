@@ -431,6 +431,19 @@
       hdr.innerHTML = `<span class="category-label">${escapeHtml(cat.label)}</span><span class="category-subtitle">${escapeHtml(cat.subtitle)}（${items.length}件）</span>`;
       container.appendChild(hdr);
 
+      if (cat.id === 'SCOREBOOK') {
+        const banner = document.createElement('div');
+        banner.className = 'scorebook-entry-banner';
+        banner.innerHTML = '<div class="scorebook-entry-text"><strong>早見表（カンペ）</strong><br>記号1枚まとめ・画像保存OK（オフライン）</div>';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'scorebook-entry-btn';
+        btn.textContent = '📄 早見表・保存';
+        btn.addEventListener('click', openScorebookCheatsheet);
+        banner.appendChild(btn);
+        container.appendChild(banner);
+      }
+
       const subOrder = cat.subcategories && cat.subcategories.length > 0
         ? cat.subcategories
         : Array.from(new Set(items.map((t) => t.subcategory || 'その他')));
@@ -814,7 +827,7 @@
     } else if (canvasType === 'SIDE_VIEW') {
       drawSideViewCanvas(ctx, w, h, scale, step, eased);
     } else if (canvasType === 'SCORE_CELL') {
-      drawScoreCellCanvas(ctx, w, h, scale, ruleCase, step, eased);
+      drawScoreCellCanvas(ctx, w, h, scale, ruleCase, step, prevStep, eased);
     } else {
       drawFieldCanvas(ctx, w, h, scale, toPx, ruleCase, step, prevStep, eased);
     }
@@ -823,8 +836,8 @@
   }
 
 
-  // --- 6. SCORE_CELL Canvas (早稲田式スコアブック図解) ---
-  function drawScoreCellCanvas(ctx, w, h, scale, ruleCase, step, eased) {
+  // --- 6. SCORE_CELL Canvas (早稲田式スコアブック図解 v57: 差分アニメ対応) ---
+  function drawScoreCellCanvas(ctx, w, h, scale, ruleCase, step, prevStep, eased) {
     const themeAttr = document.documentElement.getAttribute('data-theme');
     const dark = themeAttr === 'dark' || (!themeAttr && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     const bg = dark ? '#1d231e' : '#f9fbf9';
@@ -845,10 +858,85 @@
     const sc = step && step.scoreCell ? step.scoreCell : null;
     if (!sc || !Array.isArray(sc.cells) || sc.cells.length === 0) return;
 
+    const prevSc = prevStep && prevStep.scoreCell ? prevStep.scoreCell : null;
+    const prevCells = (prevSc && Array.isArray(prevSc.cells) && prevSc.cells.length === sc.cells.length) ? prevSc.cells : null;
     const layout = sc.layout || (sc.cells.length === 1 ? 'SINGLE' : 'MINI_SHEET');
-    const alpha = Math.max(0.25, Math.min(1, eased * 1.15));
 
-    const drawSingleWasedaCell = (x, y, cw, ch, cell) => {
+    const roomKey = (v) => {
+      if (!v) return '';
+      if (typeof v === 'string') return v;
+      return (v.t || '') + (v.circle ? ':c' : '') + (v.arc ? ':a' : '') + (v.overline ? ':o' : '') + (v.underArc ? ':u' : '') + (v.reverseK ? ':r' : '');
+    };
+
+    const drawEdgeAnim = (a, b, style, prog) => {
+      if (!style) return;
+      ctx.save();
+      ctx.lineCap = 'round';
+      if (style === 'infieldHit') {
+        const p1 = Math.min(1, prog * 1.45);
+        const p2 = Math.max(0, Math.min(1, (prog - 0.25) / 0.75));
+        ctx.strokeStyle = red;
+        ctx.lineWidth = 2.8 * scale;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(a.x + (b.x - a.x) * p1, a.y + (b.y - a.y) * p1);
+        ctx.stroke();
+        if (p2 > 0) {
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len;
+          const ny = dx / len;
+          const ux = dx / len;
+          const uy = dy / len;
+          const bulge = len * 1.88;
+          const spread = len * 0.35;
+          const c1 = { x: a.x + nx * bulge - ux * spread, y: a.y + ny * bulge - uy * spread };
+          const c2 = { x: b.x + nx * bulge + ux * spread, y: b.y + ny * bulge + uy * spread };
+          ctx.lineWidth = 2.3 * scale;
+          ctx.beginPath();
+          const segs = 24;
+          const maxS = Math.max(1, Math.round(segs * p2));
+          for (let i = 0; i <= maxS; i++) {
+            const t = i / segs;
+            const u = 1 - t;
+            const px = u*u*u*a.x + 3*u*u*t*c1.x + 3*u*t*t*c2.x + t*t*t*b.x;
+            const py = u*u*u*a.y + 3*u*u*t*c1.y + 3*u*t*t*c2.y + t*t*t*b.y;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+      } else if (style === 'deadend') {
+        const mx2 = (a.x + b.x) / 2;
+        const my2 = (a.y + b.y) / 2;
+        const p1 = Math.min(1, prog * 1.3);
+        ctx.strokeStyle = textCol;
+        ctx.lineWidth = 2.5 * scale;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(a.x + (mx2 - a.x) * p1, a.y + (my2 - a.y) * p1);
+        ctx.stroke();
+        if (prog > 0.65) {
+          const ang = Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2;
+          const tick = 5.5 * scale;
+          ctx.beginPath();
+          ctx.moveTo(mx2 - Math.cos(ang) * tick, my2 - Math.sin(ang) * tick);
+          ctx.lineTo(mx2 + Math.cos(ang) * tick, my2 + Math.sin(ang) * tick);
+          ctx.stroke();
+        }
+      } else {
+        ctx.lineWidth = (style === 'red' ? 3.0 : 2.5) * scale;
+        ctx.strokeStyle = style === 'red' ? red : (style === 'blue' ? blue : textCol);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(a.x + (b.x - a.x) * prog, a.y + (b.y - a.y) * prog);
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    const drawSingleWasedaCell = (x, y, cw, ch, cell, prevCell) => {
       const countW = cw * 0.21;
       const rx = x + countW;
       const rw = cw - countW;
@@ -858,10 +946,10 @@
       ctx.fillStyle = surf;
       ctx.fillRect(x, y, cw, ch);
 
-      // Highlight zone
+      // Highlight zone (soft fade-in only for current step focus)
       if (cell.hl) {
         ctx.save();
-        ctx.globalAlpha = 0.65 + 0.35 * alpha;
+        ctx.globalAlpha = 0.55 + 0.45 * eased;
         ctx.fillStyle = hlFill;
         ctx.strokeStyle = hlStroke;
         ctx.lineWidth = 2 * scale;
@@ -940,6 +1028,10 @@
 
       // Double diamond for HR
       if (cell.doubleDiamond) {
+        const sameDD = prevCell && prevCell.doubleDiamond;
+        const ddAlpha = sameDD ? 1 : Math.max(0.1, eased);
+        ctx.save();
+        ctx.globalAlpha = ddAlpha;
         const dx2 = dx * 1.32;
         const dy2 = dy * 1.32;
         ctx.strokeStyle = red;
@@ -951,63 +1043,49 @@
         ctx.lineTo(mx - dx2, my);
         ctx.closePath();
         ctx.stroke();
+        ctx.restore();
       }
 
-      // Active base edges
+      // Active base edges (animate only newly added/changed edges)
       const edges = cell.edges || {};
-      const drawEdge = (a, b, style) => {
-        if (!style) return;
-        ctx.save();
-        ctx.lineWidth = (style === 'red' ? 3.0 : 2.5) * scale;
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = style === 'red' ? red : (style === 'blue' ? blue : textCol);
-        ctx.beginPath();
-        if (style === 'deadend') {
-          const ex = (a.x + b.x) / 2;
-          const ey = (a.y + b.y) / 2;
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(ex, ey);
-          ctx.stroke();
-          const ang = Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2;
-          const tick = Math.min(cw, ch) * 0.08;
-          ctx.beginPath();
-          ctx.moveTo(ex - Math.cos(ang) * tick, ey - Math.sin(ang) * tick);
-          ctx.lineTo(ex + Math.cos(ang) * tick, ey + Math.sin(ang) * tick);
-          ctx.stroke();
-        } else {
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.stroke();
-        }
-        ctx.restore();
-      };
-      drawEdge(pH, p1, edges.e1);
-      drawEdge(p1, p2, edges.e2);
-      drawEdge(p2, p3, edges.e3);
-      drawEdge(p3, pH, edges.eh);
+      const pe = (prevCell && prevCell.edges) || {};
+      drawEdgeAnim(pH, p1, edges.e1, pe.e1 === edges.e1 ? 1 : eased);
+      drawEdgeAnim(p1, p2, edges.e2, pe.e2 === edges.e2 ? 1 : eased);
+      drawEdgeAnim(p2, p3, edges.e3, pe.e3 === edges.e3 ? 1 : eased);
+      drawEdgeAnim(p3, pH, edges.eh, pe.eh === edges.eh ? 1 : eased);
 
-      // Pitches in left column
+      // Pitches in left column (animate only newly added marks)
       if (Array.isArray(cell.pitches) && cell.pitches.length > 0) {
+        const prevPitches = (prevCell && Array.isArray(prevCell.pitches)) ? prevCell.pitches : [];
+        const prevCount = prevPitches.length;
         const n = cell.pitches.length;
         const pSize = Math.max(9 * scale, Math.min(ch * 0.165, countW * 0.44));
-        ctx.fillStyle = textCol;
         ctx.font = '700 ' + Math.round(pSize) + 'px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const vStep = Math.min(ch / Math.max(n + 0.4, 4), pSize * 1.38);
         const startY = y + Math.max(vStep * 0.72, (ch - vStep * (n - 1)) / 2);
         cell.pitches.forEach((p, i) => {
+          const isNew = i >= prevCount || prevPitches[i] !== p;
+          const newIdx = Math.max(0, i - prevCount);
+          const localA = isNew ? Math.max(0, Math.min(1, (eased - newIdx * 0.15) / 0.35)) : 1;
+          ctx.save();
+          ctx.globalAlpha = localA;
+          ctx.fillStyle = textCol;
           ctx.fillText(p, x + countW / 2, startY + i * vStep);
+          ctx.restore();
         });
       }
 
-      // Room text renderer
-      const drawRoom = (val, tx, ty) => {
+      // Room text renderer (zero transition when unchanged from prevStep)
+      const drawRoom = (val, prevVal, tx, ty) => {
         if (!val) return;
         const opt = typeof val === 'string' ? { t: val } : val;
         const txt = opt.t || '';
         if (!txt) return;
+        const isSame = roomKey(val) === roomKey(prevVal);
         ctx.save();
+        ctx.globalAlpha = isSame ? 1 : Math.max(0.08, eased);
         const col = opt.color === 'red' ? red : (opt.color === 'blue' ? blue : (opt.color === 'primary' ? primary : textCol));
         const maxFont = opt.small ? ch * 0.145 : ch * 0.185;
         const lenScale = txt.length >= 6 ? 0.68 : (txt.length >= 4 ? 0.80 : (txt.length >= 3 ? 0.90 : 1.0));
@@ -1018,9 +1096,9 @@
         ctx.textBaseline = 'middle';
 
         if (opt.circle) {
-          const rad = Math.max(fSize * 0.76, rw * 0.08);
+          const rad = Math.max(fSize * 0.76, rw * 0.068);
           ctx.strokeStyle = col;
-          ctx.lineWidth = Math.max(1.2, 1.4 * scale);
+          ctx.lineWidth = Math.max(1.2, 1.45 * scale);
           ctx.beginPath();
           ctx.arc(tx, ty, rad, 0, Math.PI * 2);
           ctx.stroke();
@@ -1031,7 +1109,7 @@
           ctx.scale(-1, 1);
           ctx.fillText(txt, 0, 0);
         } else {
-          ctx.fillText(txt, tx, ty);
+          ctx.fillText(txt, tx, ty + (opt.circle ? 0.5 * scale : 0));
         }
 
         if (opt.arc) {
@@ -1059,43 +1137,53 @@
         ctx.restore();
       };
 
-      const r1x = rx + rw * 0.76, r1y = y + ch * 0.76;
+      const isIH = edges.e1 === 'infieldHit';
+      const r1x = rx + rw * (isIH ? 0.72 : 0.76), r1y = y + ch * (isIH ? 0.74 : 0.76);
       const r2x = rx + rw * 0.76, r2y = y + ch * 0.24;
       const r3x = rx + rw * 0.24, r3y = y + ch * 0.24;
       const rhx = rx + rw * 0.24, rhy = y + ch * 0.76;
 
-      drawRoom(cell.r1, r1x, r1y);
-      drawRoom(cell.r2, r2x, r2y);
-      drawRoom(cell.r3, r3x, r3y);
-      drawRoom(cell.rh, rhx, rhy);
+      drawRoom(cell.r1, prevCell && prevCell.r1, r1x, r1y);
+      drawRoom(cell.r2, prevCell && prevCell.r2, r2x, r2y);
+      drawRoom(cell.r3, prevCell && prevCell.r3, r3x, r3y);
+      drawRoom(cell.rh, prevCell && prevCell.rh, rhx, rhy);
 
       // Center symbol
       if (cell.center) {
-        const cCol = cell.centerColor === 'red' ? red : textCol;
-        ctx.fillStyle = cCol;
+        const sameCenter = prevCell && prevCell.center === cell.center;
+        ctx.save();
+        ctx.globalAlpha = sameCenter ? 1 : Math.max(0.08, eased);
+        ctx.fillStyle = cell.centerColor === 'red' ? red : textCol;
         ctx.font = '800 ' + Math.round(Math.max(10 * scale, ch * 0.21)) + 'px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(cell.center, mx, my + 0.5 * scale);
+        ctx.restore();
       }
 
       // Inning change //
       if (cell.change) {
-        const d1 = Math.min(cw, ch) * 0.23;
-        const d2 = Math.min(cw, ch) * 0.14;
-        ctx.strokeStyle = red;
-        ctx.lineWidth = Math.max(1.8, 2.2 * scale);
-        ctx.beginPath();
-        ctx.moveTo(x + cw - d1, y + ch);
-        ctx.lineTo(x + cw, y + ch - d1);
-        ctx.moveTo(x + cw - d2, y + ch);
-        ctx.lineTo(x + cw, y + ch - d2);
-        ctx.stroke();
+        const sameChg = prevCell && prevCell.change === cell.change;
+        const p = sameChg ? 1 : Math.min(1, Math.max(0, (eased - 0.35) / 0.65));
+        if (p > 0) {
+          const d1 = Math.min(cw, ch) * 0.23;
+          const d2 = Math.min(cw, ch) * 0.14;
+          ctx.strokeStyle = red;
+          ctx.lineWidth = Math.max(1.8, 2.2 * scale);
+          ctx.beginPath();
+          ctx.moveTo(x + cw - d1, y + ch);
+          ctx.lineTo(x + cw - d1 + d1 * p, y + ch - d1 * p);
+          ctx.moveTo(x + cw - d2, y + ch);
+          ctx.lineTo(x + cw - d2 + d2 * p, y + ch - d2 * p);
+          ctx.stroke();
+        }
       }
 
       // Wavy lines for substitutions
       if (cell.waveLeft) {
+        const sameW = prevCell && prevCell.waveLeft === cell.waveLeft;
         ctx.save();
+        ctx.globalAlpha = sameW ? 1 : Math.max(0.1, eased);
         ctx.strokeStyle = blue;
         ctx.lineWidth = Math.max(1.8, 2.2 * scale);
         ctx.beginPath();
@@ -1114,7 +1202,9 @@
         ctx.restore();
       }
       if (cell.waveTop) {
+        const sameW = prevCell && prevCell.waveTop === cell.waveTop;
         ctx.save();
+        ctx.globalAlpha = sameW ? 1 : Math.max(0.1, eased);
         ctx.strokeStyle = red;
         ctx.lineWidth = Math.max(1.8, 2.2 * scale);
         ctx.beginPath();
@@ -1133,7 +1223,6 @@
         ctx.restore();
       }
 
-      // Batter order label on left
       if (cell.order) {
         ctx.fillStyle = muted;
         ctx.font = '700 ' + Math.round(Math.max(9.5 * scale, Math.min(11.5 * scale, ch * 0.22))) + 'px sans-serif';
@@ -1151,6 +1240,7 @@
 
     const drawBracket = (bx, y1, y2, label) => {
       ctx.save();
+      ctx.globalAlpha = Math.max(0.1, eased);
       ctx.strokeStyle = primary;
       ctx.lineWidth = Math.max(1.8, 2.1 * scale);
       const mid = (y1 + y2) / 2;
@@ -1169,12 +1259,33 @@
       ctx.restore();
     };
 
+    const drawFooter = () => {
+      if (sc.pitchSummary) {
+        roundRect(ctx, 16 * scale, h - 46 * scale, w - 32 * scale, 19 * scale, 6 * scale, hlFill, primary);
+        ctx.fillStyle = primary;
+        ctx.font = '800 ' + Math.round(10 * scale) + 'px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(sc.pitchSummary, w / 2, h - 36.5 * scale);
+      }
+      if (sc.caption) {
+        roundRect(ctx, 14 * scale, h - 24 * scale, w - 28 * scale, 18 * scale, 6 * scale, surf, grid);
+        ctx.fillStyle = muted;
+        ctx.font = '700 ' + Math.round(9.5 * scale) + 'px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(sc.caption, w / 2, h - 15 * scale);
+      }
+    };
+
     if (layout === 'SINGLE') {
+      const botReserve = sc.pitchSummary ? 52 : (sc.caption ? 30 : 12);
       const cw = Math.min(w * 0.72, 260 * scale);
-      const ch = Math.min(h * 0.62, 178 * scale);
+      const ch = Math.min((h - botReserve - 42 * scale) * 0.88, 174 * scale);
       const x = (w - cw) / 2;
-      const y = (h - ch) / 2 + 4 * scale;
-      drawSingleWasedaCell(x, y, cw, ch, sc.cells[0]);
+      const y = 34 * scale + Math.max(0, (h - botReserve - 34 * scale - ch) / 2);
+      const prevCell0 = prevCells ? prevCells[0] : null;
+      const anchors = drawSingleWasedaCell(x, y, cw, ch, sc.cells[0], prevCell0);
 
       if (sc.showRoomLabels !== false) {
         ctx.fillStyle = muted;
@@ -1188,23 +1299,41 @@
         ctx.fillText('右下:1塁', x + countW + (cw - countW) * 0.75, y + ch + 13 * scale);
       }
 
-      if (sc.caption) {
-        ctx.fillStyle = textCol;
-        ctx.font = '700 ' + Math.round(10 * scale) + 'px sans-serif';
-        ctx.textAlign = 'center';
-        roundRect(ctx, 16 * scale, h - 26 * scale, w - 32 * scale, 19 * scale, 6 * scale, surf, grid);
-        ctx.fillStyle = muted;
-        ctx.fillText(sc.caption, w / 2, h - 16.5 * scale);
+      if (sc.linkArrow && anchors[sc.linkArrow.from] && anchors[sc.linkArrow.to]) {
+        const p1 = anchors[sc.linkArrow.from];
+        const p2 = anchors[sc.linkArrow.to];
+        const sx = p1.x - 24 * scale;
+        const ex = p2.x + 22 * scale;
+        const ay = p1.y;
+        const prog = Math.min(1, Math.max(0, (eased - 0.25) / 0.75));
+        const cx = sx + (ex - sx) * prog;
+        ctx.save();
+        ctx.strokeStyle = primary;
+        ctx.lineWidth = Math.max(1.9, 2.2 * scale);
+        ctx.beginPath();
+        ctx.moveTo(sx, ay);
+        ctx.lineTo(cx, ay);
+        ctx.stroke();
+        if (prog > 0.8) {
+          ctx.fillStyle = primary;
+          ctx.beginPath();
+          ctx.moveTo(ex - 2 * scale, ay);
+          ctx.lineTo(ex + 6 * scale, ay - 4.5 * scale);
+          ctx.lineTo(ex + 6 * scale, ay + 4.5 * scale);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
       }
+      drawFooter();
     } else {
-      // MINI_SHEET (2..5 stacked cells)
       const n = sc.cells.length;
       const hasHeader = Boolean(sc.header);
       const topPad = (hasHeader ? 42 : 34) * scale;
-      const botPad = (sc.caption ? 30 : 14) * scale;
+      const botPad = (sc.pitchSummary ? 52 : (sc.caption ? 30 : 14)) * scale;
       const gap = (n <= 2 ? 18 : 3) * scale;
       const availH = h - topPad - botPad - gap * (n - 1);
-      const ch = Math.max(40 * scale, Math.min(82 * scale, availH / n));
+      const ch = Math.max(38 * scale, Math.min(82 * scale, availH / n));
       const totalH = ch * n + gap * (n - 1);
       const startY = topPad + Math.max(0, (h - topPad - botPad - totalH) / 2);
       const cw = Math.min(w * 0.58, 212 * scale);
@@ -1218,34 +1347,44 @@
       }
 
       const anchors = sc.cells.map((cell, i) =>
-        drawSingleWasedaCell(startX, startY + i * (ch + gap), cw, ch, cell)
+        drawSingleWasedaCell(startX, startY + i * (ch + gap), cw, ch, cell, prevCells ? prevCells[i] : null)
       );
 
       if (sc.arrow && anchors[sc.arrow.fromCell] && anchors[sc.arrow.toCell]) {
         const a = anchors[sc.arrow.fromCell].rightMid;
         const b = anchors[sc.arrow.toCell].rightMid;
         const ctrlX = startX + cw + 46 * scale;
+        const segs = 24;
+        const maxSeg = Math.max(1, Math.round(segs * eased));
         ctx.save();
         ctx.strokeStyle = primary;
         ctx.lineWidth = Math.max(1.8, 2 * scale);
         ctx.setLineDash([4 * scale, 3 * scale]);
         ctx.beginPath();
-        ctx.moveTo(a.x + 4 * scale, a.y);
-        ctx.quadraticCurveTo(ctrlX, (a.y + b.y) / 2, b.x + 7 * scale, b.y);
+        for (let i = 0; i <= maxSeg; i++) {
+          const t = i / segs;
+          const u = 1 - t;
+          const px = u*u*(a.x + 4 * scale) + 2*u*t*ctrlX + t*t*(b.x + 7 * scale);
+          const py = u*u*a.y + 2*u*t*((a.y + b.y) / 2) + t*t*b.y;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = primary;
-        ctx.beginPath();
-        ctx.moveTo(b.x + 3 * scale, b.y);
-        ctx.lineTo(b.x + 11 * scale, b.y - 4.5 * scale);
-        ctx.lineTo(b.x + 11 * scale, b.y + 4.5 * scale);
-        ctx.closePath();
-        ctx.fill();
-        if (sc.arrow.label) {
-          ctx.font = '700 ' + Math.round(9.5 * scale) + 'px sans-serif';
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(sc.arrow.label, startX + cw + 26 * scale, (a.y + b.y) / 2);
+        if (eased > 0.85) {
+          ctx.fillStyle = primary;
+          ctx.beginPath();
+          ctx.moveTo(b.x + 3 * scale, b.y);
+          ctx.lineTo(b.x + 11 * scale, b.y - 4.5 * scale);
+          ctx.lineTo(b.x + 11 * scale, b.y + 4.5 * scale);
+          ctx.closePath();
+          ctx.fill();
+          if (sc.arrow.label) {
+            ctx.font = '700 ' + Math.round(9.5 * scale) + 'px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(sc.arrow.label, startX + cw + 26 * scale, (a.y + b.y) / 2);
+          }
         }
         ctx.restore();
       }
@@ -1259,15 +1398,7 @@
           }
         });
       }
-
-      if (sc.caption) {
-        roundRect(ctx, 14 * scale, h - 24 * scale, w - 28 * scale, 18 * scale, 6 * scale, surf, grid);
-        ctx.fillStyle = muted;
-        ctx.font = '700 ' + Math.round(9.5 * scale) + 'px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(sc.caption, w / 2, h - 15 * scale);
-      }
+      drawFooter();
     }
   }
 
@@ -6066,6 +6197,436 @@ function generateQrMatrix(text) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
   }
+
+
+  // --- スコア記入 早見表（カンペ）モーダル＆PNG保存 ---
+  let cheatsheetInkMode = 'normal';
+
+  function renderScorebookCheatsheet() {
+    const cv = $('cheatsheet-canvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const isPrint = cheatsheetInkMode === 'print';
+    const p = {
+      bg: isPrint ? '#ffffff' : '#f4f7f4',
+      card: '#ffffff',
+      border: isPrint ? '#b8c0b9' : '#c5d1c6',
+      primary: '#1b5e20',
+      headBg: isPrint ? '#f2f5f2' : '#e8f5e9',
+      zebra: isPrint ? '#fafafa' : '#f6f9f6',
+      text: '#181d18',
+      muted: '#4a574b',
+      red: '#c62828',
+      blue: '#1565c0',
+      grid: '#b7c3b9'
+    };
+
+    const fitText = (text, x, y, maxW, fontSize, weight, align, color) => {
+      const fam = '"Hiragino Sans", "Yu Gothic UI", sans-serif';
+      let sz = fontSize;
+      ctx.font = `${weight} ${sz}px ${fam}`;
+      while (ctx.measureText(text).width > maxW && sz > 12) {
+        sz -= 0.5;
+        ctx.font = `${weight} ${sz}px ${fam}`;
+      }
+      ctx.fillStyle = color;
+      ctx.textAlign = align;
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y);
+    };
+
+    const drawBox = (x, y, w, h, title) => {
+      roundRect(ctx, x, y, w, h, 18, p.card, p.border);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x + 18, y);
+      ctx.arcTo(x + w, y, x + w, y + 48, 18);
+      ctx.lineTo(x + w, y + 46);
+      ctx.lineTo(x, y + 46);
+      ctx.lineTo(x, y + 18);
+      ctx.arcTo(x, y, x + 18, y, 18);
+      ctx.closePath();
+      ctx.fillStyle = p.headBg;
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = p.primary;
+      ctx.font = '800 22px "Hiragino Sans", "Yu Gothic UI", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(title, x + 18, y + 24);
+    };
+
+    const drawRows = (x, y, rows, rowH, keyW, totalW) => {
+      const tw = totalW || 466;
+      const descMaxW = tw - keyW - 14;
+      rows.forEach((r, i) => {
+        const ry = y + i * rowH;
+        if (i % 2 === 1) {
+          ctx.fillStyle = p.zebra;
+          ctx.fillRect(x, ry - rowH / 2 + 2, tw, rowH - 2);
+        }
+        if (r.draw) {
+          ctx.save();
+          r.draw(x + keyW / 2, ry);
+          ctx.restore();
+        } else {
+          fitText(r.sym, x + keyW / 2, ry, keyW - 8, 19, '800', 'center', r.color || p.text);
+        }
+        fitText(r.desc, x + keyW + 10, ry, descMaxW, 17, '600', 'left', p.text);
+      });
+    };
+
+    const gArc = (cx, cy, txt, col, rx) => {
+      ctx.fillStyle = col;
+      ctx.font = '800 19px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(txt, cx, cy + 4);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.arc(cx, cy + 2, rx || 14, Math.PI * 1.18, Math.PI * 1.82);
+      ctx.stroke();
+    };
+    const gOverline = (cx, cy, txt, col) => {
+      ctx.fillStyle = col;
+      ctx.font = '800 19px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(txt, cx, cy + 3);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 10, cy - 8);
+      ctx.lineTo(cx + 10, cy - 8);
+      ctx.stroke();
+    };
+    const drawVectorRevK = (kx, ky, color) => {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3.0;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(kx + 6, ky - 10);
+      ctx.lineTo(kx + 6, ky + 10);
+      ctx.moveTo(kx + 6, ky + 1);
+      ctx.lineTo(kx - 7, ky - 10);
+      ctx.moveTo(kx + 1, ky - 3);
+      ctx.lineTo(kx - 7, ky + 10);
+      ctx.stroke();
+      ctx.restore();
+    };
+    const gRevK = (cx, cy) => {
+      drawVectorRevK(cx - 24, cy, p.text);
+      ctx.fillStyle = p.muted;
+      ctx.font = '700 16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('/', cx, cy + 1);
+      drawVectorRevK(cx + 22, cy, p.blue);
+      ctx.fillStyle = p.blue;
+      ctx.font = '900 20px sans-serif';
+      ctx.fillText("'", cx + 36, cy - 5);
+    };
+    const gMiniDiamonds = (cx, cy) => {
+      const drawD = (dx, edges) => {
+        const r = 10;
+        ctx.strokeStyle = p.grid;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(dx, cy + r); ctx.lineTo(dx + r, cy); ctx.lineTo(dx, cy - r); ctx.lineTo(dx - r, cy);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.strokeStyle = p.red;
+        ctx.lineWidth = 2.6;
+        if (edges >= 1) { ctx.beginPath(); ctx.moveTo(dx, cy + r); ctx.lineTo(dx + r, cy); ctx.stroke(); }
+        if (edges >= 2) { ctx.beginPath(); ctx.moveTo(dx + r, cy); ctx.lineTo(dx, cy - r); ctx.stroke(); }
+        if (edges >= 3) { ctx.beginPath(); ctx.moveTo(dx, cy - r); ctx.lineTo(dx - r, cy); ctx.stroke(); }
+      };
+      drawD(cx - 28, 1); drawD(cx, 2); drawD(cx + 28, 3);
+    };
+    const gDoubleDiamond = (cx, cy) => {
+      const drawOne = (r) => {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + r); ctx.lineTo(cx + r, cy); ctx.lineTo(cx, cy - r); ctx.lineTo(cx - r, cy);
+        ctx.closePath();
+        ctx.stroke();
+      };
+      ctx.strokeStyle = p.red;
+      ctx.lineWidth = 2.4;
+      drawOne(8); drawOne(13);
+    };
+    const gInfieldHit = (cx, cy) => {
+      const ax = cx - 22, ay = cy + 12, bx = cx + 4, by = cy - 12;
+      ctx.strokeStyle = p.red;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.bezierCurveTo(cx + 8, cy + 20, cx + 30, cy - 2, bx, by); ctx.stroke();
+      ctx.fillStyle = p.text;
+      ctx.font = '800 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('5-3', cx + 1, cy + 3);
+    };
+    const gCircleNum = (cx, cy, num, col) => {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, 11.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.font = '800 15px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(num, cx, cy + 0.5);
+    };
+    const gBrace = (cx, cy, label, col) => {
+      const bx = cx - 22;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(bx, cy - 12);
+      ctx.quadraticCurveTo(bx + 7, cy - 12, bx + 7, cy - 4);
+      ctx.lineTo(bx + 12, cy);
+      ctx.lineTo(bx + 7, cy + 4);
+      ctx.quadraticCurveTo(bx + 7, cy + 12, bx, cy + 12);
+      ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.font = '800 17px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, bx + 16, cy + 1);
+    };
+    const gWaveV = (cx, cy, col) => {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = -12; i <= 12; i += 4) {
+        const ox = ((i + 12) / 4) % 2 === 0 ? -3 : 3;
+        if (i === -12) ctx.moveTo(cx - 24 + ox, cy + i);
+        else ctx.lineTo(cx - 24 + ox, cy + i);
+      }
+      ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.font = '800 15px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('PH/PR', cx - 14, cy + 1);
+    };
+    const gWaveH = (cx, cy, col) => {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = -36; i <= 36; i += 6) {
+        const oy = ((i + 36) / 6) % 2 === 0 ? -2.5 : 2.5;
+        if (i === -36) ctx.moveTo(cx + i, cy + 7 + oy);
+        else ctx.lineTo(cx + i, cy + 7 + oy);
+      }
+      ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.font = '800 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('P 名前 / 7 名前', cx, cy - 5);
+    };
+
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, cv.width, cv.height);
+
+    // Header banner
+    roundRect(ctx, 28, 24, 1024, 106, 22, isPrint ? '#ffffff' : '#1b5e20', '#1b5e20');
+    ctx.fillStyle = isPrint ? '#1b5e20' : '#ffffff';
+    ctx.font = '900 40px "Hiragino Sans", "Yu Gothic UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('早稲田式スコア記入 早見表（カンペ）', 58, 66);
+    fitText('これ1枚で1試合書ける！迷ったら余白に日本語メモ → イニング間に清書でOK', 60, 104, 960, 20, '600', 'left', isPrint ? '#4a574b' : '#e8f5e9');
+    roundRect(ctx, 886, 46, 140, 44, 22, isPrint ? '#e8f5e9' : 'rgba(255,255,255,0.2)', null);
+    ctx.fillStyle = isPrint ? '#1b5e20' : '#ffffff';
+    ctx.font = '800 20px "Hiragino Sans", "Yu Gothic UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('ベボマネ', 956, 69);
+
+    // Box 1: 1打席マスの地図
+    drawBox(28, 150, 502, 260, '1. 1打席マスの地図（反時計回り）');
+    const cx = 132, cy = 216, cw = 286, ch = 140, countW = cw * 0.21;
+    const rx = cx + countW, rw = cw - countW, mx = rx + rw / 2, my = cy + ch / 2;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(cx, cy, cw, ch);
+    ctx.save();
+    ctx.strokeStyle = p.grid;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(mx, cy); ctx.lineTo(mx, cy + ch); ctx.moveTo(rx, my); ctx.lineTo(cx + cw, my); ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = '#2f3a31';
+    ctx.lineWidth = 2.4;
+    ctx.strokeRect(cx, cy, cw, ch);
+    ctx.beginPath(); ctx.moveTo(rx, cy); ctx.lineTo(rx, cy + ch); ctx.stroke();
+    const dx = rw * 0.17, dy = ch * 0.21;
+    ctx.strokeStyle = p.grid;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(mx, my + dy); ctx.lineTo(mx + dx, my); ctx.lineTo(mx, my - dy); ctx.lineTo(mx - dx, my); ctx.closePath(); ctx.stroke();
+    ctx.strokeStyle = p.red;
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(mx, my + dy); ctx.lineTo(mx + dx, my); ctx.stroke();
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx + cw - 26, cy + ch); ctx.lineTo(cx + cw, cy + ch - 26);
+    ctx.moveTo(cx + cw - 16, cy + ch); ctx.lineTo(cx + cw, cy + ch - 16);
+    ctx.stroke();
+    ctx.fillStyle = p.text;
+    ctx.font = '700 18px sans-serif';
+    ctx.textAlign = 'center';
+    ['●', '○', '△', '×'].forEach((s, i) => ctx.fillText(s, cx + countW / 2, cy + 24 + i * 29));
+    ctx.font = '800 19px sans-serif';
+    ctx.fillText('1塁', mx + rw * 0.30, my + ch * 0.30);
+    ctx.fillText('2塁', mx + rw * 0.30, my - ch * 0.26);
+    ctx.fillText('3塁', mx - rw * 0.30, my - ch * 0.26);
+    ctx.fillText('本塁', mx - rw * 0.30, my + ch * 0.30);
+    ctx.fillStyle = p.primary;
+    ctx.font = '800 16px sans-serif';
+    ctx.fillText('Ⅰ/●/ℓ', mx, my + 1);
+    ctx.fillStyle = p.muted;
+    ctx.font = '700 15px sans-serif';
+    ctx.fillText('左縦欄=球ごと', cx + countW / 2, cy - 12);
+    ctx.fillText('中央=アウト・得点・残塁', mx, cy - 12);
+    ctx.fillStyle = p.red;
+    ctx.font = '700 15px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('3アウト //', cx + cw - 42, cy + ch + 14);
+    fitText('中央◇:  Ⅰ・Ⅱ・Ⅲ＝アウト ／ ●＝自責点 ／ ○＝非自責点 ／ ℓ＝残塁', 279, 391, 466, 15.5, '700', 'center', p.primary);
+
+    // Box 2: 守備番号 1-9
+    drawBox(550, 150, 502, 260, '2. 守備番号（1〜9）※背番号とは別！');
+    const fx = 801, fy = 314;
+    ctx.fillStyle = isPrint ? '#f6f8f6' : '#e8f5e9';
+    ctx.beginPath(); ctx.moveTo(fx, fy + 76); ctx.arc(fx, fy + 76, 174, Math.PI * 1.24, Math.PI * 1.76); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#8aa28d';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(fx, fy + 76); ctx.lineTo(fx + 80, fy); ctx.lineTo(fx, fy - 70); ctx.lineTo(fx - 80, fy); ctx.closePath(); ctx.stroke();
+    [
+      ['1 投', fx, fy + 6], ['2 捕', fx, fy + 72], ['3 一', fx + 84, fy + 2],
+      ['4 二', fx + 44, fy - 42], ['5 三', fx - 84, fy + 2], ['6 遊', fx - 44, fy - 42],
+      ['7 左', fx - 108, fy - 76], ['8 中', fx, fy - 100], ['9 右', fx + 108, fy - 76]
+    ].forEach(([label, px, py]) => {
+      roundRect(ctx, px - 31, py - 15, 62, 30, 15, '#ffffff', p.primary);
+      ctx.fillStyle = p.primary;
+      ctx.font = '800 17px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, px, py + 1);
+    });
+
+    // Box 3 & 4
+    drawBox(28, 430, 502, 316, '3. 投球カウント記号（左縦欄）');
+    drawRows(46, 508, [
+      { sym: '○', desc: '見逃しストライク' },
+      { sym: '×', desc: '空振りストライク' },
+      { sym: '●', desc: 'ボール（4つで四球 B）' },
+      { sym: '△', desc: 'ファウル（2S後は何度でも続く）' },
+      { sym: '◎', desc: 'バント空振り' },
+      { sym: '◬', desc: 'バントファウル（2S後は三振 ◆K）' }
+    ], 41, 98, 466);
+
+    drawBox(550, 430, 502, 316, '4. 三振・四死球・バント・犠飛');
+    drawRows(568, 508, [
+      { sym: 'K / SO', desc: '見逃し三振(K) ／ 空振り三振(SO)' },
+      { draw: (cx2, cy2) => gRevK(cx2, cy2), desc: '振り逃げ（黒アウト／青セーフ）' },
+      { sym: "B / B'", desc: "四球(B) ／ 敬遠(B')" },
+      { sym: 'DB', desc: '死球（デッドボール）' },
+      { sym: '◇1-3', desc: '送りバント成功（失敗は◆1-4）' },
+      { draw: (cx2, cy2) => { ctx.fillStyle = p.text; ctx.font = '800 18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('◇', cx2 - 12, cy2 + 2); gArc(cx2 + 8, cy2, '8', p.text, 12); }, desc: '犠牲フライ（白ひし形＋上弧）' }
+    ], 41, 128, 466);
+
+    // Box 5 & 6
+    drawBox(28, 766, 502, 360, '5. 打球結果・ヒット（赤線）');
+    drawRows(46, 842, [
+      { sym: '6-3', desc: 'ゴロ（ハイフンで送球順）' },
+      { draw: (cx2, cy2) => gArc(cx2, cy2, '7', p.text, 13), desc: 'フライ（数字の上に山なりの弧）' },
+      { draw: (cx2, cy2) => gArc(cx2, cy2, '3F', p.text, 16), desc: 'ファウルフライ（番号＋F＋上弧）' },
+      { draw: (cx2, cy2) => gOverline(cx2, cy2, '9', p.text), desc: 'ライナー（数字の上に横棒）' },
+      { draw: (cx2, cy2) => gMiniDiamonds(cx2, cy2), desc: '単打1辺／二塁打2辺／三塁打3辺' },
+      { draw: (cx2, cy2) => gDoubleDiamond(cx2, cy2), desc: '本塁打（4辺赤線＋RHは走本）' },
+      { draw: (cx2, cy2) => gInfieldHit(cx2, cy2), desc: '内野安打（赤斜線＋円弧で囲む）' }
+    ], 42, 114, 466);
+
+    drawBox(550, 766, 502, 360, '6. 走塁・盗塁・牽制・WP/PB');
+    drawRows(568, 842, [
+      { sym: '(2)S', desc: '盗塁成功（カッコ＝打席タイミング）' },
+      { draw: (cx2, cy2) => { ctx.strokeStyle = p.text; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(cx2 - 42, cy2); ctx.lineTo(cx2 - 24, cy2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx2 - 24, cy2 - 7); ctx.lineTo(cx2 - 24, cy2 + 7); ctx.stroke(); ctx.fillStyle = p.text; ctx.font = '800 17px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('(2)CS', cx2 - 18, cy2 + 1); }, desc: '盗塁死（行き止まり線＋返球）' },
+      { draw: (cx2, cy2) => gBrace(cx2, cy2, 'DS', p.primary), desc: '重盗（2セルを中括弧でくくる）' },
+      { sym: 'ケ1-3', desc: '牽制死（悪送球は ケ1E-4）' },
+      { sym: '← / ↓', desc: '通過矢印（2塁は← ／ 3塁は↓）' },
+      { draw: (cx2, cy2) => gCircleNum(cx2, cy2, '3', p.text), desc: '打点付き生還・タッチアップ' },
+      { sym: 'WP/PB/BK', desc: '暴投／捕逸／ボーク（進塁先）' }
+    ], 42, 132, 466);
+
+    // Box 7
+    drawBox(28, 1146, 1024, 260, '7. エラー・併殺・選手交代・特殊記号（慣れたらOK）');
+    drawRows(48, 1226, [
+      { sym: '6E / 6E-3', desc: '捕球エラー(6E) ／ 悪送球(6E-3)' },
+      { sym: '6-3E', desc: '送球を受けた側の捕球エラー' },
+      { draw: (cx2, cy2) => gBrace(cx2 - 10, cy2, 'DP / TP', p.primary), desc: '併殺（2セル）／ 三重殺（3セル）' },
+      { sym: '1FC4', desc: '野選（フィルダースチョイス）' }
+    ], 44, 144, 468);
+    drawRows(558, 1226, [
+      { draw: (cx2, cy2) => gWaveV(cx2, cy2, p.blue), desc: '攻撃交代（左端に縦波線）' },
+      { draw: (cx2, cy2) => gWaveH(cx2, cy2, p.red), desc: '守備交代（上端に横波線）' },
+      { sym: 'IF/IP/OB', desc: '打撃妨害(青)／守備妨害／走塁妨害' },
+      { sym: 'BD / AP', desc: 'エンタイトル2塁打・死球域／離塁死' }
+    ], 44, 144, 468);
+
+    // Footer: 球数メモ
+    roundRect(ctx, 28, 1428, 1024, 122, 18, isPrint ? '#f2f5f2' : '#e8f5e9', p.primary);
+    ctx.fillStyle = p.primary;
+    ctx.font = '800 24px "Hiragino Sans", "Yu Gothic UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('📊 球数の数え方（投球制限対策）', 54, 1464);
+    fitText('左欄の記号1つ＝1球（2S後のファウルも全カウント）＋打撃完了の1球。牽制・ボーク・タイム後は数えない。', 54, 1498, 972, 18.5, '600', 'left', p.text);
+    fitText('毎イニングの下余白に「回計 ○球 ／ 累計 ○球」をメモしておくと、試合途中で聞かれて即答できます！', 54, 1526, 972, 18.5, '600', 'left', p.text);
+  }
+
+  function openScorebookCheatsheet() {
+    const modal = $('cheatsheet-modal');
+    if (!modal) return;
+    renderScorebookCheatsheet();
+    modal.classList.remove('hidden');
+  }
+
+  function closeScorebookCheatsheet() {
+    const modal = $('cheatsheet-modal');
+    if (modal) modal.classList.add('hidden');
+  }
+
+  function bindScorebookCheatsheet() {
+    const modal = $('cheatsheet-modal');
+    const closeBtn = $('btn-close-cheatsheet');
+    const styleBtn = $('btn-cheatsheet-style');
+    const dlBtn = $('btn-cheatsheet-download');
+    if (!modal) return;
+    if (closeBtn) closeBtn.addEventListener('click', closeScorebookCheatsheet);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeScorebookCheatsheet(); });
+    if (styleBtn) {
+      styleBtn.addEventListener('click', () => {
+        cheatsheetInkMode = cheatsheetInkMode === 'normal' ? 'print' : 'normal';
+        styleBtn.textContent = cheatsheetInkMode === 'normal' ? '🎨 印刷向け白背景' : '🎨 カラー通常版';
+        renderScorebookCheatsheet();
+      });
+    }
+    if (dlBtn) {
+      dlBtn.addEventListener('click', () => {
+        const cv = $('cheatsheet-canvas');
+        if (!cv) return;
+        const a = document.createElement('a');
+        a.download = 'bebomane-scorebook-cheatsheet.png';
+        a.href = cv.toDataURL('image/png');
+        a.click();
+        if (typeof showToast === 'function') showToast('早見表PNGを保存しました');
+      });
+    }
+  }
+  bindScorebookCheatsheet();
 
   init();
 })();

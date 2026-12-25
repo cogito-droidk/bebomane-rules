@@ -2625,3 +2625,72 @@ html, body {
   transform: scale(0.97);
   opacity: 0.85;
 }
+
+
+/* --- スコア記入 早見表（カンペ） --- */
+.scorebook-entry-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin: 4px 0 10px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  border-radius: 12px;
+}
+.scorebook-entry-text {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text);
+}
+.scorebook-entry-text strong {
+  color: var(--primary);
+}
+.scorebook-entry-btn {
+  flex: 0 0 auto;
+  border: none;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+:root[data-theme="dark"] .scorebook-entry-btn {
+  color: #0f1c11;
+}
+.cheatsheet-modal-card {
+  width: min(94vw, 560px);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cheatsheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.cheatsheet-canvas-wrap {
+  flex: 1 1 auto;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #ffffff;
+  -webkit-overflow-scrolling: touch;
+}
+#cheatsheet-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cheatsheet-hint {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+}
