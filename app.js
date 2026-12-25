@@ -813,11 +813,462 @@
       drawBaseRunningZoomCanvas(ctx, w, h, scale, step, eased);
     } else if (canvasType === 'SIDE_VIEW') {
       drawSideViewCanvas(ctx, w, h, scale, step, eased);
+    } else if (canvasType === 'SCORE_CELL') {
+      drawScoreCellCanvas(ctx, w, h, scale, ruleCase, step, eased);
     } else {
       drawFieldCanvas(ctx, w, h, scale, toPx, ruleCase, step, prevStep, eased);
     }
 
     ctx.restore();
+  }
+
+
+  // --- 6. SCORE_CELL Canvas (早稲田式スコアブック図解) ---
+  function drawScoreCellCanvas(ctx, w, h, scale, ruleCase, step, eased) {
+    const themeAttr = document.documentElement.getAttribute('data-theme');
+    const dark = themeAttr === 'dark' || (!themeAttr && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const bg = dark ? '#1d231e' : '#f9fbf9';
+    const surf = dark ? '#161b17' : '#ffffff';
+    const line = dark ? '#cfd8cf' : '#2f3a31';
+    const grid = dark ? '#455147' : '#b7c3b9';
+    const textCol = dark ? '#e3e7e3' : '#181d18';
+    const muted = dark ? '#a8b3aa' : '#526055';
+    const red = dark ? '#ef5350' : '#c62828';
+    const blue = dark ? '#64b5f6' : '#1565c0';
+    const primary = dark ? '#81c784' : '#1b5e20';
+    const hlFill = dark ? 'rgba(129,199,132,0.22)' : 'rgba(27,94,32,0.13)';
+    const hlStroke = primary;
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const sc = step && step.scoreCell ? step.scoreCell : null;
+    if (!sc || !Array.isArray(sc.cells) || sc.cells.length === 0) return;
+
+    const layout = sc.layout || (sc.cells.length === 1 ? 'SINGLE' : 'MINI_SHEET');
+    const alpha = Math.max(0.25, Math.min(1, eased * 1.15));
+
+    const drawSingleWasedaCell = (x, y, cw, ch, cell) => {
+      const countW = cw * 0.21;
+      const rx = x + countW;
+      const rw = cw - countW;
+      const mx = rx + rw / 2;
+      const my = y + ch / 2;
+
+      ctx.fillStyle = surf;
+      ctx.fillRect(x, y, cw, ch);
+
+      // Highlight zone
+      if (cell.hl) {
+        ctx.save();
+        ctx.globalAlpha = 0.65 + 0.35 * alpha;
+        ctx.fillStyle = hlFill;
+        ctx.strokeStyle = hlStroke;
+        ctx.lineWidth = 2 * scale;
+        if (cell.hl === 'count') {
+          ctx.fillRect(x, y, countW, ch);
+          ctx.strokeRect(x + 1, y + 1, countW - 2, ch - 2);
+        } else if (cell.hl === 'r1') {
+          ctx.fillRect(mx, my, rw / 2, ch / 2);
+          ctx.strokeRect(mx + 1, my + 1, rw / 2 - 2, ch / 2 - 2);
+        } else if (cell.hl === 'r2') {
+          ctx.fillRect(mx, y, rw / 2, ch / 2);
+          ctx.strokeRect(mx + 1, y + 1, rw / 2 - 2, ch / 2 - 2);
+        } else if (cell.hl === 'r3') {
+          ctx.fillRect(rx, y, rw / 2, ch / 2);
+          ctx.strokeRect(rx + 1, y + 1, rw / 2 - 2, ch / 2 - 2);
+        } else if (cell.hl === 'rh') {
+          ctx.fillRect(rx, my, rw / 2, ch / 2);
+          ctx.strokeRect(rx + 1, my + 1, rw / 2 - 2, ch / 2 - 2);
+        } else if (cell.hl === 'center') {
+          ctx.beginPath();
+          ctx.moveTo(mx, my - ch * 0.22);
+          ctx.lineTo(mx + rw * 0.19, my);
+          ctx.lineTo(mx, my + ch * 0.22);
+          ctx.lineTo(mx - rw * 0.19, my);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (cell.hl === 'change') {
+          const s = Math.min(cw, ch) * 0.30;
+          ctx.fillRect(x + cw - s, y + ch - s, s, s);
+          ctx.strokeRect(x + cw - s, y + ch - s, s, s);
+        } else if (cell.hl === 'waveLeft') {
+          ctx.fillRect(x - 4 * scale, y, 10 * scale, ch);
+        } else if (cell.hl === 'waveTop') {
+          ctx.fillRect(x, y - 4 * scale, cw, 10 * scale);
+        }
+        ctx.restore();
+      }
+
+      // Dashed inner 4-room dividers
+      ctx.save();
+      ctx.strokeStyle = grid;
+      ctx.lineWidth = Math.max(1, scale * 0.9);
+      ctx.setLineDash([3 * scale, 2.5 * scale]);
+      ctx.beginPath();
+      ctx.moveTo(mx, y); ctx.lineTo(mx, y + ch);
+      ctx.moveTo(rx, my); ctx.lineTo(x + cw, my);
+      ctx.stroke();
+      ctx.restore();
+
+      // Outer border & count divider
+      ctx.strokeStyle = line;
+      ctx.lineWidth = Math.max(1.2, 1.4 * scale);
+      ctx.strokeRect(x, y, cw, ch);
+      ctx.beginPath();
+      ctx.moveTo(rx, y); ctx.lineTo(rx, y + ch);
+      ctx.stroke();
+
+      // Diamond base outline
+      const dx = rw * 0.17;
+      const dy = ch * 0.20;
+      const pH = { x: mx, y: my + dy };
+      const p1 = { x: mx + dx, y: my };
+      const p2 = { x: mx, y: my - dy };
+      const p3 = { x: mx - dx, y: my };
+
+      ctx.strokeStyle = grid;
+      ctx.lineWidth = Math.max(1, 1.1 * scale);
+      ctx.beginPath();
+      ctx.moveTo(pH.x, pH.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.lineTo(p3.x, p3.y);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Double diamond for HR
+      if (cell.doubleDiamond) {
+        const dx2 = dx * 1.32;
+        const dy2 = dy * 1.32;
+        ctx.strokeStyle = red;
+        ctx.lineWidth = Math.max(1.3, 1.5 * scale);
+        ctx.beginPath();
+        ctx.moveTo(mx, my + dy2);
+        ctx.lineTo(mx + dx2, my);
+        ctx.lineTo(mx, my - dy2);
+        ctx.lineTo(mx - dx2, my);
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      // Active base edges
+      const edges = cell.edges || {};
+      const drawEdge = (a, b, style) => {
+        if (!style) return;
+        ctx.save();
+        ctx.lineWidth = (style === 'red' ? 3.0 : 2.5) * scale;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = style === 'red' ? red : (style === 'blue' ? blue : textCol);
+        ctx.beginPath();
+        if (style === 'deadend') {
+          const ex = (a.x + b.x) / 2;
+          const ey = (a.y + b.y) / 2;
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+          const ang = Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2;
+          const tick = Math.min(cw, ch) * 0.08;
+          ctx.beginPath();
+          ctx.moveTo(ex - Math.cos(ang) * tick, ey - Math.sin(ang) * tick);
+          ctx.lineTo(ex + Math.cos(ang) * tick, ey + Math.sin(ang) * tick);
+          ctx.stroke();
+        } else {
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      };
+      drawEdge(pH, p1, edges.e1);
+      drawEdge(p1, p2, edges.e2);
+      drawEdge(p2, p3, edges.e3);
+      drawEdge(p3, pH, edges.eh);
+
+      // Pitches in left column
+      if (Array.isArray(cell.pitches) && cell.pitches.length > 0) {
+        const n = cell.pitches.length;
+        const pSize = Math.max(9 * scale, Math.min(ch * 0.165, countW * 0.44));
+        ctx.fillStyle = textCol;
+        ctx.font = '700 ' + Math.round(pSize) + 'px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const vStep = Math.min(ch / Math.max(n + 0.4, 4), pSize * 1.38);
+        const startY = y + Math.max(vStep * 0.72, (ch - vStep * (n - 1)) / 2);
+        cell.pitches.forEach((p, i) => {
+          ctx.fillText(p, x + countW / 2, startY + i * vStep);
+        });
+      }
+
+      // Room text renderer
+      const drawRoom = (val, tx, ty) => {
+        if (!val) return;
+        const opt = typeof val === 'string' ? { t: val } : val;
+        const txt = opt.t || '';
+        if (!txt) return;
+        ctx.save();
+        const col = opt.color === 'red' ? red : (opt.color === 'blue' ? blue : (opt.color === 'primary' ? primary : textCol));
+        const maxFont = opt.small ? ch * 0.145 : ch * 0.185;
+        const lenScale = txt.length >= 6 ? 0.68 : (txt.length >= 4 ? 0.80 : (txt.length >= 3 ? 0.90 : 1.0));
+        const fSize = Math.max(8.5 * scale, Math.min(maxFont, rw * 0.18) * lenScale);
+        ctx.fillStyle = col;
+        ctx.font = '700 ' + Math.round(fSize) + 'px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        if (opt.circle) {
+          const rad = Math.max(fSize * 0.76, rw * 0.08);
+          ctx.strokeStyle = col;
+          ctx.lineWidth = Math.max(1.2, 1.4 * scale);
+          ctx.beginPath();
+          ctx.arc(tx, ty, rad, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        if (opt.reverseK) {
+          ctx.translate(tx, ty);
+          ctx.scale(-1, 1);
+          ctx.fillText(txt, 0, 0);
+        } else {
+          ctx.fillText(txt, tx, ty);
+        }
+
+        if (opt.arc) {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = Math.max(1.2, 1.4 * scale);
+          ctx.beginPath();
+          ctx.arc(tx, ty - fSize * 0.34, fSize * 0.58, Math.PI * 1.12, Math.PI * 1.88);
+          ctx.stroke();
+        }
+        if (opt.overline) {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = Math.max(1.3, 1.5 * scale);
+          ctx.beginPath();
+          ctx.moveTo(tx - fSize * 0.48, ty - fSize * 0.64);
+          ctx.lineTo(tx + fSize * 0.48, ty - fSize * 0.64);
+          ctx.stroke();
+        }
+        if (opt.underArc) {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = Math.max(1.2, 1.4 * scale);
+          ctx.beginPath();
+          ctx.arc(tx, ty + fSize * 0.05, fSize * 0.58, Math.PI * 0.15, Math.PI * 0.85);
+          ctx.stroke();
+        }
+        ctx.restore();
+      };
+
+      const r1x = rx + rw * 0.76, r1y = y + ch * 0.76;
+      const r2x = rx + rw * 0.76, r2y = y + ch * 0.24;
+      const r3x = rx + rw * 0.24, r3y = y + ch * 0.24;
+      const rhx = rx + rw * 0.24, rhy = y + ch * 0.76;
+
+      drawRoom(cell.r1, r1x, r1y);
+      drawRoom(cell.r2, r2x, r2y);
+      drawRoom(cell.r3, r3x, r3y);
+      drawRoom(cell.rh, rhx, rhy);
+
+      // Center symbol
+      if (cell.center) {
+        const cCol = cell.centerColor === 'red' ? red : textCol;
+        ctx.fillStyle = cCol;
+        ctx.font = '800 ' + Math.round(Math.max(10 * scale, ch * 0.21)) + 'px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(cell.center, mx, my + 0.5 * scale);
+      }
+
+      // Inning change //
+      if (cell.change) {
+        const d1 = Math.min(cw, ch) * 0.23;
+        const d2 = Math.min(cw, ch) * 0.14;
+        ctx.strokeStyle = red;
+        ctx.lineWidth = Math.max(1.8, 2.2 * scale);
+        ctx.beginPath();
+        ctx.moveTo(x + cw - d1, y + ch);
+        ctx.lineTo(x + cw, y + ch - d1);
+        ctx.moveTo(x + cw - d2, y + ch);
+        ctx.lineTo(x + cw, y + ch - d2);
+        ctx.stroke();
+      }
+
+      // Wavy lines for substitutions
+      if (cell.waveLeft) {
+        ctx.save();
+        ctx.strokeStyle = blue;
+        ctx.lineWidth = Math.max(1.8, 2.2 * scale);
+        ctx.beginPath();
+        const stepLen = Math.max(4, 5.5 * scale);
+        for (let py = 0; py <= ch; py += stepLen) {
+          const ox = Math.round(py / stepLen) % 2 === 0 ? -2.2 * scale : 2.2 * scale;
+          if (py === 0) ctx.moveTo(x + ox, y + py);
+          else ctx.lineTo(x + ox, y + py);
+        }
+        ctx.stroke();
+        ctx.fillStyle = blue;
+        ctx.font = '700 ' + Math.round(9.5 * scale) + 'px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(cell.waveLeft, x + 2 * scale, y - 3 * scale);
+        ctx.restore();
+      }
+      if (cell.waveTop) {
+        ctx.save();
+        ctx.strokeStyle = red;
+        ctx.lineWidth = Math.max(1.8, 2.2 * scale);
+        ctx.beginPath();
+        const stepLen = Math.max(4, 5.5 * scale);
+        for (let px = 0; px <= cw; px += stepLen) {
+          const oy = Math.round(px / stepLen) % 2 === 0 ? -2.2 * scale : 2.2 * scale;
+          if (px === 0) ctx.moveTo(x + px, y + oy);
+          else ctx.lineTo(x + px, y + oy);
+        }
+        ctx.stroke();
+        ctx.fillStyle = red;
+        ctx.font = '700 ' + Math.round(9.5 * scale) + 'px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(cell.waveTop, x + cw, y - 4 * scale);
+        ctx.restore();
+      }
+
+      // Batter order label on left
+      if (cell.order) {
+        ctx.fillStyle = muted;
+        ctx.font = '700 ' + Math.round(Math.max(9.5 * scale, Math.min(11.5 * scale, ch * 0.22))) + 'px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(cell.order, x - 6 * scale, y + ch / 2);
+      }
+
+      return {
+        x: x, y: y, w: cw, h: ch,
+        r1: { x: r1x, y: r1y }, r2: { x: r2x, y: r2y }, r3: { x: r3x, y: r3y }, rh: { x: rhx, y: rhy },
+        rightMid: { x: x + cw, y: my }
+      };
+    };
+
+    const drawBracket = (bx, y1, y2, label) => {
+      ctx.save();
+      ctx.strokeStyle = primary;
+      ctx.lineWidth = Math.max(1.8, 2.1 * scale);
+      const mid = (y1 + y2) / 2;
+      ctx.beginPath();
+      ctx.moveTo(bx, y1);
+      ctx.quadraticCurveTo(bx + 10 * scale, y1, bx + 10 * scale, mid - 5 * scale);
+      ctx.lineTo(bx + 15 * scale, mid);
+      ctx.lineTo(bx + 10 * scale, mid + 5 * scale);
+      ctx.quadraticCurveTo(bx + 10 * scale, y2, bx, y2);
+      ctx.stroke();
+      ctx.fillStyle = primary;
+      ctx.font = '800 ' + Math.round(11.5 * scale) + 'px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, bx + 19 * scale, mid);
+      ctx.restore();
+    };
+
+    if (layout === 'SINGLE') {
+      const cw = Math.min(w * 0.72, 260 * scale);
+      const ch = Math.min(h * 0.62, 178 * scale);
+      const x = (w - cw) / 2;
+      const y = (h - ch) / 2 + 4 * scale;
+      drawSingleWasedaCell(x, y, cw, ch, sc.cells[0]);
+
+      if (sc.showRoomLabels !== false) {
+        ctx.fillStyle = muted;
+        ctx.font = '700 ' + Math.round(9.5 * scale) + 'px sans-serif';
+        ctx.textAlign = 'center';
+        const countW = cw * 0.21;
+        ctx.fillText('左欄:カウント', x + countW / 2, y - 8 * scale);
+        ctx.fillText('左上:3塁', x + countW + (cw - countW) * 0.25, y - 8 * scale);
+        ctx.fillText('右上:2塁', x + countW + (cw - countW) * 0.75, y - 8 * scale);
+        ctx.fillText('左下:本塁', x + countW + (cw - countW) * 0.25, y + ch + 13 * scale);
+        ctx.fillText('右下:1塁', x + countW + (cw - countW) * 0.75, y + ch + 13 * scale);
+      }
+
+      if (sc.caption) {
+        ctx.fillStyle = textCol;
+        ctx.font = '700 ' + Math.round(10 * scale) + 'px sans-serif';
+        ctx.textAlign = 'center';
+        roundRect(ctx, 16 * scale, h - 26 * scale, w - 32 * scale, 19 * scale, 6 * scale, surf, grid);
+        ctx.fillStyle = muted;
+        ctx.fillText(sc.caption, w / 2, h - 16.5 * scale);
+      }
+    } else {
+      // MINI_SHEET (2..5 stacked cells)
+      const n = sc.cells.length;
+      const hasHeader = Boolean(sc.header);
+      const topPad = (hasHeader ? 42 : 34) * scale;
+      const botPad = (sc.caption ? 30 : 14) * scale;
+      const gap = (n <= 2 ? 18 : 3) * scale;
+      const availH = h - topPad - botPad - gap * (n - 1);
+      const ch = Math.max(40 * scale, Math.min(82 * scale, availH / n));
+      const totalH = ch * n + gap * (n - 1);
+      const startY = topPad + Math.max(0, (h - topPad - botPad - totalH) / 2);
+      const cw = Math.min(w * 0.58, 212 * scale);
+      const startX = (sc.arrow || (sc.brackets && sc.brackets.length)) ? w * 0.16 : (w - cw) / 2 + 12 * scale;
+
+      if (sc.header) {
+        ctx.fillStyle = muted;
+        ctx.font = '700 ' + Math.round(10.5 * scale) + 'px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(sc.header, startX + cw / 2, startY - 12 * scale);
+      }
+
+      const anchors = sc.cells.map((cell, i) =>
+        drawSingleWasedaCell(startX, startY + i * (ch + gap), cw, ch, cell)
+      );
+
+      if (sc.arrow && anchors[sc.arrow.fromCell] && anchors[sc.arrow.toCell]) {
+        const a = anchors[sc.arrow.fromCell].rightMid;
+        const b = anchors[sc.arrow.toCell].rightMid;
+        const ctrlX = startX + cw + 46 * scale;
+        ctx.save();
+        ctx.strokeStyle = primary;
+        ctx.lineWidth = Math.max(1.8, 2 * scale);
+        ctx.setLineDash([4 * scale, 3 * scale]);
+        ctx.beginPath();
+        ctx.moveTo(a.x + 4 * scale, a.y);
+        ctx.quadraticCurveTo(ctrlX, (a.y + b.y) / 2, b.x + 7 * scale, b.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = primary;
+        ctx.beginPath();
+        ctx.moveTo(b.x + 3 * scale, b.y);
+        ctx.lineTo(b.x + 11 * scale, b.y - 4.5 * scale);
+        ctx.lineTo(b.x + 11 * scale, b.y + 4.5 * scale);
+        ctx.closePath();
+        ctx.fill();
+        if (sc.arrow.label) {
+          ctx.font = '700 ' + Math.round(9.5 * scale) + 'px sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(sc.arrow.label, startX + cw + 26 * scale, (a.y + b.y) / 2);
+        }
+        ctx.restore();
+      }
+
+      if (Array.isArray(sc.brackets)) {
+        sc.brackets.forEach((br) => {
+          if (anchors[br.from] && anchors[br.to]) {
+            const y1 = anchors[br.from].y + ch * (br.fromOffset != null ? br.fromOffset : 0.3);
+            const y2 = anchors[br.to].y + ch * (br.toOffset != null ? br.toOffset : 0.7);
+            drawBracket(startX + cw + 6 * scale, y1, y2, br.label || '');
+          }
+        });
+      }
+
+      if (sc.caption) {
+        roundRect(ctx, 14 * scale, h - 24 * scale, w - 28 * scale, 18 * scale, 6 * scale, surf, grid);
+        ctx.fillStyle = muted;
+        ctx.font = '700 ' + Math.round(9.5 * scale) + 'px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(sc.caption, w / 2, h - 15 * scale);
+      }
+    }
   }
 
   // --- 1. FIELD Canvas ---

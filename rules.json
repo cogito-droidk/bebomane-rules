@@ -69,11 +69,22 @@
         "Tボール",
         "トスベースボール"
       ]
+    },
+    {
+      "id": "SCOREBOOK",
+      "label": "スコア記入",
+      "subtitle": "早稲田式の基本と書き方",
+      "subcategories": [
+        "Step 1：基本の見方と記号",
+        "Step 2：試合の流れで書く",
+        "Step 3：よく出る実戦プレー",
+        "Step 4：迷いやすい応用記録"
+      ]
     }
   ],
   "topics": [
     {
-      "scoreTip": "四球は「BB」、空振り三振は「K」、見逃し三振は逆Kで記録します。",
+      "scoreTip": "四球は「B」、見逃し三振は「K」、空振り三振は「SO」で記録します（反転Kは振り逃げ）。",
       "id": "count_basics",
       "category": "BASICS",
       "title": "ストライク・ボール・四球・三振",
@@ -451,7 +462,10 @@
         "通常のファウルはストライクが増えますが、2ストライク以降は何度ファウルを打っても三振になりません（バント除く）。",
         "B（ボール）は4つで進塁、S（ストライク）は3つでアウト、O（アウト）は3つで攻守交代です。"
       ],
-      "subcategory": "カウント・アウト"
+      "subcategory": "カウント・アウト",
+      "relatedIds": [
+        "score_count_walk_k"
+      ]
     },
     {
       "scoreTip": null,
@@ -780,7 +794,11 @@
         "アウトの基本は「三振」「フライ捕球」「ゴロの一塁送球（フォース）」「走者へのタッチ」の4つです。",
         "アウトが3つ溜まるとその回の攻撃は終了し、塁に残っていた走者（残塁）はリセットされます。"
       ],
-      "subcategory": "カウント・アウト"
+      "subcategory": "カウント・アウト",
+      "relatedIds": [
+        "score_cell_layout",
+        "score_inning_flow"
+      ]
     },
     {
       "scoreTip": null,
@@ -1208,7 +1226,11 @@
         "ベースを踏み忘れる（空過）と、守備側のアピールでアウトになることがあります。",
         "前の走者を追い越してしまうと、追い越した走者が即アウトになります。"
       ],
-      "subcategory": "得点・カウント"
+      "subcategory": "得点・カウント",
+      "relatedIds": [
+        "score_inning_flow",
+        "score_runner_advance"
+      ]
     },
     {
       "scoreTip": null,
@@ -2208,7 +2230,11 @@
         "背番号とは別物です（背番号10のキャプテンがショートを守っていれば、スコア上は「6」）。",
         "「6-3」はショートゴロで一塁アウト、「6-4-3」は遊→二→一のダブルプレーを意味します。"
       ],
-      "subcategory": "基本ルール・選手交代"
+      "subcategory": "基本ルール・選手交代",
+      "relatedIds": [
+        "score_cell_layout",
+        "score_hit_and_out"
+      ]
     },
     {
       "scoreTip": null,
@@ -4155,11 +4181,12 @@
       "relatedIds": [
         "dropped_third_strike_catcher",
         "wild_pitch_passed_ball",
-        "three_foot_lane_first"
+        "three_foot_lane_first",
+        "score_bunt_sf_dts"
       ]
     },
     {
-      "scoreTip": "スコア上は通常の内野フライアウト（例：6F・IF付記）として記録します。",
+      "scoreTip": "スコア上は弧＋IF＋捕球野手番号（例：⌒IF(6)）で記録します（6Fはファウルフライ用のため区別）。",
       "id": "infield_fly",
       "category": "OUT_AND_BASE",
       "title": "インフィールドフライ",
@@ -8683,7 +8710,10 @@
         "一塁へ投げれば打者をアウトにできたのに前の走者を狙って本塁などがセーフ（オールセーフ）になった場合、エラーがなければ打者の記録は「野選（FC）」となりヒットにならない。",
         "前の走者を本塁や二塁でアウトにできた場合（本塁封殺・併殺崩れ）も、打者自身はアウトにならず一塁へ生きているため、打者の公式記録は同じく「野選（FC）」（打者がアウトになったときだけが「サードゴロ」などの凡退）。"
       ],
-      "subcategory": "妨害・併殺・エラー記録"
+      "subcategory": "妨害・併殺・エラー記録",
+      "relatedIds": [
+        "score_error_dp_advanced"
+      ]
     },
     {
       "scoreTip": null,
@@ -9313,7 +9343,10 @@
         "「守備位置の入れ替え（例：ピッチャーとファーストを交換）」は交代ではないので何度でもできます。",
         "少年野球の練習試合や一部大会では、下がった選手が戻れる「リエントリー制」を採用することもあります。"
       ],
-      "subcategory": "基本ルール・選手交代"
+      "subcategory": "基本ルール・選手交代",
+      "relatedIds": [
+        "score_substitution"
+      ]
     },
     {
       "scoreTip": null,
@@ -10842,7 +10875,10 @@
         "投球がそのままバックネット裏のボールデッド区域（隙間・ベンチ等）に入った場合は「テイク1（1個進塁）」になります。",
         "打者が打ってファウルチップにならず捕手が逸らしたときだけ進塁できます（ファウルはボールデッド）。"
       ],
-      "subcategory": "走塁・リード・帰塁"
+      "subcategory": "走塁・リード・帰塁",
+      "relatedIds": [
+        "score_wp_pb_balk"
+      ]
     },
     {
       "scoreTip": null,
@@ -11128,7 +11164,10 @@
         "学童野球（小学生）の多くの大会では「リード禁止・投球が本塁を通過してから離塁」という特別ルールが採用されます（早いと離塁アウト）。",
         "盗塁は「タッチプレイ」なので、スライディングでベースから足が離れないよう注意しましょう。"
       ],
-      "subcategory": "走塁・リード・帰塁"
+      "subcategory": "走塁・リード・帰塁",
+      "relatedIds": [
+        "score_steal_pickoff"
+      ]
     },
     {
       "scoreTip": null,
@@ -12557,7 +12596,10 @@
         "エラーの合言葉は『普通の守備でアウトにできたのに、捕球や送球の物理的ミスで出塁・進塁を許したか』です。",
         "ファウルフライを落球した場合も、その打者の寿命を延ばしたことになるためエラーがつきます。"
       ],
-      "subcategory": "妨害・併殺・エラー記録"
+      "subcategory": "妨害・併殺・エラー記録",
+      "relatedIds": [
+        "score_error_dp_advanced"
+      ]
     },
     {
       "scoreTip": null,
@@ -14592,7 +14634,7 @@
         "カットマン（二塁手または遊撃手）は三塁走者が見える位置に入り、本塁へ走ったら即カット、走らなければスルーして二塁で刺す。",
         "投手は捕手の送球ラインを邪魔しないようしゃがむか、あらかじめカット役なら捕球体勢をとる。"
       ],
-      "scoreTip": "一塁走者が二塁へ進み、三塁走者が本塁でアウトになった場合、一塁走者の進塁は通常「盗塁（SB）」ではなく野手選択扱いになることがあります。",
+      "scoreTip": "一塁走者が二塁へ進み、三塁走者が本塁でアウトになった場合、一塁走者の進塁は通常「盗塁（S）」ではなく野手選択扱いになることがあります。",
       "subcategory": "牽制・挟殺・重盗対策",
       "situation": {
         "bases": [
@@ -17004,7 +17046,7 @@
         "外野手はカットマン（一塁手または三塁手）が捕れる高さへ一直線に投げることが大前提。",
         "二塁ベースには二塁手か遊撃手のどちらかが必ずカバーに入り、カットマンに声で位置を知らせる。"
       ],
-      "scoreTip": "打者走者が本塁送球の間に二塁へ進んだ場合は「単打＋送球間進塁（Tなど）」と記録し、二塁打にはしません。",
+      "scoreTip": "打者走者が本塁送球の間に二塁へ進んだ場合は「単打＋送球間進塁」として記録し、二塁打にはしません（Tはテキサスヒット用）。",
       "subcategory": "カバー・中継・カット",
       "relatedIds": [
         "cutoff_relay",
@@ -19615,7 +19657,7 @@
         "ファウルチップはボールデッドにならないため、盗塁中の走者はそのまま進塁できる。",
         "捕手が弾いて地面に落とした場合はただの「ファウルボール（ボールデッド）」になる。"
       ],
-      "scoreTip": "2ストライク後のファウルチップ捕球は「空振り三振（K）」、ファウルフライ捕球は「捕邪飛（2F）」と記録します。",
+      "scoreTip": "2ストライク後のファウルチップ捕球は空振り三振（SO）、ファウルフライ捕球は「2F」の上に弧で記録します。",
       "subcategory": "フェア・ファウル",
       "relatedIds": [
         "three_bunt_fail",
@@ -19890,7 +19932,7 @@
         "一塁ベースを踏む最後の1歩だけフェア側へ入るのはルール上認められている。",
         "守備妨害が宣告されると即ボールデッドになり、他の走者は投球時の塁へ戻される。"
       ],
-      "scoreTip": "スリーフットレーン違反による守備妨害アウトは「IF（守備妨害）」と記録します。",
+      "scoreTip": "スリーフットレーン違反による守備妨害アウトは「IP」と記録します（IFは打撃妨害）。",
       "subcategory": "走塁禁止・特殊ルール"
     },
     {
@@ -31985,6 +32027,1830 @@
         "pitcher_cover_first",
         "bunt_defense_1st",
         "backup_covering"
+      ]
+    },
+    {
+      "id": "score_cell_layout",
+      "category": "SCOREBOOK",
+      "subcategory": "Step 1：基本の見方と記号",
+      "title": "① 1打席マスの構造と4つの小部屋",
+      "shortSummary": "左縦欄＝カウント、右下から反時計回りに1〜本塁、中央にアウト・得点・残塁",
+      "keywords": [
+        "スコア",
+        "早稲田式",
+        "書き方",
+        "小部屋",
+        "ダイヤモンド",
+        "チェンジ",
+        "残塁"
+      ],
+      "keyPoints": [
+        "4つの小部屋はグラウンドと同じ「反時計回り」。まず「右下＝1塁」だけ覚えれば自然と繋がります。",
+        "中央ひし形にはアウト（Ⅰ/Ⅱ/Ⅲ）・得点（自責●／非自責○）・残塁（ℓ）だけを書きます。",
+        "3アウト目の右下角に赤い二重斜線「//」を引くと、イニングの区切りが一目で分かります。"
+      ],
+      "scoreTip": "記号を暗記する前に「どこに何を書くか」の地図だけ覚えるのが一番の近道です。",
+      "relatedIds": [
+        "positions_numbers",
+        "run_and_lob",
+        "outs_and_change"
+      ],
+      "cases": [
+        {
+          "id": "cell_areas",
+          "label": "マスの5つのエリア",
+          "canvasType": "SCORE_CELL",
+          "verdict": "右下(1塁)から反時計回りに書く",
+          "verdictTone": "INFO",
+          "summary": "1打席のマスは「左の縦欄」＋「4つの小部屋」＋「中央ひし形」の3パートだけで出来ています。",
+          "steps": [
+            {
+              "title": "① 左縦欄＝ボールカウント",
+              "description": "投球1球ごとに、上から縦に並べて書きます。打席中いちばん最初にペンが動く場所です。",
+              "statusBadge": "左縦欄：カウント",
+              "statusTone": "INFO",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "1球ごとに上から縦へ記入",
+                "cells": [
+                  {
+                    "hl": "count",
+                    "pitches": [
+                      "●",
+                      "○",
+                      "△",
+                      "×"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "title": "② 4つの小部屋＝反時計回り（1→2→3→本）",
+              "description": "打席の結果は必ず右下（1塁）。あとはグラウンドと同じ反時計回りに、右上（2塁）→ 左上（3塁）→ 左下（本塁）へ進んだ先を書きます。",
+              "statusBadge": "右下から反時計回り",
+              "statusTone": "INFO",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "1塁(右下) → 2塁(右上) → 3塁(左上) → 本塁(左下)",
+                "cells": [
+                  {
+                    "hl": "r1",
+                    "pitches": [
+                      "●",
+                      "○"
+                    ],
+                    "r1": {
+                      "t": "7"
+                    },
+                    "r2": {
+                      "t": "(2)",
+                      "small": true
+                    },
+                    "r3": {
+                      "t": "↓",
+                      "small": true
+                    },
+                    "rh": {
+                      "t": "③",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "red",
+                      "e2": "black",
+                      "e3": "black",
+                      "eh": "black"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "title": "③ 中央ひし形＝アウト・得点・残塁",
+              "description": "中央にはアウト（Ⅰ/Ⅱ/Ⅲ）、得点（自責●／非自責○）、イニング終了時に塁へ残った残塁（ℓ）を書きます。",
+              "statusBadge": "中央：アウト・得点・残塁",
+              "statusTone": "INFO",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "Ⅰ/Ⅱ/Ⅲ=アウト ／ ●=自責点 ／ ○=非自責点 ／ ℓ=残塁",
+                "cells": [
+                  {
+                    "hl": "center",
+                    "pitches": [
+                      "●",
+                      "○"
+                    ],
+                    "r1": {
+                      "t": "7"
+                    },
+                    "r2": {
+                      "t": "(2)",
+                      "small": true
+                    },
+                    "r3": {
+                      "t": "↓",
+                      "small": true
+                    },
+                    "rh": {
+                      "t": "③",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "red",
+                      "e2": "black",
+                      "e3": "black",
+                      "eh": "black"
+                    },
+                    "center": "●"
+                  }
+                ]
+              }
+            },
+            {
+              "title": "④ 右下角＝3アウトチェンジ //",
+              "description": "3アウト目になった打席の右下角に赤い二重斜線「//」を引きます。次の回との区切りが一目で分かります。",
+              "statusBadge": "チェンジ //",
+              "statusTone": "OUT",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "3アウト目の右下角に二重斜線",
+                "cells": [
+                  {
+                    "hl": "change",
+                    "pitches": [
+                      "○",
+                      "×",
+                      "×"
+                    ],
+                    "r1": {
+                      "t": "SO"
+                    },
+                    "center": "Ⅲ",
+                    "change": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "score_count_walk_k",
+      "category": "SCOREBOOK",
+      "subcategory": "Step 1：基本の見方と記号",
+      "title": "② ボールカウントと四死球・三振",
+      "shortSummary": "○ × ● △（バント ◎ ◬）、四球 B・死球 DB・見逃し K・空振り SO",
+      "keywords": [
+        "カウント",
+        "見逃し",
+        "空振り",
+        "ボール",
+        "ファウル",
+        "四球",
+        "死球",
+        "三振",
+        "K",
+        "SO"
+      ],
+      "keyPoints": [
+        "まず覚えるカウントは「○見逃し・×空振り・●ボール・△ファウル」の4つだけ。",
+        "早稲田式では「K＝見逃し三振」「SO＝空振り三振」（反転Kは振り逃げ専用）。",
+        "ファウルチップはストライク扱い、ファウルフライはアウト（例：3F）で記録します。"
+      ],
+      "scoreTip": "2ストライク後のファウルは何度でも△を縦に足します（三振にはなりません）。",
+      "relatedIds": [
+        "count_basics",
+        "bases_loaded_walk",
+        "hit_by_pitch"
+      ],
+      "cases": [
+        {
+          "id": "pitch_symbols",
+          "label": "投球カウント記号",
+          "canvasType": "SCORE_CELL",
+          "verdict": "まずは ○ × ● △ の4つだけ",
+          "verdictTone": "INFO",
+          "summary": "左縦欄に上から1球ずつ記入します。バント記号（◎・◬）は慣れてから追加すればOKです。",
+          "steps": [
+            {
+              "title": "① 基本4種（○・×・●・△）",
+              "description": "○＝見逃しストライク、×＝空振りストライク、●＝ボール、△＝ファウル。まずはこの4つだけで十分です。",
+              "statusBadge": "まず覚える4つ",
+              "statusTone": "INFO",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "○見逃し / ×空振り / ●ボール / △ファウル",
+                "cells": [
+                  {
+                    "hl": "count",
+                    "pitches": [
+                      "○",
+                      "×",
+                      "●",
+                      "△"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "title": "② バント2種（◎・◬）",
+              "description": "バントの空振りは◎、バントファウルは◬（△の中に点）。2ストライク後のバントファウルは三振（◆K）です。",
+              "statusBadge": "バント時のみ",
+              "statusTone": "INFO",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "◎バント空振り / ◬バントファウル",
+                "cells": [
+                  {
+                    "hl": "count",
+                    "pitches": [
+                      "◎",
+                      "◬",
+                      "◬"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "walk_and_k",
+          "label": "四死球と三振",
+          "canvasType": "SCORE_CELL",
+          "verdict": "B / B' / DB ・ K / SO",
+          "verdictTone": "INFO",
+          "summary": "四死球は1塁小部屋に記号＋1塁辺、三振は1塁小部屋にK/SO＋中央にアウト番号を書きます。",
+          "steps": [
+            {
+              "title": "① 四球（B）・敬遠（B'）・死球（DB）",
+              "description": "ボール4つで一塁へ進んだら右下に「B」（敬遠はB'、死球はDB）を書き、1塁辺を黒線（アプリでは識別しやすい色）で結びます。",
+              "statusBadge": "四球 B / 死球 DB",
+              "statusTone": "SAFE",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "四球 B ／ 申告敬遠・敬遠 B' ／ 死球 DB",
+                "cells": [
+                  {
+                    "hl": "r1",
+                    "pitches": [
+                      "●",
+                      "●",
+                      "●",
+                      "●"
+                    ],
+                    "r1": {
+                      "t": "B"
+                    },
+                    "edges": {
+                      "e1": "black"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "title": "② 見逃し三振（K）と空振り三振（SO）",
+              "description": "早稲田式では見逃し三振を「K」、空振り三振を「SO」と書き分けます。中央のアウト番号も忘れずに記入。",
+              "statusBadge": "見逃し K / 空振り SO",
+              "statusTone": "OUT",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "見逃し=K ／ 空振り=SO（中央に Ⅰ / Ⅱ / Ⅲ）",
+                "cells": [
+                  {
+                    "hl": "r1",
+                    "pitches": [
+                      "○",
+                      "○",
+                      "×"
+                    ],
+                    "r1": {
+                      "t": "SO"
+                    },
+                    "center": "Ⅰ"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "score_hit_and_out",
+      "category": "SCOREBOOK",
+      "subcategory": "Step 1：基本の見方と記号",
+      "title": "③ 打球の種類とアウト・安打の基本",
+      "shortSummary": "ゴロ 6-3・フライ弧・ライナー横棒・ファウルフライ 3F、赤線と内野安打",
+      "keywords": [
+        "ゴロ",
+        "フライ",
+        "ライナー",
+        "ヒット",
+        "単打",
+        "二塁打",
+        "三塁打",
+        "本塁打",
+        "内野安打",
+        "赤線"
+      ],
+      "keyPoints": [
+        "打者アウトは「ゴロ＝ハイフン（6-3）」「フライ＝上に弧⌒」「ライナー＝上に横棒¯」。",
+        "ヒットはダイヤモンドの辺を「赤線」で描きます（単打1辺・二塁打2辺・三塁打3辺・本塁打4辺＋二重ひし形）。",
+        "内野安打は守備番号を丸囲み（例：5-3 を丸囲み）で通常単打と区別します。"
+      ],
+      "scoreTip": "守備番号は背番号ではなくポジション固定番号（1:投〜9:右）を使います。",
+      "relatedIds": [
+        "positions_numbers",
+        "foul_tip_vs_foul_fly"
+      ],
+      "cases": [
+        {
+          "id": "batted_outs",
+          "label": "打者アウト3種",
+          "canvasType": "SCORE_CELL",
+          "verdict": "送球は - ／ フライは弧 ／ ライナーは横棒",
+          "verdictTone": "OUT",
+          "summary": "どの野手がどう処理したかを、1塁小部屋（右下）に短く書きます。",
+          "steps": [
+            {
+              "title": "① ゴロ（6-3）",
+              "description": "処理した野手から送球先をハイフンで繋ぎます。遊撃→一塁なら「6-3」、中央にアウト番号。",
+              "statusBadge": "ゴロ：6-3",
+              "statusTone": "OUT",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "ハイフンで送球経路を繋ぐ（例：遊→一＝6-3）",
+                "cells": [
+                  {
+                    "hl": "r1",
+                    "pitches": [
+                      "○"
+                    ],
+                    "r1": {
+                      "t": "6-3"
+                    },
+                    "center": "Ⅰ"
+                  }
+                ]
+              }
+            },
+            {
+              "title": "② フライ（⌒）とファウルフライ（3F）",
+              "description": "守備番号の真上に山なりの弧を書きます。ファウルゾーンで捕球したら「3F」のように F を付けて上に弧。",
+              "statusBadge": "フライ：弧 ⌒",
+              "statusTone": "OUT",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "ファウルフライは 3F の上に弧（主に 2/3/5/7/9）",
+                "cells": [
+                  {
+                    "hl": "r1",
+                    "pitches": [
+                      "●"
+                    ],
+                    "r1": {
+                      "t": "7",
+                      "arc": true
+                    },
+                    "center": "Ⅱ"
+                  }
+                ]
+              }
+            },
+            {
+              "title": "③ ライナー（¯）",
+              "description": "守備番号の真上に横棒（オーバーライン）を引くとライナーアウトです。",
+              "statusBadge": "ライナー：横棒 ¯",
+              "statusTone": "OUT",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "数字の上に横棒＝ライナー",
+                "cells": [
+                  {
+                    "hl": "r1",
+                    "pitches": [
+                      "○",
+                      "●"
+                    ],
+                    "r1": {
+                      "t": "9",
+                      "overline": true
+                    },
+                    "center": "Ⅲ",
+                    "change": true
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "hits_basic",
+          "label": "安打（赤線）の基本",
+          "canvasType": "SCORE_CELL",
+          "verdict": "進んだ塁数だけ赤線を伸ばす",
+          "verdictTone": "SAFE",
+          "summary": "ヒットで進んだ辺を赤線にすると、試合後に長打や安打数がひと目で数えられます。",
+          "steps": [
+            {
+              "title": "① 単打・二塁打・三塁打",
+              "description": "単打は1塁辺だけ赤線、二塁打は1→2塁の2辺を赤線、三塁打は3辺を赤線にします。",
+              "statusBadge": "二塁打：2辺を赤線",
+              "statusTone": "SAFE",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "単打=1辺 ／ 二塁打=2辺 ／ 三塁打=3辺 を赤線",
+                "cells": [
+                  {
+                    "hl": "r1",
+                    "pitches": [
+                      "●",
+                      "○"
+                    ],
+                    "r1": {
+                      "t": "8"
+                    },
+                    "edges": {
+                      "e1": "red",
+                      "e2": "red"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "title": "② 本塁打（4辺赤線＋二重ひし形）",
+              "description": "4辺すべてを赤線にし、外側に赤い二重ひし形を描きます。ランニングHRは「RH」を付記。",
+              "statusBadge": "本塁打：二重ひし形",
+              "statusTone": "SAFE",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "ランニングHRは 4辺赤線＋RH（例：RH 7・8）",
+                "cells": [
+                  {
+                    "hl": "center",
+                    "pitches": [
+                      "●"
+                    ],
+                    "r1": {
+                      "t": "7"
+                    },
+                    "edges": {
+                      "e1": "red",
+                      "e2": "red",
+                      "e3": "red",
+                      "eh": "red"
+                    },
+                    "doubleDiamond": true,
+                    "center": "●"
+                  }
+                ]
+              }
+            },
+            {
+              "title": "③ 内野安打（丸囲み）",
+              "description": "内野ゴロがセーフになったら、1塁辺を赤線にし、守備番号や送球経路（例：5-3）を丸で囲みます。",
+              "statusBadge": "内野安打：丸囲み",
+              "statusTone": "SAFE",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "投げずにセーフは「5」を丸囲み、送球間セーフは「5-3」丸囲み",
+                "cells": [
+                  {
+                    "hl": "r1",
+                    "pitches": [
+                      "○"
+                    ],
+                    "r1": {
+                      "t": "5-3",
+                      "circle": true
+                    },
+                    "edges": {
+                      "e1": "red"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "score_inning_flow",
+      "category": "SCOREBOOK",
+      "subcategory": "Step 2：試合の流れで書く",
+      "title": "④ 1イニングまるごと記入フロー",
+      "shortSummary": "1番出塁→2番で前のマスに戻って(2)→タイムリー→3アウト//と残塁ℓ",
+      "keywords": [
+        "流れ",
+        "イニング",
+        "追体験",
+        "戻り",
+        "打順",
+        "進塁",
+        "残塁",
+        "チェンジ"
+      ],
+      "keyPoints": [
+        "父母が一番つまずくのは「2番打者の打席なのに、1番のマスに戻って (2) を書く」行の行き来です。",
+        "打席確定 → すぐ前の走者のマスに戻る → 次の打者へ、のリズムで書くと書き漏れを防げます。",
+        "3アウトになったら、最後に「//（チェンジ）」と「塁に残った走者の中央に ℓ（残塁）」を書きます。"
+      ],
+      "scoreTip": "得点が自責点なら中央を黒丸「●」、エラー絡みの非自責点なら白丸「○」にします。",
+      "relatedIds": [
+        "run_and_lob",
+        "outs_and_change",
+        "score_runner_advance"
+      ],
+      "cases": [
+        {
+          "id": "inning_walkthrough",
+          "label": "1回表：5打者の追体験",
+          "canvasType": "SCORE_CELL",
+          "verdict": "確定したら前の走者マスへ戻る",
+          "verdictTone": "INFO",
+          "summary": "1番ヒット → 2番送りバント → 3番二塁打 → 4・5番アウトでチェンジまでを順番に追います。",
+          "steps": [
+            {
+              "title": "① 1番打者：レフト前単打",
+              "description": "まず1番の左縦欄にカウント（● ○）。打球がレフト前に落ちたので、1塁小部屋に「7」、1塁辺を赤線で引きます。",
+              "statusBadge": "1番：単打（赤線）",
+              "statusTone": "SAFE",
+              "scoreCell": {
+                "layout": "MINI_SHEET",
+                "header": "1回表",
+                "caption": "まずは打った本人のマスに記入",
+                "cells": [
+                  {
+                    "order": "1番 佐",
+                    "pitches": [
+                      "●",
+                      "○"
+                    ],
+                    "r1": "7",
+                    "edges": {
+                      "e1": "red"
+                    },
+                    "hl": "r1"
+                  },
+                  {
+                    "order": "2番 高"
+                  },
+                  {
+                    "order": "3番 田"
+                  },
+                  {
+                    "order": "4番 鈴"
+                  },
+                  {
+                    "order": "5番 小"
+                  }
+                ]
+              }
+            },
+            {
+              "title": "② 2番送りバント → 1番のマスに戻って (2)",
+              "description": "2番に「◇1-3」・中央に「Ⅰ」。その直後、1番の右上（2塁小部屋）へ戻って「(2)」と2塁辺の黒線を足します。",
+              "statusBadge": "戻って (2) を記入",
+              "statusTone": "INFO",
+              "scoreCell": {
+                "layout": "MINI_SHEET",
+                "header": "1回表",
+                "caption": "「前の走者のマスに戻る」が最大のコツ",
+                "arrow": {
+                  "fromCell": 1,
+                  "toCell": 0,
+                  "label": "戻って記入"
+                },
+                "cells": [
+                  {
+                    "order": "1番 佐",
+                    "pitches": [
+                      "●",
+                      "○"
+                    ],
+                    "r1": "7",
+                    "r2": {
+                      "t": "(2)",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "red",
+                      "e2": "black"
+                    },
+                    "hl": "r2"
+                  },
+                  {
+                    "order": "2番 高",
+                    "pitches": [
+                      "◎"
+                    ],
+                    "r1": {
+                      "t": "◇1-3",
+                      "small": true
+                    },
+                    "center": "Ⅰ"
+                  },
+                  {
+                    "order": "3番 田"
+                  },
+                  {
+                    "order": "4番 鈴"
+                  },
+                  {
+                    "order": "5番 小"
+                  }
+                ]
+              }
+            },
+            {
+              "title": "③ 3番二塁打 → 1番に ↓・③・●",
+              "description": "3番の1〜2塁辺を赤線に。続いて1番の3塁に通過矢印「↓」、本塁に打点付き丸囲み「③」、中央に自責点「●」を書きます。",
+              "statusBadge": "タイムリーで生還 ●",
+              "statusTone": "SAFE",
+              "scoreCell": {
+                "layout": "MINI_SHEET",
+                "header": "1回表",
+                "caption": "通過した3塁は「↓」、生還した本塁に打点「③」",
+                "arrow": {
+                  "fromCell": 2,
+                  "toCell": 0,
+                  "label": "1番が生還"
+                },
+                "cells": [
+                  {
+                    "order": "1番 佐",
+                    "pitches": [
+                      "●",
+                      "○"
+                    ],
+                    "r1": "7",
+                    "r2": {
+                      "t": "(2)",
+                      "small": true
+                    },
+                    "r3": {
+                      "t": "↓",
+                      "small": true
+                    },
+                    "rh": {
+                      "t": "③",
+                      "small": true,
+                      "circle": true
+                    },
+                    "edges": {
+                      "e1": "red",
+                      "e2": "black",
+                      "e3": "black",
+                      "eh": "black"
+                    },
+                    "center": "●",
+                    "hl": "rh"
+                  },
+                  {
+                    "order": "2番 高",
+                    "pitches": [
+                      "◎"
+                    ],
+                    "r1": {
+                      "t": "◇1-3",
+                      "small": true
+                    },
+                    "center": "Ⅰ"
+                  },
+                  {
+                    "order": "3番 田",
+                    "pitches": [
+                      "●",
+                      "●"
+                    ],
+                    "r1": {
+                      "t": "8",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "red",
+                      "e2": "red"
+                    }
+                  },
+                  {
+                    "order": "4番 鈴"
+                  },
+                  {
+                    "order": "5番 小"
+                  }
+                ]
+              }
+            },
+            {
+              "title": "④ 4番・5番アウト → チェンジ // と残塁 ℓ",
+              "description": "4番三振（SO / Ⅱ）、5番遊ゴロ（6-3 / Ⅲ）。最後に5番の右下角へ「//」、2塁に残った3番の中央へ「ℓ」を書いて1回完了です。",
+              "statusBadge": "3アウト // ・残塁 ℓ",
+              "statusTone": "OUT",
+              "scoreCell": {
+                "layout": "MINI_SHEET",
+                "header": "1回表（終了）",
+                "caption": "2塁の3番に残塁「ℓ」、5番の右下角に「//」",
+                "cells": [
+                  {
+                    "order": "1番 佐",
+                    "pitches": [
+                      "●",
+                      "○"
+                    ],
+                    "r1": "7",
+                    "r2": {
+                      "t": "(2)",
+                      "small": true
+                    },
+                    "r3": {
+                      "t": "↓",
+                      "small": true
+                    },
+                    "rh": {
+                      "t": "③",
+                      "small": true,
+                      "circle": true
+                    },
+                    "edges": {
+                      "e1": "red",
+                      "e2": "black",
+                      "e3": "black",
+                      "eh": "black"
+                    },
+                    "center": "●"
+                  },
+                  {
+                    "order": "2番 高",
+                    "pitches": [
+                      "◎"
+                    ],
+                    "r1": {
+                      "t": "◇1-3",
+                      "small": true
+                    },
+                    "center": "Ⅰ"
+                  },
+                  {
+                    "order": "3番 田",
+                    "pitches": [
+                      "●",
+                      "●"
+                    ],
+                    "r1": {
+                      "t": "8",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "red",
+                      "e2": "red"
+                    },
+                    "center": "ℓ",
+                    "hl": "center"
+                  },
+                  {
+                    "order": "4番 鈴",
+                    "pitches": [
+                      "○",
+                      "×",
+                      "×"
+                    ],
+                    "r1": {
+                      "t": "SO",
+                      "small": true
+                    },
+                    "center": "Ⅱ"
+                  },
+                  {
+                    "order": "5番 小",
+                    "pitches": [
+                      "○"
+                    ],
+                    "r1": {
+                      "t": "6-3",
+                      "small": true
+                    },
+                    "center": "Ⅲ",
+                    "change": true,
+                    "hl": "change"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "score_runner_advance",
+      "category": "SCOREBOOK",
+      "subcategory": "Step 2：試合の流れで書く",
+      "title": "⑤ 走者の進塁・通過矢印・走塁死",
+      "shortSummary": "(3)と打点③の違い、通過 ←/↓、連結 →、行き止まり線",
+      "keywords": [
+        "進塁",
+        "打点",
+        "丸囲み",
+        "通過矢印",
+        "走塁死",
+        "行き止まり",
+        "オーバーラン",
+        "F.O",
+        "T.O"
+      ],
+      "keyPoints": [
+        "普通の進塁はカッコ「(3)」、打点が付く生還やタッチアップは丸囲み「③」。",
+        "複数塁を一気に進んだら、通過しただけの2塁に「←」、3塁に「↓」を書いて最終到達塁にだけ打順を書きます。",
+        "打球方向（1塁小部屋）と走者アウトの返球経路（アウトになった塁）は必ず分けて書きます。"
+      ],
+      "scoreTip": "走者アウト（盗塁死・走塁死など）は「(2)CS 2-6」のように打順タイミングを前置きします。",
+      "relatedIds": [
+        "force_vs_tag",
+        "tag_up_retouch",
+        "third_out_scoring",
+        "score_inning_flow"
+      ],
+      "cases": [
+        {
+          "id": "advance_arrows",
+          "label": "進塁・通過矢印・打点",
+          "canvasType": "SCORE_CELL",
+          "verdict": "最終到達塁だけに打順を書く",
+          "verdictTone": "INFO",
+          "summary": "2塁・3塁を通過しただけの部屋に ← / ↓ を使うと、どの打者でどこまで進んだかが明快になります。",
+          "steps": [
+            {
+              "title": "① 通過矢印 ← / ↓ と打点の丸囲み",
+              "description": "1塁から一気に本塁へ生還したら、2塁＝「←」、3塁＝「↓」、本塁＝「③」（打点あり丸囲み）と書きます。",
+              "statusBadge": "← / ↓ と ③",
+              "statusTone": "SAFE",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "2塁通過=← ／ 3塁通過=↓ ／ 打点生還=丸囲み③",
+                "cells": [
+                  {
+                    "hl": "rh",
+                    "r1": {
+                      "t": "B"
+                    },
+                    "r2": {
+                      "t": "←"
+                    },
+                    "r3": {
+                      "t": "↓"
+                    },
+                    "rh": {
+                      "t": "③",
+                      "circle": true
+                    },
+                    "edges": {
+                      "e1": "black",
+                      "e2": "black",
+                      "e3": "black",
+                      "eh": "black"
+                    },
+                    "center": "●"
+                  }
+                ]
+              }
+            },
+            {
+              "title": "② 連続進塁（→）",
+              "description": "盗塁（S）の後、同じ打者のヒットでさらに進んだ場合は「(4)S → (5)」のように矢印で繋ぎます。",
+              "statusBadge": "連結矢印 →",
+              "statusTone": "INFO",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "4番で盗塁→5番打撃でさらに進塁",
+                "cells": [
+                  {
+                    "hl": "r3",
+                    "r1": {
+                      "t": "7"
+                    },
+                    "r2": {
+                      "t": "(4)S",
+                      "small": true
+                    },
+                    "r3": {
+                      "t": "→(5)",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "red",
+                      "e2": "black",
+                      "e3": "black"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "baserunning_out",
+          "label": "走塁死（行き止まり線）",
+          "canvasType": "SCORE_CELL",
+          "verdict": "途中の辺を垂直線で止める",
+          "verdictTone": "OUT",
+          "summary": "進もうとしてタッチアウトになったら、辺の途中に行き止まりフックを描き、返球経路を書きます。",
+          "steps": [
+            {
+              "title": "① 単打で二塁を狙ってアウト",
+              "description": "1塁辺は赤線（単打）、1→2塁の辺は「行き止まり線」。2塁小部屋に返球経路「7-4 T.O」、中央にアウト番号を書きます。",
+              "statusBadge": "行き止まり線",
+              "statusTone": "OUT",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "打球(7)は1塁、アウト返球(7-4 T.O)は2塁へ分離",
+                "cells": [
+                  {
+                    "hl": "r2",
+                    "r1": {
+                      "t": "7"
+                    },
+                    "r2": {
+                      "t": "7-4 T.O",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "red",
+                      "e2": "deadend"
+                    },
+                    "center": "Ⅰ"
+                  }
+                ]
+              }
+            },
+            {
+              "title": "② オーバーラン死（-6 T.O）",
+              "description": "ベースを回りすぎて刺されたときは返球元を省いて「-6 T.O」のように書きます。",
+              "statusBadge": "オーバーラン死",
+              "statusTone": "OUT",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "フォースアウト=F.O ／ タッチアウト=T.O",
+                "cells": [
+                  {
+                    "hl": "r2",
+                    "r1": {
+                      "t": "8"
+                    },
+                    "r2": {
+                      "t": "-6 T.O",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "red",
+                      "e2": "deadend"
+                    },
+                    "center": "Ⅱ"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "score_steal_pickoff",
+      "category": "SCOREBOOK",
+      "subcategory": "Step 3：よく出る実戦プレー",
+      "title": "⑥ 盗塁・重盗・牽制の書き方",
+      "shortSummary": "(2)S、(2)CS 2-6、中括弧 } ＋ DS、牽制死 ケ1-3 T.O",
+      "keywords": [
+        "盗塁",
+        "S",
+        "盗塁死",
+        "CS",
+        "重盗",
+        "ダブルスチール",
+        "DS",
+        "牽制",
+        "ケ"
+      ],
+      "keyPoints": [
+        "盗塁成功は進塁先小部屋に「(打順)S」、盗塁死は行き止まり線＋「(打順)CS 2-6」。",
+        "同時に盗塁（重盗／ダブルスチール）したら、2セルを右側の中括弧「}」でくくり「DS」と書きます。",
+        "前の塁へ戻ろうとしてアウト＝牽制死（ケ）、次の塁を狙ってアウト＝盗塁死（CS）。"
+      ],
+      "scoreTip": "ディレードスチールも同じ「DS」を使います。",
+      "relatedIds": [
+        "steal_and_pickoff",
+        "first_third_double_steal",
+        "second_base_pickoff_sync"
+      ],
+      "cases": [
+        {
+          "id": "steal_and_ds",
+          "label": "盗塁・盗塁死・重盗",
+          "canvasType": "SCORE_CELL",
+          "verdict": "盗塁は S ／ 盗塁死は CS ／ 重盗は } DS",
+          "verdictTone": "INFO",
+          "summary": "誰の打席で走ったかが分かるよう、カッコ付きの打順を前置きします。",
+          "steps": [
+            {
+              "title": "① 盗塁成功（(2)S）",
+              "description": "2番打者の打席で1番走者が二盗したら、1番の2塁小部屋に「(2)S」。",
+              "statusBadge": "盗塁成功：(2)S",
+              "statusTone": "SAFE",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "2番打者の打席中に二盗成功",
+                "cells": [
+                  {
+                    "hl": "r2",
+                    "r1": {
+                      "t": "B"
+                    },
+                    "r2": {
+                      "t": "(2)S",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "black",
+                      "e2": "black"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "title": "② 盗塁死（(2)CS 2-6）",
+              "description": "盗塁失敗は行き止まり線を引き、2塁小部屋に「(2)CS 2-6」、中央にアウト番号。",
+              "statusBadge": "盗塁死：CS",
+              "statusTone": "OUT",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "捕手→遊撃手の送球でタッチアウト",
+                "cells": [
+                  {
+                    "hl": "r2",
+                    "r1": {
+                      "t": "B"
+                    },
+                    "r2": {
+                      "t": "(2)CS 2-6",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "black",
+                      "e2": "deadend"
+                    },
+                    "center": "Ⅰ"
+                  }
+                ]
+              }
+            },
+            {
+              "title": "③ 重盗（ダブルスチール）",
+              "description": "1番・2番が同時に盗塁したら、2つの進塁マスを右側の中括弧「}」でつないで「DS」と書きます。",
+              "statusBadge": "重盗：} ＋ DS",
+              "statusTone": "SAFE",
+              "scoreCell": {
+                "layout": "MINI_SHEET",
+                "header": "ダブルスチール",
+                "caption": "同時に走った走者を中括弧 } でくくる",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "to": 1,
+                    "label": "DS"
+                  }
+                ],
+                "cells": [
+                  {
+                    "order": "1番",
+                    "r1": "7",
+                    "r2": {
+                      "t": "(2)",
+                      "small": true
+                    },
+                    "r3": {
+                      "t": "(3)S",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "red",
+                      "e2": "black",
+                      "e3": "black"
+                    },
+                    "hl": "r3"
+                  },
+                  {
+                    "order": "2番",
+                    "r1": {
+                      "t": "B"
+                    },
+                    "r2": {
+                      "t": "(3)S",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "black",
+                      "e2": "black"
+                    },
+                    "hl": "r2"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "pickoff_notation",
+          "label": "牽制死・牽制悪送球",
+          "canvasType": "SCORE_CELL",
+          "verdict": "「ケ」＋送球経路で記録",
+          "verdictTone": "INFO",
+          "summary": "帰塁できずにアウトになった場合は牽制死「ケ」、悪送球で進塁したら「ケ1E-4」のように書きます。",
+          "steps": [
+            {
+              "title": "① 牽制死（(2)ケ1-3 T.O）",
+              "description": "投手の牽制球で一塁へ戻れずアウト。元の塁（1塁）の小部屋に「(2)ケ1-3 T.O」と書きます。",
+              "statusBadge": "牽制死：ケ1-3 T.O",
+              "statusTone": "OUT",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "前の塁へ戻ろうとしてアウト＝牽制死",
+                "cells": [
+                  {
+                    "hl": "r1",
+                    "r1": {
+                      "t": "ケ1-3 T.O",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "red"
+                    },
+                    "center": "Ⅰ"
+                  }
+                ]
+              }
+            },
+            {
+              "title": "② 牽制悪送球（ケ1E-4）",
+              "description": "投手の牽制悪送球で二塁へ進んだら、進塁先の2塁小部屋に「ケ1E-4」と書きます。",
+              "statusBadge": "牽制悪送球：ケ1E-4",
+              "statusTone": "SAFE",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "送球先がエラー野手と同じなら -dest を省略（例：ケ3E）",
+                "cells": [
+                  {
+                    "hl": "r2",
+                    "r1": {
+                      "t": "7"
+                    },
+                    "r2": {
+                      "t": "ケ1E-4",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "red",
+                      "e2": "black"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "score_bunt_sf_dts",
+      "category": "SCOREBOOK",
+      "subcategory": "Step 3：よく出る実戦プレー",
+      "title": "⑦ バント・犠飛・振り逃げ",
+      "shortSummary": "◇1-3、◆1-4、◆K、◇8＋③、BH5、反転 K / K'",
+      "keywords": [
+        "バント",
+        "送りバント",
+        "犠打",
+        "犠飛",
+        "スリーバント",
+        "バントヒット",
+        "振り逃げ",
+        "反転K"
+      ],
+      "keyPoints": [
+        "成功した送りバントは白ひし形「◇1-3」、失敗は黒ひし形「◆1-4」／スリーバント失敗は「◆K」。",
+        "犠牲フライは「◇＋守備番号の弧」で書き、生還した走者の本塁小部屋に打点付き丸囲み「③」。",
+        "振り逃げは反転「K」（アウトは 2-3 や 2 T.O、セーフは K' ＋青線）。"
+      ],
+      "scoreTip": "振り逃げ成功（K'）の1塁辺は青線で描き、打数・四球には含めません。",
+      "relatedIds": [
+        "three_bunt_fail",
+        "dropped_third_strike",
+        "tag_up_retouch",
+        "bunt_defense_1st"
+      ],
+      "cases": [
+        {
+          "id": "bunt_and_sf",
+          "label": "バントと犠牲フライ",
+          "canvasType": "SCORE_CELL",
+          "verdict": "成功＝◇ ／ 失敗＝◆",
+          "verdictTone": "INFO",
+          "summary": "バントや犠飛は白ひし形 ◇ を頭につけるだけで通常アウトとひと目で区別できます。",
+          "steps": [
+            {
+              "title": "① 送りバント（◇1-3）",
+              "description": "走者を進められて打者が一塁アウトになったら「◇1-3」。前走者のマスには戻って (打順) を記入。",
+              "statusBadge": "犠打：◇1-3",
+              "statusTone": "OUT",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "失敗（前走者アウト等）は黒ひし形 ◆1-4 ／ 三振は ◆K",
+                "cells": [
+                  {
+                    "hl": "r1",
+                    "pitches": [
+                      "◎"
+                    ],
+                    "r1": {
+                      "t": "◇1-3",
+                      "small": true
+                    },
+                    "center": "Ⅰ"
+                  }
+                ]
+              }
+            },
+            {
+              "title": "② バントヒット（BH5）",
+              "description": "バントがセーフ（内野安打）になったら、1塁辺を赤線にして「BH5」を丸囲みで書きます。",
+              "statusBadge": "バントヒット：BH5",
+              "statusTone": "SAFE",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "BH＋処理した守備番号を丸囲み",
+                "cells": [
+                  {
+                    "hl": "r1",
+                    "r1": {
+                      "t": "BH5",
+                      "small": true,
+                      "circle": true
+                    },
+                    "edges": {
+                      "e1": "red"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "title": "③ 犠牲フライ（◇8）",
+              "description": "センターフライで三塁走者がタッチアップ生還したら、打者は「◇」＋「8の上に弧」。走者の本塁には丸囲み打順。",
+              "statusBadge": "犠飛：◇8＋弧",
+              "statusTone": "OUT",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "打点生還の走者本塁小部屋には丸囲み③を記入",
+                "cells": [
+                  {
+                    "hl": "r1",
+                    "r1": {
+                      "t": "◇8",
+                      "small": true,
+                      "arc": true
+                    },
+                    "center": "Ⅱ"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "dropped_3rd_notation",
+          "label": "振り逃げ（反転K / K'）",
+          "canvasType": "SCORE_CELL",
+          "verdict": "アウト＝反転K ／ セーフ＝反転K'",
+          "verdictTone": "INFO",
+          "summary": "通常の見逃し三振（K）と区別するため、振り逃げは左右反転させた K を使います。",
+          "steps": [
+            {
+              "title": "① 振り逃げアウト",
+              "description": "捕手が一塁へ送球してアウトなら反転「K」＋「2-3」（捕手タッチは 2 T.O）、中央にアウト番号。",
+              "statusBadge": "振り逃げアウト",
+              "statusTone": "OUT",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "反転K 2-3（送球） ／ 反転K 2 T.O（捕手タッチ）",
+                "cells": [
+                  {
+                    "hl": "r1",
+                    "pitches": [
+                      "○",
+                      "×",
+                      "×"
+                    ],
+                    "r1": {
+                      "t": "K",
+                      "reverseK": true
+                    },
+                    "r2": {
+                      "t": "2-3",
+                      "small": true
+                    },
+                    "center": "Ⅰ"
+                  }
+                ]
+              }
+            },
+            {
+              "title": "② 振り逃げ成功（セーフ）",
+              "description": "一塁へ生き残ったら反転「K」＋ダッシュ、1塁辺を青線で描きます。",
+              "statusBadge": "振り逃げセーフ",
+              "statusTone": "SAFE",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "1塁辺は青線（四球や安打とは区別）",
+                "cells": [
+                  {
+                    "hl": "r1",
+                    "pitches": [
+                      "○",
+                      "×",
+                      "×"
+                    ],
+                    "r1": {
+                      "t": "K",
+                      "reverseK": true,
+                      "color": "blue"
+                    },
+                    "edges": {
+                      "e1": "blue"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "score_wp_pb_balk",
+      "category": "SCOREBOOK",
+      "subcategory": "Step 3：よく出る実戦プレー",
+      "title": "⑧ 暴投（WP）・捕逸（PB）・ボーク（BK）",
+      "shortSummary": "ワンバウンド＝WP、ノーバウンド＝PB、反則投球＝BK を進塁先へ",
+      "keywords": [
+        "暴投",
+        "WP",
+        "ワイルドピッチ",
+        "捕逸",
+        "PB",
+        "パスボール",
+        "ボーク",
+        "BK"
+      ],
+      "keyPoints": [
+        "ワンバウンドや大きく逸れた投球＝WP（暴投・投手責任）。",
+        "捕手が取れそうなノーバウンドを逸らした＝PB（捕逸・捕手責任）。",
+        "ボーク（BK）も進んだ先の小部屋に記入します。"
+      ],
+      "scoreTip": "自責点に影響するため、迷ったときは投手のボールの質（ワンバウンドか否か）で見分けます。",
+      "relatedIds": [
+        "wild_pitch_passed_ball",
+        "balk"
+      ],
+      "cases": [
+        {
+          "id": "wp_pb_bk",
+          "label": "WP・PB・BK の記入先",
+          "canvasType": "SCORE_CELL",
+          "verdict": "進んだ先の小部屋に打順付きで記入",
+          "verdictTone": "INFO",
+          "summary": "誰の打席中に進塁したか分かるように「(打順)WP」のように書きます。",
+          "steps": [
+            {
+              "title": "① 暴投（WP）と捕逸（PB）",
+              "description": "ワンバウンド逸れは「(3)WP」、普通に捕れる球の捕逸は「(3)PB」を進塁先の小部屋へ記入します。",
+              "statusBadge": "WP / PB",
+              "statusTone": "SAFE",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "3番打者の打席中に暴投で2塁へ進塁",
+                "cells": [
+                  {
+                    "hl": "r2",
+                    "r1": {
+                      "t": "B"
+                    },
+                    "r2": {
+                      "t": "(3)WP",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "black",
+                      "e2": "black"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "title": "② ボーク（BK）",
+              "description": "審判がボークを宣告して各走者が1つ進んだら、進塁先の小部屋に「BK」と書きます。",
+              "statusBadge": "ボーク：BK",
+              "statusTone": "SAFE",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "走者が複数いる場合は全員の進塁先へ記入",
+                "cells": [
+                  {
+                    "hl": "r3",
+                    "r1": {
+                      "t": "7"
+                    },
+                    "r2": {
+                      "t": "(2)",
+                      "small": true
+                    },
+                    "r3": {
+                      "t": "BK",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "red",
+                      "e2": "black",
+                      "e3": "black"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "score_substitution",
+      "category": "SCOREBOOK",
+      "subcategory": "Step 3：よく出る実戦プレー",
+      "title": "⑨ 選手交代（縦波線と横波線）",
+      "shortSummary": "攻撃側の交代（PH/PR）は縦波線、守備側（P/野手）は横波線",
+      "keywords": [
+        "選手交代",
+        "代打",
+        "PH",
+        "代走",
+        "PR",
+        "投手交代",
+        "守備交代",
+        "波線"
+      ],
+      "keyPoints": [
+        "覚える合言葉は「攻撃＝縦、守備＝横」だけ。",
+        "代打（PH）・代走（PR）はマスの左端に縦波線を引きます。",
+        "投手交代（P 名前）や守備交代（7 名前など）は相手打者のマス上端／下端に横波線を引きます。"
+      ],
+      "scoreTip": "守備位置の入れ替えだけなら交代ではないので波線は不要です（ポジション欄だけ更新）。",
+      "relatedIds": [
+        "substitution_rules"
+      ],
+      "cases": [
+        {
+          "id": "sub_waves",
+          "label": "縦波線と横波線",
+          "canvasType": "SCORE_CELL",
+          "verdict": "攻撃＝縦波線 ／ 守備＝横波線",
+          "verdictTone": "INFO",
+          "summary": "試合中に一番焦る選手交代も、波線の向きさえ覚えればサッと記録できます。",
+          "steps": [
+            {
+              "title": "① 攻撃側の交代（代打 PH・代走 PR）",
+              "description": "打者や走者が交代したら、そのマスの左端に縦波線を引き、PH または PR と選手名を書きます。",
+              "statusBadge": "攻撃交代：縦波線",
+              "statusTone": "INFO",
+              "scoreCell": {
+                "layout": "MINI_SHEET",
+                "caption": "PH=代打 ／ PR=代走（左端に青い縦波線）",
+                "cells": [
+                  {
+                    "order": "6番",
+                    "waveLeft": "PH 佐藤",
+                    "pitches": [
+                      "●",
+                      "○"
+                    ],
+                    "r1": {
+                      "t": "B"
+                    },
+                    "edges": {
+                      "e1": "black"
+                    },
+                    "hl": "waveLeft"
+                  },
+                  {
+                    "order": "7番",
+                    "waveLeft": "PR 高橋",
+                    "r1": {
+                      "t": "7"
+                    },
+                    "r2": {
+                      "t": "(8)S",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "red",
+                      "e2": "black"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "title": "② 守備側の交代（投手交代・守備交代）",
+              "description": "守備側が交代したら、そのときの打者マスの上端に横波線を引き「P 名前」または「守備番号 名前」を書きます。",
+              "statusBadge": "守備交代：横波線",
+              "statusTone": "INFO",
+              "scoreCell": {
+                "layout": "MINI_SHEET",
+                "caption": "P 鈴木=投手交代 ／ 7 田中=レフト交代",
+                "cells": [
+                  {
+                    "order": "6番",
+                    "pitches": [
+                      "○"
+                    ],
+                    "r1": {
+                      "t": "4-3",
+                      "small": true
+                    },
+                    "center": "Ⅰ"
+                  },
+                  {
+                    "order": "7番",
+                    "waveTop": "P 鈴木（投手交代）",
+                    "pitches": [
+                      "○",
+                      "×"
+                    ],
+                    "r1": {
+                      "t": "6-3",
+                      "small": true
+                    },
+                    "center": "Ⅱ",
+                    "hl": "waveTop"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "score_error_dp_advanced",
+      "category": "SCOREBOOK",
+      "subcategory": "Step 4：迷いやすい応用記録",
+      "title": "⑩ エラー・併殺・野選・上級記号",
+      "shortSummary": "6E / 6E-3 / 6-3E、安打＋エラー（赤＋黒）、DP/TP、1FC4、挟殺・妨害",
+      "keywords": [
+        "エラー",
+        "失策",
+        "E",
+        "併殺",
+        "DP",
+        "三重殺",
+        "TP",
+        "野選",
+        "FC",
+        "挟殺",
+        "妨害",
+        "IF",
+        "IP",
+        "OB",
+        "BD",
+        "AP"
+      ],
+      "keyPoints": [
+        "慣れたらでOK！迷ったときは余白に日本語で短くメモして次の球に集中しましょう。",
+        "エラーの書き分け：捕球ミス「6E」／送球ミス「6E-3」／受け手の捕球ミス「6-3E」。",
+        "併殺は2セルを中括弧「}」でくくり「DP」（三重殺は3セルで「TP」）。"
+      ],
+      "scoreTip": "上級記号（落下位置ドット「・」・ベースカバー A/B/C/H・はじき 1・4-3）は慣れてから足せば十分です。",
+      "relatedIds": [
+        "error_judgment",
+        "double_play_and_fc",
+        "rundown_rotation",
+        "interference_vs_obstruction",
+        "catcher_interference",
+        "ground_rule_double",
+        "wild_throw_dead_ball",
+        "missed_base_appeal"
+      ],
+      "cases": [
+        {
+          "id": "error_notation",
+          "label": "エラー書き分け",
+          "canvasType": "SCORE_CELL",
+          "verdict": "安打＝赤線 ／ エラー進塁＝黒線",
+          "verdictTone": "INFO",
+          "summary": "誰がどのプレーでエラーしたかをハイフンの位置で区別します。",
+          "steps": [
+            {
+              "title": "① 捕球エラー vs 送球エラー",
+              "description": "「6E」＝遊撃の捕球エラー、「6E-3」＝遊撃が一塁へ悪送球、「6-3E」＝遊撃の送球を一塁手が捕球エラー。",
+              "statusBadge": "6E / 6E-3 / 6-3E",
+              "statusTone": "SAFE",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "悪送球は「E-」、受け手の落球は「-E」",
+                "cells": [
+                  {
+                    "hl": "r1",
+                    "r1": {
+                      "t": "6E-3",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "black"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "title": "② 安打＋送球エラーで余計に進塁",
+              "description": "単打の後に右翼手の失策で3塁へ進んだ場合：1塁辺は赤線、2〜3塁辺は黒線にして3塁小部屋に「E9」と書きます。",
+              "statusBadge": "赤線＋黒線＋E9",
+              "statusTone": "SAFE",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "1塁辺=赤線(単打) ／ 2〜3塁辺=黒線(失策進塁)",
+                "cells": [
+                  {
+                    "hl": "r3",
+                    "r1": {
+                      "t": "9"
+                    },
+                    "r2": {
+                      "t": "↓"
+                    },
+                    "r3": {
+                      "t": "E9",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "red",
+                      "e2": "black",
+                      "e3": "black"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "dp_fc_rundown",
+          "label": "併殺・野選・挟殺",
+          "canvasType": "SCORE_CELL",
+          "verdict": "併殺は } DP ／ 野選は FC",
+          "verdictTone": "OUT",
+          "summary": "複数アウトや挟殺も、決まったルールに当てはめるだけで整理できます。",
+          "steps": [
+            {
+              "title": "① 併殺（DP）・三重殺（TP）",
+              "description": "アウトになった2つのセルに同じ送球経路（例：6-4-3）を書き、右側の中括弧「}」でくくって「DP」とします。",
+              "statusBadge": "併殺：} ＋ DP",
+              "statusTone": "OUT",
+              "scoreCell": {
+                "layout": "MINI_SHEET",
+                "header": "6-4-3 ダブルプレー",
+                "caption": "三重殺は3セルを中括弧 } でくくり TP",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "to": 1,
+                    "label": "DP"
+                  }
+                ],
+                "cells": [
+                  {
+                    "order": "4番",
+                    "r1": {
+                      "t": "B"
+                    },
+                    "r2": {
+                      "t": "6-4-3",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "black",
+                      "e2": "deadend"
+                    },
+                    "center": "Ⅰ",
+                    "hl": "r2"
+                  },
+                  {
+                    "order": "5番",
+                    "pitches": [
+                      "○"
+                    ],
+                    "r1": {
+                      "t": "6-4-3",
+                      "small": true
+                    },
+                    "center": "Ⅱ",
+                    "hl": "r1"
+                  }
+                ]
+              }
+            },
+            {
+              "title": "② 野選（FC）と挟殺プレー",
+              "description": "野選は処理野手＋FC＋送球先（例：1FC4）。挟殺は送球順を「.」で繋ぎ最後だけハイフン（例：6.2.5.1.4-5 T.O）。",
+              "statusBadge": "FC / 挟殺",
+              "statusTone": "INFO",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "挟殺の最後がエラーなら 6.2.5.1.4-5E",
+                "cells": [
+                  {
+                    "hl": "r1",
+                    "r1": {
+                      "t": "1FC4",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "black"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "special_and_notes",
+          "label": "特殊記号・現場のコツ",
+          "canvasType": "SCORE_CELL",
+          "verdict": "迷ったら余白に日本語メモでOK",
+          "verdictTone": "INFO",
+          "summary": "妨害・ボールデッド・アピールや上級記号は、必要なときだけ辞書のように引き直せば十分です。",
+          "steps": [
+            {
+              "title": "① 妨害（IF / IP / OB）・BD・AP",
+              "description": "2IF＝打撃妨害（1塁青線）、IP-4＝守備妨害、4OB＝走塁妨害（1塁青線）、BD＝ボールデッド／エンタイトル二塁打、(2)AP＝アピールアウト。",
+              "statusBadge": "妨害・BD・AP",
+              "statusTone": "INFO",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "打撃妨害・走塁妨害は1塁辺を青線（打数には含めない）",
+                "cells": [
+                  {
+                    "hl": "r1",
+                    "r1": {
+                      "t": "2IF",
+                      "small": true,
+                      "color": "blue"
+                    },
+                    "edges": {
+                      "e1": "blue"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "title": "② 困ったときの現場コツ",
+              "description": "落下位置ドット（上＝越え・下＝前・横＝線・間＝7・8）やベースカバー（A/B/C/H）は上級者向け。試合中は無理せず余白メモ→イニング間に清書が一番確実です。",
+              "statusBadge": "無理せずメモでOK",
+              "statusTone": "SAFE",
+              "scoreCell": {
+                "layout": "SINGLE",
+                "caption": "余白例：「ショート悪送球」「ライト前→エラーで3塁」",
+                "cells": [
+                  {
+                    "hl": "center",
+                    "r1": {
+                      "t": "7・8",
+                      "small": true
+                    },
+                    "edges": {
+                      "e1": "red",
+                      "e2": "red"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
       ]
     }
   ]

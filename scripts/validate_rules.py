@@ -72,6 +72,12 @@ def main():
         tid = t["id"]
         for c in t.get("cases", []):
             cid = c["id"]
+            if c.get("canvasType", "FIELD") == "SCORE_CELL":
+                for idx, s in enumerate(c.get("steps", [])):
+                    sc = s.get("scoreCell")
+                    if not isinstance(sc, dict) or not isinstance(sc.get("cells"), list) or len(sc["cells"]) == 0:
+                        errors.append(f"[{tid}/{cid} Step{idx + 1}] SCORE_CELL missing non-empty scoreCell.cells")
+                continue
             if c.get("canvasType", "FIELD") != "FIELD":
                 continue
             steps = c.get("steps", [])
