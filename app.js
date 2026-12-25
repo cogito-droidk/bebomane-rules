@@ -1261,7 +1261,10 @@
 
     const drawFooter = () => {
       if (sc.pitchSummary) {
-        roundRect(ctx, 16 * scale, h - 46 * scale, w - 32 * scale, 19 * scale, 6 * scale, hlFill, primary);
+        ctx.fillStyle = hlFill;
+        ctx.strokeStyle = primary;
+        ctx.lineWidth = Math.max(1, 1.2 * scale);
+        roundRect(ctx, 16 * scale, h - 46 * scale, w - 32 * scale, 19 * scale, 6 * scale, true, true);
         ctx.fillStyle = primary;
         ctx.font = '800 ' + Math.round(10 * scale) + 'px sans-serif';
         ctx.textAlign = 'center';
@@ -1269,7 +1272,10 @@
         ctx.fillText(sc.pitchSummary, w / 2, h - 36.5 * scale);
       }
       if (sc.caption) {
-        roundRect(ctx, 14 * scale, h - 24 * scale, w - 28 * scale, 18 * scale, 6 * scale, surf, grid);
+        ctx.fillStyle = surf;
+        ctx.strokeStyle = grid;
+        ctx.lineWidth = Math.max(1, scale);
+        roundRect(ctx, 14 * scale, h - 24 * scale, w - 28 * scale, 18 * scale, 6 * scale, true, true);
         ctx.fillStyle = muted;
         ctx.font = '700 ' + Math.round(9.5 * scale) + 'px sans-serif';
         ctx.textAlign = 'center';
@@ -6221,6 +6227,15 @@ function generateQrMatrix(text) {
       grid: '#b7c3b9'
     };
 
+    const rrColor = (x, y, w, h, r, fillColor, strokeColor, lw) => {
+      if (fillColor) ctx.fillStyle = fillColor;
+      if (strokeColor) {
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = lw || 2;
+      }
+      roundRect(ctx, x, y, w, h, r, Boolean(fillColor), Boolean(strokeColor));
+    };
+
     const fitText = (text, x, y, maxW, fontSize, weight, align, color) => {
       const fam = '"Hiragino Sans", "Yu Gothic UI", sans-serif';
       let sz = fontSize;
@@ -6236,7 +6251,7 @@ function generateQrMatrix(text) {
     };
 
     const drawBox = (x, y, w, h, title) => {
-      roundRect(ctx, x, y, w, h, 18, p.card, p.border);
+      rrColor(x, y, w, h, 18, p.card, p.border, 2);
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(x + 18, y);
@@ -6433,14 +6448,14 @@ function generateQrMatrix(text) {
     ctx.fillRect(0, 0, cv.width, cv.height);
 
     // Header banner
-    roundRect(ctx, 28, 24, 1024, 106, 22, isPrint ? '#ffffff' : '#1b5e20', '#1b5e20');
+    rrColor(28, 24, 1024, 106, 22, isPrint ? '#ffffff' : '#1b5e20', '#1b5e20', isPrint ? 4 : 0);
     ctx.fillStyle = isPrint ? '#1b5e20' : '#ffffff';
     ctx.font = '900 40px "Hiragino Sans", "Yu Gothic UI", sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText('早稲田式スコア記入 早見表（カンペ）', 58, 66);
     fitText('これ1枚で1試合書ける！迷ったら余白に日本語メモ → イニング間に清書でOK', 60, 104, 960, 20, '600', 'left', isPrint ? '#4a574b' : '#e8f5e9');
-    roundRect(ctx, 886, 46, 140, 44, 22, isPrint ? '#e8f5e9' : 'rgba(255,255,255,0.2)', null);
+    rrColor(886, 46, 140, 44, 22, isPrint ? '#e8f5e9' : 'rgba(255,255,255,0.2)', null);
     ctx.fillStyle = isPrint ? '#1b5e20' : '#ffffff';
     ctx.font = '800 20px "Hiragino Sans", "Yu Gothic UI", sans-serif';
     ctx.textAlign = 'center';
@@ -6509,7 +6524,7 @@ function generateQrMatrix(text) {
       ['4 二', fx + 44, fy - 42], ['5 三', fx - 84, fy + 2], ['6 遊', fx - 44, fy - 42],
       ['7 左', fx - 108, fy - 76], ['8 中', fx, fy - 100], ['9 右', fx + 108, fy - 76]
     ].forEach(([label, px, py]) => {
-      roundRect(ctx, px - 31, py - 15, 62, 30, 15, '#ffffff', p.primary);
+      rrColor(px - 31, py - 15, 62, 30, 15, '#ffffff', p.primary, 2);
       ctx.fillStyle = p.primary;
       ctx.font = '800 17px sans-serif';
       ctx.textAlign = 'center';
@@ -6577,7 +6592,7 @@ function generateQrMatrix(text) {
     ], 44, 144, 468);
 
     // Footer: 球数メモ
-    roundRect(ctx, 28, 1428, 1024, 122, 18, isPrint ? '#f2f5f2' : '#e8f5e9', p.primary);
+    rrColor(28, 1428, 1024, 122, 18, isPrint ? '#f2f5f2' : '#e8f5e9', p.primary, 2.5);
     ctx.fillStyle = p.primary;
     ctx.font = '800 24px "Hiragino Sans", "Yu Gothic UI", sans-serif';
     ctx.textAlign = 'left';
