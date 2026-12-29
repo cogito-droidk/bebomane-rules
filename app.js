@@ -343,6 +343,13 @@
       };
       bar.appendChild(btn);
     });
+
+    const coverChip = document.createElement('button');
+    coverChip.type = 'button';
+    coverChip.className = 'chip';
+    coverChip.textContent = `🧭 カバーリング (${COVER_PRESETS.length})`;
+    coverChip.addEventListener('click', () => openCover(true));
+    bar.appendChild(coverChip);
   }
 
   function renderTopicList() {
@@ -430,6 +437,19 @@
       hdr.className = 'category-header';
       hdr.innerHTML = `<span class="category-label">${escapeHtml(cat.label)}</span><span class="category-subtitle">${escapeHtml(cat.subtitle)}（${items.length}件）</span>`;
       container.appendChild(hdr);
+
+      if (cat.id === 'PLAY_MOVEMENT') {
+        const banner = document.createElement('div');
+        banner.className = 'scorebook-entry-banner';
+        banner.innerHTML = '<div class="scorebook-entry-text"><strong>9人全員のカバーリング矢印マップ</strong><br>打球1タップで捕球・中継・カバー・バックアップを一斉表示</div>';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'scorebook-entry-btn';
+        btn.textContent = '🧭 マップを開く';
+        btn.addEventListener('click', () => openCover(true));
+        banner.appendChild(btn);
+        container.appendChild(banner);
+      }
 
       if (cat.id === 'SCOREBOOK') {
         const banner = document.createElement('div');

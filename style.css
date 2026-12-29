@@ -1431,7 +1431,7 @@ html, body {
   }
   .quick-actions-row {
     padding: 4px 24px 8px;
-    max-width: 680px;
+    max-width: 520px;
   }
   .expandable-search {
     right: 24px;
@@ -2697,30 +2697,7 @@ html, body {
 
 
 /* --- 9人全員のカバーリング矢印マップ画面 --- */
-.quick-action-btn.quick-cover {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #ffffff;
-}
-:root[data-theme="dark"] .quick-action-btn.quick-cover {
-  color: #0e1910;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .quick-action-btn.quick-cover {
-    color: #0e1910;
-  }
-}
-@media (max-width: 420px) {
-  .quick-actions-row {
-    gap: 6px;
-    padding: 4px 12px 8px;
-  }
-  .quick-action-btn {
-    padding: 0 7px;
-    font-size: 0.76rem;
-    gap: 4px;
-  }
-}
+
 
 .cover-body {
   padding: 12px 16px 28px;
