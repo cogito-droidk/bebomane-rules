@@ -14,8 +14,8 @@
 - `index.html` — 画面構造・CSP・バージョンチップ（`.app-version-chip`）・`?v=NN` 参照
 - `style.css` — ライト／ダーク対応＋Androidアプリ「ベボマネ」連動の6色テーマ（`green`, `navy`, `crimson`, `royal_blue`, `amber`, `slate`）
 - `theme-init.js` — 初期テーマ・`?theme=` / `?color=` クエリ適用（FOUC防止）
-- `app.js` — ルール図解Canvas描画、クイズ（40問）、展開式検索バー、場面フィルター（ミニダイヤモンド）、アコーディオン、隠しミニゲーム2種（フェア／ファウル、3Dストライク／ボール）
-- `rules.json` — 全トピック・ケース・ステップ・アニメーション座標データ（現在83トピック）
+- `app.js` — ルール図解Canvas描画、クイズ（40問）、展開式検索バー、場面フィルター（ミニダイヤモンド）、アコーディオン、簡易作戦盤（`#board`）、9人カバーリング矢印マップ（`#covering`）、スコア記入早見表PNG出力、隠しミニゲーム2種（フェア／ファウル、3Dストライク／ボール）
+- `rules.json` — 全トピック・ケース・ステップ・アニメーション座標データ（現在99トピック）
 - `sw.js` — Service Worker（`CACHE_NAME = 'bebomane-rules-vNN'`）
 - `manifest.json`, `icon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` — PWAアイコン・マニフェスト
 - `README.md`, `GEMINI.md` — ドキュメント（実行時には読み込まれない）

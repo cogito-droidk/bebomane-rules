@@ -6,16 +6,16 @@
   <meta name="theme-color" content="#1B5E20">
   <meta name="color-scheme" content="light dark">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
-  <meta name="description" content="少年野球・初心者向けの野球ルール・実戦連係・審判メカニクスをアニメーション付き2D/3D図解でわかりやすく解説（全82項目）。">
+  <meta name="description" content="少年野球・初心者向けの野球ルール・実戦連係・審判メカニクスをアニメーション付き2D/3D図解でわかりやすく解説（9人カバーリング図解・簡易作戦盤つき）。">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="野球ルール図解">
   <title>野球ルール図解｜ベボマネ</title>
   <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=58">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=59">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=58">
-  <script src="theme-init.js?v=58"></script>
+  <link rel="stylesheet" href="style.css?v=59">
+  <script src="theme-init.js?v=59"></script>
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -28,7 +28,7 @@
             <div class="title-block">
               <div class="app-title-row">
                 <h1 class="app-title">野球ルール図解</h1>
-                <span class="app-version-chip" aria-label="バージョン v58">v58</span>
+                <span class="app-version-chip" aria-label="バージョン v59">v59</span>
               </div>
               <p id="topic-count" class="app-subtitle">読み込み中...</p>
             </div>
@@ -61,6 +61,10 @@
           <button id="btn-clear-active" type="button">解除 ✕</button>
         </div>
         <div class="quick-actions-row">
+          <button id="btn-cover" class="quick-action-btn quick-cover" type="button" title="打球1タップで9人全員のカバーリング矢印を表示" aria-label="カバーリング図解">
+            <span>🧭</span>
+            <span>カバーリング</span>
+          </button>
           <button id="btn-board" class="quick-action-btn quick-board" type="button" title="簡易作戦盤を開く" aria-label="簡易作戦盤">
             <span>📋</span>
             <span>簡易作戦盤</span>
@@ -289,6 +293,58 @@
         </div>
       </main>
     </section>
+
+    <!-- 9人全員のカバーリング矢印マップ画面 -->
+    <section id="cover-view" class="view hidden">
+      <header class="top-bar">
+        <div class="top-bar-inner">
+          <button id="btn-cover-back" class="icon-btn" type="button" aria-label="一覧へ戻る">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <h2 class="detail-title">9人カバーリング図解</h2>
+        </div>
+      </header>
+
+      <main class="cover-body">
+        <div class="cover-card">
+          <div class="cover-group-label">① 場面＆打球を1タップ（グラウンド上の黄色マーカーからも直接タップOK）</div>
+          <div id="cover-preset-chips" class="cover-chips"></div>
+        </div>
+
+        <div class="cover-layout">
+          <div class="cover-visual-col">
+            <div class="cover-card cover-canvas-panel">
+              <div class="cover-canvas-wrap">
+                <canvas id="cover-canvas"></canvas>
+                <div id="cover-canvas-badge" class="cover-badge-tl"></div>
+                <div class="cover-hint-tr">打球エリア直接タップOK</div>
+              </div>
+
+              <div class="cover-legend-bar">
+                <span class="cover-leg-item"><span class="cover-leg-dot cover-dot-field"></span>捕球</span>
+                <span class="cover-leg-item"><span class="cover-leg-dot cover-dot-cut"></span>中継・カット</span>
+                <span class="cover-leg-item"><span class="cover-leg-dot cover-dot-base"></span>ベースカバー</span>
+                <span class="cover-leg-item"><span class="cover-leg-dash"></span>バックアップ</span>
+              </div>
+
+              <div class="cover-ctrl-bar">
+                <button id="btn-cover-play" class="ctrl-btn ctrl-primary" type="button">▶ 9人の動きを再生</button>
+                <button id="btn-cover-board" class="ctrl-btn" type="button">📋 矢印マップ固定</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cover-info-col">
+            <div class="cover-card">
+              <div class="cover-group-label">② 自分のポジションだけ強調（練習前の確認に便利）</div>
+              <div id="cover-pos-filter" class="cover-pos-filter"></div>
+              <div id="cover-focus-banner" class="cover-focus-banner"></div>
+              <div id="cover-roles-grid" class="cover-roles-grid"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
   </div>
 
   <!-- ミニクイズモーダル -->
@@ -464,6 +520,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=58"></script>
+  <script src="app.js?v=59"></script>
 </body>
 </html>

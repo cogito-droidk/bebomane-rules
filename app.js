@@ -542,6 +542,10 @@
       history.pushState({ topicId }, '', `#${topicId}`);
     }
 
+    if (typeof stopCoverAnim === 'function') stopCoverAnim();
+    coverOpen = false;
+    const cvView = $('cover-view');
+    if (cvView) cvView.classList.add('hidden');
     $('list-view').classList.add('hidden');
     $('detail-view').classList.remove('hidden');
     window.scrollTo(0, 0);
@@ -3961,6 +3965,8 @@
     });
 
     window.addEventListener('popstate', () => {
+      if (location.hash === '#covering') { openCover(false); return; }
+      if (coverOpen) { closeCover(true); return; }
       if (location.hash === '#board') { openBoard(false); return; }
       if (boardOpen) { closeBoard(true); return; }
       const hashId = location.hash.replace(/^#/, '');
@@ -3973,6 +3979,7 @@
 
     window.addEventListener('resize', () => {
       if (currentTopic) drawRuleCanvas();
+      if (coverOpen) drawCoverCanvas();
     });
   }
 
@@ -4442,6 +4449,10 @@
 
   function openBoard(pushHash = true) {
     stopAnimation();
+    if (typeof stopCoverAnim === 'function') stopCoverAnim();
+    coverOpen = false;
+    const cvView = $('cover-view');
+    if (cvView) cvView.classList.add('hidden');
     boardOpen = true;
     $('list-view').classList.add('hidden');
     $('detail-view').classList.add('hidden');
@@ -6179,6 +6190,7 @@ function generateQrMatrix(text) {
   async function init() {
     bindExtraEvents();
     bindBoardEvents();
+    bindCoverEvents();
     bindQrEvents();
     initSecretGames();
     initTheme();
@@ -6190,7 +6202,9 @@ function generateQrMatrix(text) {
       renderTopicList();
 
       const initialHash = location.hash.replace(/^#/, '');
-      if (initialHash === 'board') {
+      if (initialHash === 'covering') {
+        openCover(false);
+      } else if (initialHash === 'board') {
         openBoard(false);
       } else if (initialHash && catalog.topics.some((t) => t.id === initialHash)) {
         openTopic(initialHash, false);
@@ -6642,6 +6656,697 @@ function generateQrMatrix(text) {
     }
   }
   bindScorebookCheatsheet();
+
+  // --- 打球1タップ「9人全員のカバーリング矢印マップ」 ---
+  let coverOpen = false;
+  let coverPresetIdx = 0;
+  let coverFocusPos = 'ALL';
+  let coverMode = 'BOARD'; // 'BOARD' | 'ANIM'
+  let coverAnimT = 1;
+  let coverRafId = null;
+  let coverLastTs = 0;
+
+  const COVER_ROLE_META = {
+    FIELD: { label: '捕球', color: '#ef4444', dash: false },
+    CUT:   { label: '中継・カット', color: '#f59e0b', dash: false },
+    BASE:  { label: 'ベースカバー', color: '#3b82f6', dash: false },
+    BACK:  { label: 'バックアップ', color: '#22c55e', dash: true }
+  };
+
+  const COVER_HOME_POS = {
+    p:    { num: 1, short: '投', name: '投手',   x: 0.50, y: 0.60 },
+    c:    { num: 2, short: '捕', name: '捕手',   x: 0.50, y: 0.90 },
+    '1b': { num: 3, short: '一', name: '一塁手', x: 0.75, y: 0.50 },
+    '2b': { num: 4, short: '二', name: '二塁手', x: 0.63, y: 0.41 },
+    '3b': { num: 5, short: '三', name: '三塁手', x: 0.25, y: 0.50 },
+    ss:   { num: 6, short: '遊', name: '遊撃手', x: 0.37, y: 0.41 },
+    lf:   { num: 7, short: '左', name: '左翼手', x: 0.19, y: 0.22 },
+    cf:   { num: 8, short: '中', name: '中堅手', x: 0.50, y: 0.14 },
+    rf:   { num: 9, short: '右', name: '右翼手', x: 0.81, y: 0.22 }
+  };
+
+  const COVER_PRESETS = [
+    {
+      id: 'r1_lf',
+      chip: '1塁・レフト前',
+      badge: '走者1塁 × レフト前ヒット',
+      hitZone: { x: 0.21, y: 0.27, label: '左前' },
+      summary: '1塁走者の三塁進塁を止める隊形！遊撃手が一直線でカット、投手は三塁の後方バックアップへ全力ダッシュします。',
+      ballTo: { x: 0.21, y: 0.27 },
+      runners: [
+        { label: '走1', from: { x: 0.76, y: 0.58 }, via: { x: 0.50, y: 0.34 }, to: { x: 0.24, y: 0.58 } },
+        { label: '打',  from: { x: 0.44, y: 0.84 }, to: { x: 0.76, y: 0.58 } }
+      ],
+      moves: {
+        lf:   { role: 'FIELD', to: { x: 0.22, y: 0.29 }, text: '前へ突っ込んで捕球→遊撃手（三塁ライン）へ低く送球' },
+        ss:   { role: 'CUT',   to: { x: 0.23, y: 0.44 }, text: '左翼手と三塁を結ぶ一直線上に入ってカット役' },
+        '3b': { role: 'BASE',  to: { x: 0.24, y: 0.58 }, text: '三塁ベースに入って送球を待ちタッチに備える' },
+        '2b': { role: 'BASE',  to: { x: 0.50, y: 0.34 }, text: '二塁ベースに入り打者走者の二塁狙いを牽制' },
+        '1b': { role: 'BASE',  to: { x: 0.75, y: 0.58 }, text: '一塁付近で打者走者の触塁とオーバーランを監視' },
+        c:    { role: 'BASE',  to: { x: 0.50, y: 0.85 }, text: '本塁を守りながら全体を見て声で送球指示' },
+        p:    { role: 'BACK',  to: { x: 0.14, y: 0.69 }, text: '三塁送球の延長線上（三塁後方）へ全力バックアップ！' },
+        cf:   { role: 'BACK',  to: { x: 0.20, y: 0.13 }, text: '左翼手の後逸に備えてレフト後方へ全力カバー' },
+        rf:   { role: 'BACK',  to: { x: 0.68, y: 0.35 }, text: '一・二塁方向への送球逸れに備えて内野寄りへ詰める' }
+      }
+    },
+    {
+      id: 'r1_cf',
+      chip: '1塁・センター前',
+      badge: '走者1塁 × センター前ヒット',
+      hitZone: { x: 0.50, y: 0.21, label: '中前' },
+      summary: 'センター前ヒットでは遊撃手が三塁ラインのカット、両翼（左翼手・右翼手）がセンターの後逸カバー、投手が三塁後方へ走ります。',
+      ballTo: { x: 0.50, y: 0.21 },
+      runners: [
+        { label: '走1', from: { x: 0.76, y: 0.58 }, via: { x: 0.50, y: 0.34 }, to: { x: 0.24, y: 0.58 } },
+        { label: '打',  from: { x: 0.44, y: 0.84 }, to: { x: 0.76, y: 0.58 } }
+      ],
+      moves: {
+        cf:   { role: 'FIELD', to: { x: 0.50, y: 0.22 }, text: '正面で素早く捕球→遊撃手越しに三塁へ低く送球' },
+        ss:   { role: 'CUT',   to: { x: 0.36, y: 0.41 }, text: '中堅手と三塁の一直線上でカット＆声掛け' },
+        '3b': { role: 'BASE',  to: { x: 0.24, y: 0.58 }, text: '三塁ベースへ入り1塁走者を待つ' },
+        '2b': { role: 'BASE',  to: { x: 0.50, y: 0.34 }, text: '二塁ベースカバーで打者走者を釘付け' },
+        '1b': { role: 'BASE',  to: { x: 0.75, y: 0.58 }, text: '一塁ベース付近で打者走者の動きを確認' },
+        c:    { role: 'BASE',  to: { x: 0.50, y: 0.85 }, text: '本塁ベースを守り全体に送球先を指示' },
+        p:    { role: 'BACK',  to: { x: 0.14, y: 0.67 }, text: '三塁送球の延長線上（三塁後方）へバックアップ' },
+        lf:   { role: 'BACK',  to: { x: 0.36, y: 0.14 }, text: '中堅手の左後ろへ走って後逸を止める' },
+        rf:   { role: 'BACK',  to: { x: 0.64, y: 0.14 }, text: '中堅手の右後ろへ走って打球逸れをカバー' }
+      }
+    },
+    {
+      id: 'r2_rf',
+      chip: '2塁・ライト前（本塁）',
+      badge: '走者2塁 × ライト前ヒット（本塁勝負）',
+      hitZone: { x: 0.79, y: 0.27, label: '右前' },
+      summary: '2塁走者の生還を阻止する本塁勝負！一塁手がライト〜本塁の一直線でカット、投手は本塁の後ろへ全力バックアップ！',
+      ballTo: { x: 0.79, y: 0.27 },
+      runners: [
+        { label: '走2', from: { x: 0.34, y: 0.37 }, via: { x: 0.24, y: 0.58 }, to: { x: 0.50, y: 0.84 } },
+        { label: '打',  from: { x: 0.44, y: 0.84 }, to: { x: 0.75, y: 0.57 } }
+      ],
+      moves: {
+        rf:   { role: 'FIELD', to: { x: 0.78, y: 0.29 }, text: '前へ詰めて捕球→一塁手（カット役）の頭上へ本塁送球' },
+        '1b': { role: 'CUT',   to: { x: 0.62, y: 0.60 }, text: '右翼手と本塁の一直線上へ移動！捕手の声でスルー／カット' },
+        c:    { role: 'BASE',  to: { x: 0.50, y: 0.84 }, text: '本塁を守り「スルー！」「カット、二塁！」と叫ぶ' },
+        '2b': { role: 'BASE',  to: { x: 0.76, y: 0.58 }, text: '一塁手がカットへ出た空きの一塁ベースをカバー' },
+        ss:   { role: 'BASE',  to: { x: 0.50, y: 0.34 }, text: '二塁ベースに入り「カット・二塁」の送球に備える' },
+        '3b': { role: 'BASE',  to: { x: 0.24, y: 0.58 }, text: '三塁ベースに入って走者の触塁・飛び出しを確認' },
+        p:    { role: 'BACK',  to: { x: 0.44, y: 0.94 }, text: '本塁送球の延長線上（捕手の後ろ）へ全力バックアップ！' },
+        cf:   { role: 'BACK',  to: { x: 0.79, y: 0.13 }, text: '右翼手の後ろへ全力カバー（抜けると長打になる）' },
+        lf:   { role: 'BACK',  to: { x: 0.20, y: 0.48 }, text: '三塁後方へ詰めて送球乱れに備える' }
+      }
+    },
+    {
+      id: 'r0_ss',
+      chip: '走者なし・ショートゴロ',
+      badge: '走者なし × ショートゴロ（一塁送球）',
+      hitZone: { x: 0.36, y: 0.43, label: '遊ゴロ' },
+      summary: '内野ゴロでも捕る人以外の8人は全員動く！特に右翼手と捕手の一塁後方バックアップが少年野球では超重要。',
+      ballTo: { x: 0.36, y: 0.43 },
+      runners: [
+        { label: '打', from: { x: 0.44, y: 0.84 }, to: { x: 0.73, y: 0.61 } }
+      ],
+      moves: {
+        ss:   { role: 'FIELD', to: { x: 0.36, y: 0.44 }, text: '正面で捕球して一塁ベースへ正確に送球' },
+        '1b': { role: 'BASE',  to: { x: 0.76, y: 0.58 }, text: '一塁ベースに入って送球をキャッチしアウト！' },
+        '2b': { role: 'BASE',  to: { x: 0.50, y: 0.34 }, text: '一塁悪送球に備えて二塁ベースカバーへ入る' },
+        '3b': { role: 'BACK',  to: { x: 0.29, y: 0.47 }, text: '三遊間寄りの打球を警戒しつつ三塁付近をケア' },
+        p:    { role: 'BACK',  to: { x: 0.60, y: 0.62 }, text: '一塁送球ラインを邪魔せず一塁側へバックアップ' },
+        c:    { role: 'BACK',  to: { x: 0.80, y: 0.69 }, text: '一塁線の後ろへ全力で走り悪送球のカバーに入る！' },
+        rf:   { role: 'BACK',  to: { x: 0.88, y: 0.55 }, text: '一塁送球の延長線上（一塁後方）へ全力バックアップ！' },
+        lf:   { role: 'BACK',  to: { x: 0.30, y: 0.28 }, text: '遊撃手の後逸に備えてショート後方へ詰める' },
+        cf:   { role: 'BACK',  to: { x: 0.44, y: 0.24 }, text: 'センター前へ抜けた場合に備えて遊撃〜二塁後方へ詰める' }
+      }
+    },
+    {
+      id: 'r12_lc',
+      chip: '1・2塁・左中間長打',
+      badge: '走者1・2塁 × 左中間長打（ダブルカット）',
+      hitZone: { x: 0.33, y: 0.12, label: '左中間' },
+      summary: '深い長打は遊撃手・二塁手の縦ダブルカット！空いた二塁は一塁手がカバー、投手は本塁の後ろへ走ります。',
+      ballTo: { x: 0.33, y: 0.12 },
+      runners: [
+        { label: '走2', from: { x: 0.34, y: 0.37 }, via: { x: 0.24, y: 0.58 }, to: { x: 0.50, y: 0.84 } },
+        { label: '走1', from: { x: 0.76, y: 0.58 }, via: { x: 0.50, y: 0.34 }, to: { x: 0.24, y: 0.58 } },
+        { label: '打',  from: { x: 0.44, y: 0.84 }, via: { x: 0.76, y: 0.58 }, to: { x: 0.54, y: 0.38 } }
+      ],
+      moves: {
+        lf:   { role: 'FIELD', to: { x: 0.32, y: 0.12 }, text: 'フェンス際で捕球→縦に並んだ遊撃手へ強く返球' },
+        cf:   { role: 'BACK',  to: { x: 0.40, y: 0.11 }, text: '左翼手の後ろへ全力カバー（クッション処理も備える）' },
+        ss:   { role: 'CUT',   to: { x: 0.38, y: 0.36 }, text: '第1カット（外野寄り）として一直線上で送球を受ける' },
+        '2b': { role: 'CUT',   to: { x: 0.43, y: 0.54 }, text: '第2カット（内野寄り）で縦並び＆方向指示・後逸カバー' },
+        '3b': { role: 'BASE',  to: { x: 0.24, y: 0.58 }, text: '三塁ベースに入り1塁走者の三塁到達に備える' },
+        '1b': { role: 'BASE',  to: { x: 0.50, y: 0.34 }, text: '二遊間が中継へ出た空きの二塁ベースをカバー！' },
+        c:    { role: 'BASE',  to: { x: 0.50, y: 0.84 }, text: '本塁を守り中継役へ「ホーム！」「三塁！」と指示' },
+        p:    { role: 'BACK',  to: { x: 0.55, y: 0.94 }, text: '本塁後方（または三塁後方）へ全力バックアップ' },
+        rf:   { role: 'BACK',  to: { x: 0.68, y: 0.38 }, text: '二塁・一塁の送球乱れに備えて内野寄りへ詰める' }
+      }
+    },
+    {
+      id: 'r1_bunt',
+      chip: '1塁・送りバント',
+      badge: '走者1塁 × 一塁線送りバント',
+      hitZone: { x: 0.62, y: 0.72, label: 'バント' },
+      summary: '一塁線へのバントは一塁手・投手が前へチャージ！空いた一塁は二塁手がカバーし、遊撃手が二塁、三塁手が三塁を守ります。',
+      ballTo: { x: 0.62, y: 0.72 },
+      runners: [
+        { label: '走1', from: { x: 0.76, y: 0.58 }, to: { x: 0.50, y: 0.34 } },
+        { label: '打',  from: { x: 0.44, y: 0.84 }, to: { x: 0.72, y: 0.62 } }
+      ],
+      moves: {
+        '1b': { role: 'FIELD', to: { x: 0.62, y: 0.71 }, text: '打球へ素早く突っ込み捕球→カバーに入った二塁手へ送球' },
+        p:    { role: 'BACK',  to: { x: 0.56, y: 0.70 }, text: '一塁線寄りへ詰めつつ一塁手が捕ったら邪魔せずカバー' },
+        '2b': { role: 'BASE',  to: { x: 0.76, y: 0.58 }, text: '空いた一塁ベースへ全力で入り打者走者をアウトにする！' },
+        ss:   { role: 'BASE',  to: { x: 0.50, y: 0.34 }, text: '二塁ベースカバーに入り1塁走者のオーバーランを警戒' },
+        '3b': { role: 'BASE',  to: { x: 0.24, y: 0.58 }, text: '三塁ベースを守り1塁走者の三塁進塁（好走塁）を阻止' },
+        c:    { role: 'BASE',  to: { x: 0.50, y: 0.84 }, text: '本塁付近で「ファースト！」と大きく送球先を指示' },
+        rf:   { role: 'BACK',  to: { x: 0.86, y: 0.50 }, text: '一塁送球の延長線上（一塁後方）へ全力バックアップ！' },
+        cf:   { role: 'BACK',  to: { x: 0.50, y: 0.25 }, text: '二塁方向への送球逸れに備えて二塁後方へ詰める' },
+        lf:   { role: 'BACK',  to: { x: 0.20, y: 0.46 }, text: '三塁ベース後方へ詰めて走者の三塁狙いに備える' }
+      }
+    },
+    {
+      id: 'r0_1b',
+      chip: '走者なし・一塁ゴロ',
+      badge: '走者なし × ファーストゴロ（投手一塁カバー）',
+      hitZone: { x: 0.70, y: 0.48, label: '一ゴロ' },
+      summary: '一塁手がベースから離れて捕球したら、投手が一塁ベースカバーへ一直線にダッシュ！右翼手と捕手は一塁後方へバックアップします。',
+      ballTo: { x: 0.70, y: 0.48 },
+      runners: [
+        { label: '打', from: { x: 0.44, y: 0.84 }, to: { x: 0.72, y: 0.62 } }
+      ],
+      moves: {
+        '1b': { role: 'FIELD', to: { x: 0.69, y: 0.48 }, text: '打球を捕球し、ベースカバーに来た投手へふわっとトス送球' },
+        p:    { role: 'BASE',  to: { x: 0.76, y: 0.58 }, text: '一塁線沿いへ弧を描いて走り、一塁ベースカバーで捕球！' },
+        '2b': { role: 'BACK',  to: { x: 0.60, y: 0.38 }, text: '一塁手が弾いた打球のカバー＆二塁付近をケア' },
+        ss:   { role: 'BASE',  to: { x: 0.50, y: 0.34 }, text: '悪送球に備えて二塁ベースカバーへ入る' },
+        '3b': { role: 'BASE',  to: { x: 0.24, y: 0.58 }, text: '三塁ベース付近を守り全体の動きを確認' },
+        c:    { role: 'BACK',  to: { x: 0.80, y: 0.70 }, text: '一塁線の後方へ全力で走りトス逸れをバックアップ！' },
+        rf:   { role: 'BACK',  to: { x: 0.85, y: 0.44 }, text: '一塁手・二塁手の後ろ（ライト線寄り）へ全力カバー' },
+        cf:   { role: 'BACK',  to: { x: 0.56, y: 0.24 }, text: '二塁後方へ詰めて送球乱れに備える' },
+        lf:   { role: 'BACK',  to: { x: 0.24, y: 0.35 }, text: '三塁・遊撃方向へ少し詰めて次のプレーに備える' }
+      }
+    }
+  ];
+
+  function stopCoverAnim() {
+    if (coverRafId) {
+      cancelAnimationFrame(coverRafId);
+      coverRafId = null;
+    }
+  }
+
+  function updateCoverModeButtons() {
+    const playBtn = $('btn-cover-play');
+    const boardBtn = $('btn-cover-board');
+    if (playBtn) playBtn.classList.toggle('ctrl-primary', coverMode === 'ANIM');
+    if (boardBtn) boardBtn.classList.toggle('ctrl-primary', coverMode === 'BOARD');
+  }
+
+  function renderCoverChips() {
+    const wrap = $('cover-preset-chips');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    COVER_PRESETS.forEach((pr, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cover-chip' + (idx === coverPresetIdx ? ' active' : '');
+      b.textContent = pr.chip;
+      b.addEventListener('click', () => selectCoverPreset(idx, true));
+      wrap.appendChild(b);
+    });
+  }
+
+  function renderCoverPosFilter() {
+    const wrap = $('cover-pos-filter');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    const items = [{ id: 'ALL', label: '全員(9人)' }].concat(
+      Object.entries(COVER_HOME_POS).map(([id, hp]) => ({ id, label: `${hp.num}${hp.short}` }))
+    );
+    items.forEach((it) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cover-pos-btn' + (coverFocusPos === it.id ? ' active' : '');
+      b.textContent = it.label;
+      b.addEventListener('click', () => {
+        coverFocusPos = it.id;
+        renderCoverPosFilter();
+        renderCoverRoles();
+        drawCoverCanvas();
+      });
+      wrap.appendChild(b);
+    });
+  }
+
+  function renderCoverRoles() {
+    const pr = COVER_PRESETS[coverPresetIdx];
+    const badge = $('cover-canvas-badge');
+    if (badge) badge.textContent = pr.badge;
+
+    const banner = $('cover-focus-banner');
+    if (banner) {
+      if (coverFocusPos === 'ALL') {
+        banner.innerHTML = `<strong>全体ポイント：</strong>${escapeHtml(pr.summary)}`;
+      } else {
+        const hp = COVER_HOME_POS[coverFocusPos];
+        const mv = pr.moves[coverFocusPos];
+        const rm = COVER_ROLE_META[mv.role];
+        banner.innerHTML = `<strong>${hp.num} ${escapeHtml(hp.name)}【${escapeHtml(rm.label)}】：</strong>${escapeHtml(mv.text)}`;
+      }
+    }
+
+    const grid = $('cover-roles-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    Object.entries(COVER_HOME_POS).forEach(([id, hp]) => {
+      const mv = pr.moves[id];
+      const rm = COVER_ROLE_META[mv.role];
+      const card = document.createElement('div');
+      card.className = 'cover-role-card' + (coverFocusPos === id ? ' active' : '');
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.innerHTML =
+        `<div class="cover-role-head">` +
+          `<span>${hp.num} ${escapeHtml(hp.name)}</span>` +
+          `<span class="cover-role-tag" style="background:${rm.color}">${escapeHtml(rm.label)}</span>` +
+        `</div>` +
+        `<div class="cover-role-desc">${escapeHtml(mv.text)}</div>`;
+      const toggleFocus = () => {
+        coverFocusPos = (coverFocusPos === id) ? 'ALL' : id;
+        renderCoverPosFilter();
+        renderCoverRoles();
+        drawCoverCanvas();
+      };
+      card.addEventListener('click', toggleFocus);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleFocus();
+        }
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  function startCoverAnimLoop() {
+    stopCoverAnim();
+    coverLastTs = performance.now();
+    const tick = (now) => {
+      if (!coverOpen || coverMode !== 'ANIM') {
+        coverRafId = null;
+        return;
+      }
+      const dt = Math.min(0.05, (now - coverLastTs) / 1000);
+      coverLastTs = now;
+      coverAnimT += dt / 1.35;
+      drawCoverCanvas();
+      if (coverAnimT < 1.05) {
+        coverRafId = requestAnimationFrame(tick);
+      } else {
+        coverAnimT = 1;
+        drawCoverCanvas();
+        coverRafId = null;
+      }
+    };
+    coverRafId = requestAnimationFrame(tick);
+  }
+
+  function selectCoverPreset(idx, startAnim = true) {
+    coverPresetIdx = idx;
+    if (startAnim) {
+      coverMode = 'ANIM';
+      coverAnimT = 0;
+    } else {
+      coverMode = 'BOARD';
+      coverAnimT = 1;
+    }
+    renderCoverChips();
+    renderCoverRoles();
+    updateCoverModeButtons();
+    drawCoverCanvas();
+    if (coverMode === 'ANIM') startCoverAnimLoop();
+    else stopCoverAnim();
+  }
+
+  function drawCoverArrow(ctx, x1, y1, x2, y2, color, width, dashed, alpha, endOffset, startOffset) {
+    const totalDist = Math.hypot(x2 - x1, y2 - y1);
+    if (totalDist < 6) return;
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    const ux = Math.cos(ang);
+    const uy = Math.sin(ang);
+
+    const tipDist = totalDist - endOffset;
+    if (tipDist <= startOffset + 2) return;
+
+    const sx = x1 + ux * startOffset;
+    const sy = y1 + uy * startOffset;
+    const tx = x1 + ux * tipDist;
+    const ty = y1 + uy * tipDist;
+
+    const head = Math.max(8, width * 3.2);
+    const shaftEndDist = Math.max(startOffset, tipDist - head * 0.72);
+    const ex = x1 + ux * shaftEndDist;
+    const ey = y1 + uy * shaftEndDist;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    if (shaftEndDist > startOffset + 1) {
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.42)';
+      ctx.lineWidth = width + 2;
+      ctx.lineCap = 'round';
+      if (dashed) ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(tx, ty);
+    ctx.lineTo(tx - head * Math.cos(ang - 0.48), ty - head * Math.sin(ang - 0.48));
+    ctx.lineTo(tx - head * Math.cos(ang + 0.48), ty - head * Math.sin(ang + 0.48));
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.lineWidth = 1.1;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawCoverCanvas() {
+    const canvas = $('cover-canvas');
+    if (!canvas || !coverOpen) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = rect.width;
+    const h = rect.height;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const scale = w / 360;
+    const toPx = (pt) => ({ x: pt.x * w, y: pt.y * h });
+    const lerpVal = (a, b, t) => a + (b - a) * t;
+    const eased = coverMode === 'BOARD' ? 1 : (1 - Math.pow(1 - Math.min(1, coverAnimT), 3));
+    const pr = COVER_PRESETS[coverPresetIdx];
+
+    // Field background
+    const home = toPx({ x: 0.50, y: 0.84 });
+    const first = toPx({ x: 0.76, y: 0.58 });
+    const second = toPx({ x: 0.50, y: 0.34 });
+    const third = toPx({ x: 0.24, y: 0.58 });
+
+    ctx.fillStyle = '#1b4332';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.beginPath();
+    ctx.moveTo(home.x, home.y);
+    ctx.lineTo(w * 0.04, h * 0.36);
+    ctx.quadraticCurveTo(w * 0.50, h * 0.01, w * 0.96, h * 0.36);
+    ctx.closePath();
+    ctx.fillStyle = '#2d6a4f';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(w * 0.50, h * 0.58, w * 0.30, 0, Math.PI * 2);
+    ctx.fillStyle = '#c9935b';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(home.x, home.y - h * 0.06);
+    ctx.lineTo(first.x - w * 0.05, first.y);
+    ctx.lineTo(second.x, second.y + h * 0.05);
+    ctx.lineTo(third.x + w * 0.05, third.y);
+    ctx.closePath();
+    ctx.fillStyle = '#2d6a4f';
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.lineWidth = 1.6 * scale;
+    ctx.beginPath();
+    ctx.moveTo(home.x, home.y); ctx.lineTo(w * 0.04, h * 0.36);
+    ctx.moveTo(home.x, home.y); ctx.lineTo(w * 0.96, h * 0.36);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 1.2 * scale;
+    ctx.beginPath();
+    ctx.moveTo(home.x, home.y); ctx.lineTo(first.x, first.y);
+    ctx.lineTo(second.x, second.y); ctx.lineTo(third.x, third.y);
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.fillStyle = '#b98149';
+    ctx.beginPath(); ctx.arc(w * 0.50, h * 0.60, 7 * scale, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    [first, second, third].forEach((b) => {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-4.5 * scale, -4.5 * scale, 9 * scale, 9 * scale);
+      ctx.restore();
+    });
+    ctx.beginPath();
+    ctx.moveTo(home.x, home.y + 4 * scale);
+    ctx.lineTo(home.x - 4.5 * scale, home.y);
+    ctx.lineTo(home.x - 4.5 * scale, home.y - 4 * scale);
+    ctx.lineTo(home.x + 4.5 * scale, home.y - 4 * scale);
+    ctx.lineTo(home.x + 4.5 * scale, home.y);
+    ctx.closePath();
+    ctx.fill();
+
+    // Direct-tap hit zone markers
+    COVER_PRESETS.forEach((item, i) => {
+      const hp = toPx(item.hitZone);
+      const isAct = i === coverPresetIdx;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(hp.x, hp.y, (isAct ? 13 : 10) * scale, 0, Math.PI * 2);
+      ctx.fillStyle = isAct ? 'rgba(250, 204, 21, 0.30)' : 'rgba(255, 255, 255, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = isAct ? '#facc15' : 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = (isAct ? 2 : 1.2) * scale;
+      ctx.setLineDash(isAct ? [] : [3, 2]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = isAct ? '#fef08a' : 'rgba(255,255,255,0.88)';
+      ctx.font = `bold ${7.2 * scale}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(item.hitZone.label, hp.x, hp.y);
+      ctx.restore();
+    });
+
+    // Batted ball trajectory
+    const ballEnd = toPx(pr.ballTo);
+    const ballT = Math.min(1, eased * 1.6);
+    const ballCur = { x: lerpVal(home.x, ballEnd.x, ballT), y: lerpVal(home.y, ballEnd.y, ballT) };
+    ctx.save();
+    ctx.strokeStyle = '#fb923c';
+    ctx.lineWidth = 2.6 * scale;
+    ctx.beginPath();
+    ctx.moveTo(home.x, home.y);
+    ctx.lineTo(ballCur.x, ballCur.y);
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#ea580c';
+    ctx.lineWidth = 1.6 * scale;
+    ctx.beginPath(); ctx.arc(ballCur.x, ballCur.y, 4.5 * scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Runners
+    pr.runners.forEach((rn) => {
+      const p0 = toPx(rn.from);
+      const p2 = toPx(rn.to);
+      let cur;
+      if (rn.via) {
+        const p1 = toPx(rn.via);
+        if (eased < 0.5) {
+          const k = eased / 0.5;
+          cur = { x: lerpVal(p0.x, p1.x, k), y: lerpVal(p0.y, p1.y, k) };
+        } else {
+          const k = (eased - 0.5) / 0.5;
+          cur = { x: lerpVal(p1.x, p2.x, k), y: lerpVal(p1.y, p2.y, k) };
+        }
+      } else {
+        cur = { x: lerpVal(p0.x, p2.x, eased), y: lerpVal(p0.y, p2.y, eased) };
+      }
+      ctx.save();
+      ctx.globalAlpha = coverFocusPos === 'ALL' ? 0.92 : 0.42;
+      ctx.fillStyle = '#f97316';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5 * scale;
+      ctx.beginPath(); ctx.arc(cur.x, cur.y, 8 * scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold ${7.5 * scale}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(rn.label, cur.x, cur.y);
+      ctx.restore();
+    });
+
+    // Draw 9 fielders in two passes (focused fielder last on top)
+    const ordered = Object.entries(COVER_HOME_POS).sort(([a], [b]) => {
+      if (a === coverFocusPos) return 1;
+      if (b === coverFocusPos) return -1;
+      return 0;
+    });
+
+    // Pass 1: ghost start positions + destination arrows
+    ordered.forEach(([id, hp]) => {
+      const mv = pr.moves[id];
+      const rm = COVER_ROLE_META[mv.role];
+      const isFocused = coverFocusPos === 'ALL' || coverFocusPos === id;
+      const alpha = isFocused ? 1.0 : 0.20;
+      const r = (coverFocusPos === id ? 11.0 : 9.0) * scale;
+
+      const pStart = toPx(hp);
+      const pEnd = toPx(mv.to);
+      const pCur = { x: lerpVal(pStart.x, pEnd.x, eased), y: lerpVal(pStart.y, pEnd.y, eased) };
+
+      if (Math.hypot(pEnd.x - pStart.x, pEnd.y - pStart.y) > 6) {
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.52;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.2 * scale;
+        ctx.setLineDash([2, 2]);
+        ctx.beginPath(); ctx.arc(pStart.x, pStart.y, 5.5 * scale, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
+      const arrowTarget = coverMode === 'BOARD' ? pEnd : pCur;
+      drawCoverArrow(
+        ctx, pStart.x, pStart.y, arrowTarget.x, arrowTarget.y,
+        rm.color, (coverFocusPos === id ? 3.4 : 2.3) * scale, rm.dash, alpha,
+        r + 1.6 * scale, 4.0 * scale
+      );
+    });
+
+    // Pass 2: player circles at current position
+    ordered.forEach(([id, hp]) => {
+      const mv = pr.moves[id];
+      const rm = COVER_ROLE_META[mv.role];
+      const isFocused = coverFocusPos === 'ALL' || coverFocusPos === id;
+      const alpha = isFocused ? 1.0 : 0.20;
+      const r = (coverFocusPos === id ? 11.0 : 9.0) * scale;
+
+      const pStart = toPx(hp);
+      const pEnd = toPx(mv.to);
+      const pCur = { x: lerpVal(pStart.x, pEnd.x, eased), y: lerpVal(pStart.y, pEnd.y, eased) };
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = rm.color;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = (coverFocusPos === id ? 2.4 : 1.7) * scale;
+      ctx.beginPath(); ctx.arc(pCur.x, pCur.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold ${8.0 * scale}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(hp.short, pCur.x, pCur.y);
+      ctx.restore();
+    });
+  }
+
+  function openCover(pushHash = true) {
+    stopAnimation();
+    boardOpen = false;
+    coverOpen = true;
+    $('list-view').classList.add('hidden');
+    $('detail-view').classList.add('hidden');
+    $('board-view').classList.add('hidden');
+    $('cover-view').classList.remove('hidden');
+
+    renderCoverChips();
+    renderCoverPosFilter();
+    renderCoverRoles();
+    updateCoverModeButtons();
+
+    if (pushHash && location.hash !== '#covering') {
+      history.pushState({ cover: true }, '', '#covering');
+    }
+    window.scrollTo(0, 0);
+    requestAnimationFrame(drawCoverCanvas);
+    setTimeout(drawCoverCanvas, 60);
+    if (coverMode === 'ANIM') startCoverAnimLoop();
+  }
+
+  function closeCover(fromPopState = false) {
+    stopCoverAnim();
+    coverOpen = false;
+    $('cover-view').classList.add('hidden');
+    $('list-view').classList.remove('hidden');
+    if (!fromPopState && location.hash === '#covering') {
+      history.pushState({}, '', location.pathname + location.search);
+    }
+  }
+
+  function bindCoverEvents() {
+    const openBtn = $('btn-cover');
+    const backBtn = $('btn-cover-back');
+    const playBtn = $('btn-cover-play');
+    const boardBtn = $('btn-cover-board');
+    const canvas = $('cover-canvas');
+
+    if (openBtn) openBtn.addEventListener('click', () => openCover(true));
+    if (backBtn) backBtn.addEventListener('click', () => closeCover(false));
+
+    if (playBtn) {
+      playBtn.addEventListener('click', () => {
+        coverMode = 'ANIM';
+        coverAnimT = 0;
+        updateCoverModeButtons();
+        startCoverAnimLoop();
+      });
+    }
+    if (boardBtn) {
+      boardBtn.addEventListener('click', () => {
+        stopCoverAnim();
+        coverMode = 'BOARD';
+        coverAnimT = 1;
+        updateCoverModeButtons();
+        drawCoverCanvas();
+      });
+    }
+    if (canvas) {
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = (e.clientX - rect.left) / rect.width;
+        const ny = (e.clientY - rect.top) / rect.height;
+        let bestIdx = -1;
+        let bestDist = 0.085;
+        COVER_PRESETS.forEach((pr, i) => {
+          const d = Math.hypot(nx - pr.hitZone.x, ny - pr.hitZone.y);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = i;
+          }
+        });
+        if (bestIdx >= 0) {
+          selectCoverPreset(bestIdx, true);
+        }
+      });
+    }
+  }
 
   init();
 })();
