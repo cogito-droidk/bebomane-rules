@@ -223,7 +223,32 @@ def main():
                             f"{t.get('id')}/{c.get('id')}/Step{idx+1} Runner {a.get('label')}({a.get('id')}) cuts across infield without curvePath"
                         )
 
-    # 6. Version sync check across index.html (chip & query) and sw.js
+    # 6. Covering map schema check (rules.json["covering"])
+    covering = rules.get("covering")
+    if covering is not None:
+        role_meta = covering.get("roleMeta") if isinstance(covering, dict) else None
+        home_pos = covering.get("homePos") if isinstance(covering, dict) else None
+        presets = covering.get("presets") if isinstance(covering, dict) else None
+        if not isinstance(role_meta, dict) or not isinstance(home_pos, dict) or not isinstance(presets, list):
+            errors.append("[COVERING] covering must contain roleMeta (dict), homePos (dict), and presets (list)")
+        else:
+            if len(home_pos) != 9:
+                errors.append(f"[COVERING] homePos should have 9 positions, found {len(home_pos)}")
+            for pr in presets:
+                pid = pr.get("id", "<unknown>")
+                moves = pr.get("moves", {})
+                for pos_id in home_pos.keys():
+                    mv = moves.get(pos_id)
+                    if not isinstance(mv, dict):
+                        errors.append(f"[COVERING/{pid}] Missing move for position '{pos_id}'")
+                        continue
+                    if mv.get("role") not in role_meta:
+                        errors.append(f"[COVERING/{pid}/{pos_id}] Invalid role: {mv.get('role')}")
+                    to = mv.get("to") or {}
+                    if not (0.0 <= to.get("x", -1) <= 1.0 and 0.0 <= to.get("y", -1) <= 1.0):
+                        errors.append(f"[COVERING/{pid}/{pos_id}] Out-of-range coordinate: {to}")
+
+    # 7. Version sync check across index.html (chip & query) and sw.js
     _app_dir = Path(__file__).resolve().parent.parent
     _html_txt = (_app_dir / "index.html").read_text(encoding="utf-8")
     _sw_txt = (_app_dir / "sw.js").read_text(encoding="utf-8")
